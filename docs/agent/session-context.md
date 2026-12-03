@@ -41,6 +41,15 @@ Branch `claude/trust-delivery-meta-quality` (PR open, not merged, not deployed).
 - Mobile PDP: price sits ~130 px below the first screen at 390 px; sticky bar
   already shows price + CTA. Tighter title/description proposed, not applied.
 - Dead code: `apps/storefront/app/faq/faq-interactive.tsx` (unused) still has old delivery times.
+- Review counts disagree (card vs PDP): 7 `review_submissions` rows are `approved`
+  with no `product_reviews` row (Transformers 2, Bumblebee 4, Animal Forest 1), so
+  `products.rating/review_count` undercount. Repair = `admin_moderate_review(id,'approve',reply)`
+  per row; production write, awaiting owner approval. Not run.
+
+### Fixed after owner screenshots
+- Price overlap: `.g-price-pop` scale animation removed (`globals.css`); test `price-display.test.ts`.
+- Review moderation/deletion now flushes storefront cache tags too
+  (`refreshStorefrontReviews` in `admin-review-store.ts`); test `review-cache-refresh.test.ts`.
 
 ### Local QA without production access
 The container cannot reach supabase.co and the service key is not available.
