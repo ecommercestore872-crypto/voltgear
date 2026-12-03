@@ -3,6 +3,12 @@
 Rolling handoff so the next agent does not have to re-read the repo. Newest
 entry on top. Keep each entry short: decisions, state, open items, where to look.
 Delete entries once they no longer matter.
+Update it during long sessions too (after each milestone), not only at the end.
+
+## Current state (2026-12-03)
+- PR #65 (`claude/trust-delivery-meta-quality`), last commit 269f50e: all tests,
+  typecheck, lint, build pass. Not merged, not deployed.
+- Waiting on owner: approval to run the 7-review repair (see Open items).
 
 ## 2026-12-03 Trust, delivery messaging, Meta event quality
 
