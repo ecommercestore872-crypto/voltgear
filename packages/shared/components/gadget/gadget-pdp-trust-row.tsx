@@ -2,7 +2,7 @@ import { Banknote, RefreshCw, ShieldCheck, Truck } from "lucide-react";
 import Link from "next/link";
 
 import type { PublicSiteConfig } from "@/lib/site-config";
-import { warrantyLabel } from "@/lib/site-config";
+import { replacementLabel, warrantyLabel } from "@/lib/site-config";
 import { formatPrice } from "@/lib/utils";
 
 export function GadgetPdpTrustRow({
@@ -30,7 +30,7 @@ export function GadgetPdpTrustRow({
       ? { icon: ShieldCheck, label: warrantyLabel(config.warrantyMonths) }
       : null,
     config.returnWindowDays
-      ? { icon: RefreshCw, label: `${config.returnWindowDays}-day returns` }
+      ? { icon: RefreshCw, label: replacementLabel(config.returnWindowDays) }
       : null,
   ].filter(Boolean) as { icon: typeof Banknote; label: string }[];
 
@@ -54,7 +54,7 @@ export function GadgetPdpTrustRow({
       ))}
     </ul>
     <Link href="/shipping-returns" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--g-forest)] underline-offset-2 hover:underline">
-      Read shipping &amp; returns policy
+      Read delivery &amp; replacement policy
     </Link>
     </div>
   );

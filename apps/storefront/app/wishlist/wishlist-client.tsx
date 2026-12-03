@@ -20,6 +20,7 @@ import { products2Href } from "@/lib/gadget-preview";
 import { fetchStoreProductsBySlugs } from "@/lib/store-client";
 import type { Product } from "@/lib/types";
 import { useSiteConfig } from "@/lib/use-site-config";
+import { warrantyLabel } from "@/lib/site-config";
 import { formatPrice } from "@/lib/utils";
 import { loadWishlistRecommendations } from "@/lib/wishlist-recommendations";
 import {
@@ -75,9 +76,9 @@ function WishlistTrustFooter() {
         },
         {
           key: "returns",
-          title: "Returns",
+          title: "Faulty item replacement",
           detail: config.returnWindowDays
-            ? `${config.returnWindowDays}-day window`
+            ? `Within ${config.returnWindowDays} days`
             : "",
           icon: "returns" as const,
           show: Boolean(config.returnWindowDays),
@@ -86,7 +87,7 @@ function WishlistTrustFooter() {
           key: "curated",
           title: "Warranty",
           detail: config.warrantyMonths
-            ? `${config.warrantyMonths}-month coverage`
+            ? warrantyLabel(config.warrantyMonths)
             : "",
           icon: "curated" as const,
           show: Boolean(config.warrantyMonths),

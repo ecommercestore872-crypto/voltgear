@@ -252,7 +252,7 @@ describe("llmsTxt", () => {
     assert.match(text, /Shipping fee: PKR 250/);
     assert.match(text, /Cash on delivery is available/);
     assert.match(text, /Maximum COD order: PKR 50000/);
-    assert.match(text, /Return window: 7 days/);
+    assert.match(text, /Faulty items replaced within 7 days of delivery/);
     assert.match(text, /Email: help@example\.com/);
     assert.match(text, /\[Mic\]\(https:\/\/buyntryy\.com\/product\/mic\) - PKR 1999/);
   });

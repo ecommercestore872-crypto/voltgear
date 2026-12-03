@@ -6,53 +6,68 @@ import {
   Truck,
 } from "lucide-react";
 
-const PILLARS = [
-  {
-    icon: Banknote,
-    title: "Cash on Delivery",
-    detail: "Pay the rider when your order arrives",
-  },
-  {
-    icon: Truck,
-    title: "Free Delivery",
-    detail: "All over Pakistan, no hidden charges",
-  },
-  {
-    icon: ShieldCheck,
-    title: "1 Year Warranty",
-    detail: "Official Buy n Try warranty",
-  },
-  {
-    icon: RefreshCw,
-    title: "7 Days Replacement",
-    detail: "Wrong, damaged or faulty item replaced",
-  },
-] as const;
+import {
+  DELIVERY_TIME_TEXT,
+  warrantyLabel,
+  type PublicSiteConfig,
+} from "@/lib/site-config";
+import { formatPrice } from "@/lib/utils";
 
-const FAQS = [
-  {
-    q: "Is Cash on Delivery available?",
-    a: "Yes. You can choose cash on delivery and pay the rider in cash at the time of delivery. You can also pay online with your debit or credit card.",
-  },
-  {
-    q: "Are there any delivery charges?",
-    a: "No. Delivery is free all over Pakistan and all prices include taxes. Please do not pay the rider anything other than the item price.",
-  },
-  {
-    q: "How long does delivery take?",
-    a: "Usually up to 5-6 working days in major cities and 7-8 working days in other cities. It may take longer during sales and holidays.",
-  },
-  {
-    q: "What if my product is damaged or faulty?",
-    a: "We will process a replacement. Report a wrong or physically damaged item within 24 hours of receiving it, and a functionality issue (Bluetooth, display, calling) within 7 days. Keep the original box and accessories.",
-  },
-  {
-    q: "Can I change or cancel my order?",
-    a: "Yes, before it is dispatched. Our team calls to confirm your order, and orders usually ship within 4 hours, so ask for changes on that call.",
-  },
-] as const;
+function pillars(config: PublicSiteConfig) {
+  return [
+    {
+      icon: Banknote,
+      title: "Cash on Delivery",
+      detail: "Pay the rider when your order arrives",
+    },
+    {
+      icon: Truck,
+      title: `Delivery in ${DELIVERY_TIME_TEXT}`,
+      detail: `Free on marked products, otherwise ${formatPrice(config.shippingFee)}`,
+    },
+    {
+      icon: ShieldCheck,
+      title: warrantyLabel(config.warrantyMonths),
+      detail: "Official Buy n Try warranty",
+    },
+    {
+      icon: RefreshCw,
+      title: "7-day replacement",
+      detail: "For wrong, damaged or faulty items",
+    },
+  ];
+}
 
-export function GadgetConfidenceFaq() {
+function faqs(config: PublicSiteConfig) {
+  const threshold =
+    config.freeShippingThreshold > 0
+      ? ` or when your order reaches ${formatPrice(config.freeShippingThreshold)}`
+      : "";
+  return [
+    {
+      q: "Is Cash on Delivery available?",
+      a: "Yes. You can choose cash on delivery and pay the rider in cash at the time of delivery. You can also pay online with your debit or credit card.",
+    },
+    {
+      q: "Are there any delivery charges?",
+      a: `Delivery is free when your order includes a product marked free delivery${threshold}. Otherwise a flat ${formatPrice(config.shippingFee)} delivery charge applies. Your cart and checkout show the exact amount before you order, and you pay the rider only that total.`,
+    },
+    {
+      q: "How long does delivery take?",
+      a: `${DELIVERY_TIME_TEXT.charAt(0).toUpperCase()}${DELIVERY_TIME_TEXT.slice(1)} from order to door.`,
+    },
+    {
+      q: "What if my product is damaged or faulty?",
+      a: "We will process a replacement. Report a wrong or physically damaged item within 24 hours of receiving it, and a functionality issue (Bluetooth, display, calling) within 7 days. Keep the original box and accessories. We do not accept returns for a change of mind.",
+    },
+    {
+      q: "Can I change or cancel my order?",
+      a: "Yes, before it is dispatched. Our team calls to confirm your order, and orders usually ship within 4 hours, so ask for changes on that call.",
+    },
+  ];
+}
+
+export function GadgetConfidenceFaq({ config }: { config: PublicSiteConfig }) {
   return (
     <section
       className="px-3 py-8 sm:px-5 sm:py-12 lg:px-8"
@@ -72,7 +87,7 @@ export function GadgetConfidenceFaq() {
             </div>
           </div>
           <ul className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
-            {PILLARS.map(({ icon: Icon, title, detail }) => (
+            {pillars(config).map(({ icon: Icon, title, detail }) => (
               <li
                 key={title}
                 className="flex flex-col items-start gap-3 rounded-[1.5rem] bg-white p-4 sm:p-6"
@@ -103,7 +118,7 @@ export function GadgetConfidenceFaq() {
             </div>
           </div>
           <div className="space-y-2.5">
-            {FAQS.map(({ q, a }) => (
+            {faqs(config).map(({ q, a }) => (
               <details
                 key={q}
                 className="group rounded-[1.25rem] bg-white px-5 py-4 sm:px-6"

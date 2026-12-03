@@ -34,8 +34,8 @@ export function GadgetHomeTrust({ settings }: { settings: SiteSettings | null })
   if (config.returnWindowDays) {
     items.push({
       key: "returns",
-      title: "Returns",
-      detail: `${config.returnWindowDays}-day window`,
+      title: "Faulty item replacement",
+      detail: `Within ${config.returnWindowDays} days`,
       icon: "returns",
     });
   } else if (config.supportEmail || config.supportPhone) {

@@ -29,7 +29,7 @@ import {
   type ShopType,
 } from "@/lib/categories";
 import type { SiteSettings } from "@/lib/types";
-import { normalizeSettings } from "@/lib/site-config";
+import { normalizeSettings, warrantyLabel } from "@/lib/site-config";
 import { cn, formatPrice } from "@/lib/utils";
 
 function SearchForm({
@@ -180,13 +180,13 @@ export function Navbar({
           {config.warrantyMonths ? (
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {config.warrantyMonths}-Month Warranty
+              {warrantyLabel(config.warrantyMonths)}
             </div>
           ) : null}
           {config.returnWindowDays ? (
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {config.returnWindowDays}-Day Returns
+              {config.returnWindowDays}-Day Replacement (Faulty Items)
             </div>
           ) : null}
           {config.codEnabled ? (

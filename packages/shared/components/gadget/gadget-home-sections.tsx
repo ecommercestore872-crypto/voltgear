@@ -342,7 +342,7 @@ export async function GadgetHomeSections() {
         );
       })}
       {!lastMerchId ? extraCollectionSections() : null}
-      <GadgetConfidenceFaq />
+      <GadgetConfidenceFaq config={config} />
     </div>
   );
 }

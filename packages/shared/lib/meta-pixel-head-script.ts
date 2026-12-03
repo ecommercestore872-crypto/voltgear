@@ -10,6 +10,14 @@
  * admin/test/order pages and non-production hosts. Keep the checks below in
  * step with canSendMetaBrowserEvents().
  */
+/**
+ * How long the server copy waits for the pixel's _fbp cookie: tries x 200 ms.
+ * Leaving the page (pagehide / tab hidden) sends at once, and every path sends
+ * exactly once, so the wait can be generous without losing the event.
+ */
+export const META_FBP_WAIT_TRIES = 15;
+export const META_FBP_WAIT_STEP_MS = 200;
+
 /** Only used when NEXT_PUBLIC_TRACK_ALL_VISITORS=false: honour saved choices and privacy signals. */
 const CONSENT_GATE = `var c=w.localStorage.getItem('bnt-cookie-consent');
 if(c!=='all'&&c!=='advertising'){if(c==='essential'||c==='analytics')return;c=null}
@@ -43,11 +51,18 @@ var s=d.createElement('script');s.id='meta-pixel-sdk';s.async=true;s.src='https:
 var e=uid();
 q('trackSingle',id,'PageView',{},{eventID:e});
 w.__META_PIXEL_LAST_PATHNAME__=p;w.__META_PAGEVIEW_SEQUENCE__=1;
-var t=0;(function m(){
-if(!/(?:^|;\\s*)_fbp=/.test(d.cookie)&&t++<5){w.setTimeout(m,200);return}
+var t=0,sent=0;
+function hid(){if(d.visibilityState==='hidden')go()}
+function go(){if(sent)return;sent=1;
+if(w.removeEventListener)w.removeEventListener('pagehide',go);
+if(d.removeEventListener)d.removeEventListener('visibilitychange',hid);
 var b={eventName:'PageView',eventId:e,consent:null,pageUrl:l.origin+p};
 if(um.em)b.em=um.em;if(um.ph)b.ph=um.ph;
-w.fetch('/api/meta/events',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).catch(function(){})
-})();
+w.fetch('/api/meta/events',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).catch(function(){})}
+if(w.addEventListener)w.addEventListener('pagehide',go);
+if(d.addEventListener)d.addEventListener('visibilitychange',hid);
+(function m(){if(sent)return;
+if(!/(?:^|;\\s*)_fbp=/.test(d.cookie)&&t++<${META_FBP_WAIT_TRIES}){w.setTimeout(m,${META_FBP_WAIT_STEP_MS});return}
+go()})();
 }catch(e){}})(window,document,${JSON.stringify(input.pixelId)},${input.testMode ? "true" : "false"});`;
 }

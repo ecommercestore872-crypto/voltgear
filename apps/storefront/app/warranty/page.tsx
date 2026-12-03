@@ -9,7 +9,7 @@ import {
 import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
 import {
   normalizeSettings,
-  returnsLabel,
+  replacementLabel,
   warrantyLabel,
 } from "@/lib/site-config";
 
@@ -30,7 +30,7 @@ export default async function WarrantyPage() {
       title="Warranty policy"
       description="Every Buy n Try product is backed by our commitment to quality. Here’s what’s covered and how to claim."
       related={[
-        { href: "/shipping-returns#returns", label: "Exchange & refunds" },
+        { href: "/shipping-returns#returns", label: "Faulty item replacement" },
         { href: "/contact", label: "Register a complaint" },
         { href: "/track", label: "Track order" },
       ]}
@@ -38,58 +38,34 @@ export default async function WarrantyPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         <GadgetSupportCard
           icon={<ShieldCheck className="h-6 w-6" aria-hidden />}
-          title={
-            config.warrantyMonths
-              ? warrantyLabel(config.warrantyMonths)
-              : "Warranty coverage"
-          }
+          title={warrantyLabel(config.warrantyMonths)}
         >
-          {config.warrantyMonths ? (
-            <p>
-              Coverage on manufacturing defects and hardware failures for{" "}
-              {config.warrantyMonths} months from the date of purchase.
-            </p>
-          ) : (
-            <p>
-              Manufacturing defects are handled case by case. Contact us with
-              your order number and photos of the issue and we will confirm what
-              we can replace or repair.
-            </p>
-          )}
+          <p>
+            Coverage on manufacturing defects and hardware failures for{" "}
+            {config.warrantyMonths} months from the date of purchase.
+          </p>
         </GadgetSupportCard>
         <GadgetSupportCard
           icon={<CheckCircle2 className="h-6 w-6" aria-hidden />}
           title={
             config.returnWindowDays
-              ? returnsLabel(config.returnWindowDays)
-              : "Returns"
+              ? replacementLabel(config.returnWindowDays)
+              : "Faulty item replacement"
           }
         >
-          {config.returnWindowDays ? (
-            <p>
-              Changed your mind? Return unused products within{" "}
-              {config.returnWindowDays} days — see{" "}
-              <Link
-                href="/shipping-returns#returns"
-                className="font-semibold text-[var(--g-forest)] hover:underline"
-              >
-                exchange &amp; refunds
-              </Link>
-              .
-            </p>
-          ) : (
-            <p>
-              Unused items can be discussed for exchange or refund after
-              delivery. Start from{" "}
-              <Link
-                href="/shipping-returns#returns"
-                className="font-semibold text-[var(--g-forest)] hover:underline"
-              >
-                exchange &amp; refunds
-              </Link>{" "}
-              or the contact page with your order number.
-            </p>
-          )}
+          <p>
+            {config.returnWindowDays
+              ? `Received a faulty item? Tell us within ${config.returnWindowDays} days of delivery and we will replace it.`
+              : "Received a faulty item? Contact us with your order number and we will arrange a replacement."}{" "}
+            Replacement is for faulty items only, not a change of mind. See{" "}
+            <Link
+              href="/shipping-returns#returns"
+              className="font-semibold text-[var(--g-forest)] hover:underline"
+            >
+              faulty item replacement
+            </Link>
+            .
+          </p>
         </GadgetSupportCard>
       </div>
 
