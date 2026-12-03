@@ -44,23 +44,23 @@ describe("visitor country on browser-mirrored server events", () => {
 });
 
 /** Fake page: manual timers, cookie jar, window/document listeners. */
-function fakePage(opts: { fbp?: boolean } = {}) {
+function fakePage(opts: { fbp?: boolean; search?: string; cookies?: string[] } = {}) {
   const timers: Array<() => void> = [];
   const listeners = new Map<string, Set<() => void>>();
-  const jar: string[] = opts.fbp ? [`_fbp=${FBP}`] : [];
+  const jar: string[] = [...(opts.fbp ? [`_fbp=${FBP}`] : []), ...(opts.cookies ?? [])];
   const posts: Array<{ url: string; body: any }> = [];
   const on = (type: string, fn: () => void) => { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type)!.add(fn); };
   const off = (type: string, fn: () => void) => listeners.get(type)?.delete(fn);
   const doc: any = {
     visibilityState: "visible",
-    get cookie() { return jar.join("; "); }, set cookie(v: string) { jar.push(v.split(";")[0]); },
+    get cookie() { return jar.join("; "); }, set cookie(v: string) { const kv = v.split(";")[0]; const i = jar.findIndex((c) => c.split("=")[0] === kv.split("=")[0]); if (i >= 0) jar[i] = kv; else jar.push(kv); },
     head: { appendChild: () => {} }, createElement: () => ({}),
     addEventListener: on, removeEventListener: off,
   };
   const win: any = {
     localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null },
     navigator: {},
-    location: { pathname: "/product/x", search: "", hash: "", hostname: "buyntryy.com", origin: "https://buyntryy.com" },
+    location: { pathname: "/product/x", search: opts.search ?? "", hash: "", hostname: "buyntryy.com", origin: "https://buyntryy.com" },
     crypto: { randomUUID: () => "11111111-2222-3333-4444-555555555555" },
     setTimeout: (f: () => void) => { timers.push(f); return timers.length; },
     fetch: (url: string, init: any) => { posts.push({ url, body: JSON.parse(init.body) }); return Promise.resolve(); },
@@ -173,5 +173,38 @@ describe("mirrorToServer", () => {
     page.runAll(); page.hide();
     assert.equal(page.posts.length, 1);
     assert.equal(page.listenerCount(), 0);
+  });
+});
+
+describe("ad click cookie (_fbc)", () => {
+  const fbcOf = (page: ReturnType<typeof fakePage>) => page.jar.find((c) => c.startsWith("_fbc="))?.slice(5);
+
+  it("replaces an older click when a new fbclid arrives", () => {
+    const page = fakePage({ search: "?fbclid=NEWCLICK", cookies: ["_fbc=fb.1.1600000000000.OLDCLICK"] });
+    runHeadScript(page);
+    assert.match(fbcOf(page)!, /^fb\.1\.\d+\.NEWCLICK$/);
+  });
+
+  it("keeps the original time when the same click id returns", () => {
+    const page = fakePage({ search: "?fbclid=SAMECLICK", cookies: ["_fbc=fb.1.1600000000000.SAMECLICK"] });
+    runHeadScript(page);
+    assert.equal(fbcOf(page), "fb.1.1600000000000.SAMECLICK");
+  });
+
+  it("sets it on a first visit from an ad and leaves it alone without fbclid", () => {
+    const first = fakePage({ search: "?fbclid=FIRST" });
+    runHeadScript(first);
+    assert.match(fbcOf(first)!, /\.FIRST$/);
+    const plain = fakePage({ cookies: ["_fbc=fb.1.1600000000000.KEEP"] });
+    runHeadScript(plain);
+    assert.equal(fbcOf(plain), "fb.1.1600000000000.KEEP");
+  });
+});
+
+describe("server event rate limit", () => {
+  it("limits per browser id with a looser per-IP cap", () => {
+    const route = readFileSync(resolve(process.cwd(), "apps/storefront/app/api/meta/events/route.ts"), "utf8");
+    assert.match(route, /browserLimiter\.take\(externalId \? \{ sid: externalId \} : \{ ip \}\)/);
+    assert.match(route, /ipLimiter = createMemoryRateLimiter\(\{ limit: 600/);
   });
 });

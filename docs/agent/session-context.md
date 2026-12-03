@@ -8,7 +8,8 @@ Update it during long sessions too (after each milestone), not only at the end.
 ## Current state (2026-12-03)
 - PR #65 (`claude/trust-delivery-meta-quality`), last commit 269f50e: all tests,
   typecheck, lint, build pass. Not merged, not deployed.
-- Waiting on owner: approval to run the 7-review repair (see Open items).
+- 7-review data repair DONE (owner approved): all 9 reviewed products now have
+  stored rating/count equal to approved submissions.
 
 ## 2026-12-03 Trust, delivery messaging, Meta event quality
 
@@ -38,19 +39,12 @@ Branch `claude/trust-delivery-meta-quality` (PR open, not merged, not deployed).
   send once, immediately on `pagehide` / hidden.
 - Tests: `packages/shared/lib/site-config-trust.test.ts`, `meta-event-quality.test.ts`.
 
-### Open items (proposed, not done)
-- `/api/meta/events` limiter: 120/min keyed on first `x-forwarded-for` (often a
-  shared carrier IPv4). Proposal: key per browser (`bnt_xid`) with a higher per-IP cap.
-- `_fbc`: head script keeps an older `_fbc` when a new `fbclid` arrives; React
-  `persistMetaClick` overwrites later. Proposal: head script replaces `_fbc` when
-  the click id differs.
-- Mobile PDP: price sits ~130 px below the first screen at 390 px; sticky bar
-  already shows price + CTA. Tighter title/description proposed, not applied.
-- Dead code: `apps/storefront/app/faq/faq-interactive.tsx` (unused) still has old delivery times.
-- Review counts disagree (card vs PDP): 7 `review_submissions` rows are `approved`
-  with no `product_reviews` row (Transformers 2, Bumblebee 4, Animal Forest 1), so
-  `products.rating/review_count` undercount. Repair = `admin_moderate_review(id,'approve',reply)`
-  per row; production write, awaiting owner approval. Not run.
+### Done in the follow-up (owner said "fix all")
+- `/api/meta/events`: per-browser limit (120/min on `bnt_xid`) plus per-IP cap 600/min.
+- `_fbc`: head script replaces it when a new fbclid differs; `persistMetaClick`
+  keeps the original timestamp for the same click id.
+- Mobile PDP: title 1.6rem and description clamped to 3 lines below `sm` (desktop unchanged).
+- Deleted unused `apps/storefront/app/faq/faq-interactive.tsx`.
 
 ### Fixed after owner screenshots
 - Price overlap: `.g-price-pop` scale animation removed (`globals.css`); test `price-display.test.ts`.

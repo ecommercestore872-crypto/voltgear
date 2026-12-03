@@ -212,7 +212,7 @@ export function GadgetBuyBox({
               </span>
             ) : null}
           </div>
-          <h1 className="gadget-display mt-2 text-[2rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--g-charcoal)] sm:text-[2.6rem]">
+          <h1 className="gadget-display mt-2 text-[1.6rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--g-charcoal)] sm:text-[2.6rem]">
             {product.name}
           </h1>
 
@@ -246,11 +246,11 @@ export function GadgetBuyBox({
           ) : null}
 
           {product.shortDescription ? (
-            <p className="mt-4 text-[15px] leading-relaxed text-[var(--g-taupe)]">
+            <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-[var(--g-taupe)] sm:mt-4 sm:line-clamp-none">
               {product.shortDescription}
             </p>
           ) : (
-            <p className="mt-4 text-[15px] leading-relaxed text-[var(--g-taupe)]">
+            <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-[var(--g-taupe)] sm:mt-4 sm:line-clamp-none">
               Explore the product details, then choose the options that suit you.
             </p>
           )}

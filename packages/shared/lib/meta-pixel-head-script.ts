@@ -37,7 +37,7 @@ function uid(){return w.crypto&&w.crypto.randomUUID?w.crypto.randomUUID():Date.n
 var x=ck('bnt_xid');
 if(!x){x=uid().replace(/-/g,'');d.cookie='bnt_xid='+x+'; Path=/; Max-Age=31536000; SameSite=Lax; Secure'}
 var fb=l.search.match(/[?&]fbclid=([A-Za-z0-9_-]{1,400})/);
-if(fb&&!ck('_fbc'))d.cookie='_fbc=fb.1.'+Date.now()+'.'+fb[1]+'; Path=/; Max-Age=7776000; SameSite=Lax; Secure';
+if(fb&&ck('_fbc').split('.')[3]!==fb[1])d.cookie='_fbc=fb.1.'+Date.now()+'.'+fb[1]+'; Path=/; Max-Age=7776000; SameSite=Lax; Secure';
 var um={external_id:x};
 try{var k=JSON.parse(w.localStorage.getItem('bnt-meta-match')||'{}');
 if(/^[a-f0-9]{64}$/.test(k.em))um.em=k.em;if(/^[a-f0-9]{64}$/.test(k.ph))um.ph=k.ph}catch(e){}

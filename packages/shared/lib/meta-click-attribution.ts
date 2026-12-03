@@ -14,6 +14,8 @@ export function captureMetaClick(href: string): void {
 export function persistMetaClick(): void {
   if (!canSendMetaBrowserEvents() || !window.__META_PENDING_CLICK__) return;
   const click = window.__META_PENDING_CLICK__;
-  document.cookie = `_fbc=fb.1.${click.at}.${click.id}; Path=/; Max-Age=7776000; SameSite=Lax; Secure`;
   window.__META_PENDING_CLICK__ = undefined;
+  // Same ad click already stored (e.g. by the head script): keep its original time.
+  if (/(?:^|;\s*)_fbc=fb\.1\.\d+\.([^;]+)/.exec(document.cookie)?.[1] === click.id) return;
+  document.cookie = `_fbc=fb.1.${click.at}.${click.id}; Path=/; Max-Age=7776000; SameSite=Lax; Secure`;
 }
