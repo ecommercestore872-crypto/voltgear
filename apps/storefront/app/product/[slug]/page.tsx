@@ -149,7 +149,6 @@ export default async function Product2Page(
       reviewStats.count > 0 ? reviewStats.averageRating : undefined,
     reviewCount: reviewStats.count > 0 ? reviewStats.count : undefined,
     shippingFee: product.freeShipping ? 0 : config.shippingFee,
-    returnDays: config.returnWindowDays ?? undefined,
   });
 
   const breadcrumbJsonLd = {

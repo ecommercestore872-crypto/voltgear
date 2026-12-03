@@ -13,6 +13,7 @@ import { CheckoutSummaryPriceRow } from "@/components/checkout/checkout-summary-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn, formatPrice } from "@/lib/utils";
+import { warrantyLabel } from "@/lib/site-config";
 
 const SUMMARY_CARD =
   "min-w-0 overflow-hidden rounded-[1.5rem] bg-card p-4 sm:p-5";
@@ -205,13 +206,13 @@ export function CheckoutDesktopSidebar({
             {[
               ...(warrantyMonths ? [{
                 icon: ShieldCheck,
-                title: `${warrantyMonths}-Month Warranty`,
-                detail: "Guaranteed authentic",
+                title: warrantyLabel(warrantyMonths),
+                detail: "Manufacturing defects",
               }] : []),
               ...(returnWindowDays ? [{
                 icon: RotateCcw,
-                title: `${returnWindowDays}-Day Easy Returns`,
-                detail: "Hassle-free returns",
+                title: `${returnWindowDays}-Day Replacement`,
+                detail: "For faulty items",
               }] : []),
               {
                 icon: Banknote,

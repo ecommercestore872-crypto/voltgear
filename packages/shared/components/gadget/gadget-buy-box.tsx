@@ -5,10 +5,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
+  Gift,
   Minus,
   Plus,
   ShoppingBag,
   Star,
+  Truck,
 } from "lucide-react";
 
 import { dispatchAddToCartEffect } from "@/components/effects/cart-effects";
@@ -20,7 +22,7 @@ import { GadgetProductWatchLinks } from "@/components/gadget/gadget-product-watc
 import { VariantAxisPickers } from "@/components/product/variant-axis-pickers";
 import { getVariantStockState } from "@/lib/stock";
 import type { ApprovedReviewStats } from "@/lib/product-review-stats";
-import type { PublicSiteConfig } from "@/lib/site-config";
+import { DELIVERY_TIME_TEXT, type PublicSiteConfig } from "@/lib/site-config";
 import { GadgetPdpTrustRow } from "@/components/gadget/gadget-pdp-trust-row";
 import type { Product, ProductVariant } from "@/lib/types";
 import { SaleCountdown } from "@/components/sections/urgency-ticker";
@@ -210,7 +212,7 @@ export function GadgetBuyBox({
               </span>
             ) : null}
           </div>
-          <h1 className="gadget-display mt-2 text-[2rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--g-charcoal)] sm:text-[2.6rem]">
+          <h1 className="gadget-display mt-2 text-[1.6rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--g-charcoal)] sm:text-[2.6rem]">
             {product.name}
           </h1>
 
@@ -244,11 +246,11 @@ export function GadgetBuyBox({
           ) : null}
 
           {product.shortDescription ? (
-            <p className="mt-4 text-[15px] leading-relaxed text-[var(--g-taupe)]">
+            <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-[var(--g-taupe)] sm:mt-4 sm:line-clamp-none">
               {product.shortDescription}
             </p>
           ) : (
-            <p className="mt-4 text-[15px] leading-relaxed text-[var(--g-taupe)]">
+            <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-[var(--g-taupe)] sm:mt-4 sm:line-clamp-none">
               Explore the product details, then choose the options that suit you.
             </p>
           )}
@@ -372,8 +374,8 @@ export function GadgetBuyBox({
                           className="h-12 w-12 shrink-0 rounded-lg border border-[var(--g-line)] object-contain bg-white p-1"
                         />
                       ) : (
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--g-line)] bg-white text-xl">
-                          🎁
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--g-line)] bg-white text-[var(--g-forest)]">
+                          <Gift className="h-5 w-5" strokeWidth={1.75} aria-hidden />
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
@@ -492,9 +494,15 @@ export function GadgetBuyBox({
           </div>
 
           {!outOfStock ? (
-            <p className="mt-2 text-center text-xs text-[var(--g-taupe)] sm:text-left">
-              Opens your cart so you can review the order
-            </p>
+            <>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-[var(--g-charcoal)] sm:justify-start">
+                <Truck className="h-4 w-4 shrink-0 text-[var(--g-forest)]" strokeWidth={1.75} aria-hidden />
+                Delivered in {DELIVERY_TIME_TEXT}
+              </p>
+              <p className="mt-1 text-center text-xs text-[var(--g-taupe)] sm:text-left">
+                Opens your cart so you can review the order
+              </p>
+            </>
           ) : null}
         </div>
   );

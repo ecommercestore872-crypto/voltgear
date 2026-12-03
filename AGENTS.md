@@ -200,4 +200,6 @@ Use long gate reports only for security, migrations, infrastructure or productio
 
 ## Detailed references
 
+Start with `docs/agent/session-context.md`: a short rolling handoff of recent decisions, owner-confirmed business terms and open items. Update it at the end of each task, and also mid-task whenever the conversation is getting long (after each finished milestone, and always before context may be summarized), so a fresh session can resume from that file alone without re-reading the repo.
+
 When needed, consult the focused documents in `docs/agent/` instead of repeatedly re-reading the whole repository.

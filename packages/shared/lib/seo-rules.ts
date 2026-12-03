@@ -1,3 +1,4 @@
+import { DELIVERY_TIME_TEXT } from "./site-config";
 import { SHOPPER_BRAND } from "./brand";
 import { publicSiteUrl } from "./deploy-rules";
 
@@ -577,6 +578,8 @@ export function llmsTxt(input: {
     ...section("Delivery", [
       positive(st.shippingFee) && `- Shipping fee: ${cur} ${st.shippingFee}`,
       positive(st.freeShippingThreshold) && `- Free shipping on orders over ${cur} ${st.freeShippingThreshold}`,
+      "- Free delivery on any order that includes a product marked free delivery",
+      `- Delivery time: ${DELIVERY_TIME_TEXT} from order to door`,
       `- Details: ${absoluteUrl("/shipping-returns", input.siteUrl)}`,
     ]),
     ...section("Payment", [
@@ -584,8 +587,9 @@ export function llmsTxt(input: {
       st.codEnabled === true && positive(st.maxCodAmount) && `- Maximum COD order: ${cur} ${st.maxCodAmount}`,
       st.codEnabled === false && "- Cash on delivery is not currently offered",
     ]),
-    ...section("Returns and warranty", [
-      positive(st.returnWindowDays) && `- Return window: ${st.returnWindowDays} days`,
+    ...section("Replacement and warranty", [
+      positive(st.returnWindowDays) && `- Faulty items replaced within ${st.returnWindowDays} days of delivery`,
+      "- No returns or refunds for a change of mind",
       positive(st.warrantyMonths) && `- Warranty: ${st.warrantyMonths} months`,
       `- Policy: ${absoluteUrl("/shipping-returns", input.siteUrl)}`,
       `- Warranty: ${absoluteUrl("/warranty", input.siteUrl)}`,

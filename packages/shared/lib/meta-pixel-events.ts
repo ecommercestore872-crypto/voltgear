@@ -3,6 +3,7 @@ import { canSendMetaBrowserEvent } from "./meta-consent";
 import { buildMetaHashedCustomer, type MetaCustomer } from "./meta-matching";
 import { newMetaEventId } from "./meta-identity";
 import { readCookieConsent } from "./cookie-consent";
+import { META_FBP_WAIT_STEP_MS, META_FBP_WAIT_TRIES } from "./meta-pixel-head-script";
 
 declare global {
   interface Window {
@@ -89,10 +90,10 @@ type ServerCopy = { eventName: string; eventId: string; productIds?: string[]; v
 
 /**
  * Send the server (Conversions API) copy with the SAME eventId as the pixel call.
- * The first PageView waits briefly for the pixel's _fbp cookie so the server copy
- * can carry it.
+ * Waits for the pixel's _fbp cookie so the server copy can carry it, but sends
+ * at once if the visitor leaves first. Exactly one send on every path.
  */
-function mirrorToServer(copy: ServerCopy): void {
+export function mirrorToServer(copy: ServerCopy): void {
   const send = () => {
     try {
       window.fetch?.("/api/meta/events", {
@@ -104,12 +105,27 @@ function mirrorToServer(copy: ServerCopy): void {
       })?.catch(() => {});
     } catch { /* tracking must never break the page */ }
   };
+  if (typeof document === "undefined" || typeof window.setTimeout !== "function") return send();
   let tries = 0;
-  const wait = () => {
-    if (!/(?:^|;\s*)_fbp=/.test(document.cookie) && tries++ < 5) { window.setTimeout(wait, 200); return; }
+  let sent = false;
+  const onHidden = () => { if (document.visibilityState === "hidden") sendOnce(); };
+  const sendOnce = () => {
+    if (sent) return;
+    sent = true;
+    window.removeEventListener?.("pagehide", sendOnce);
+    document.removeEventListener?.("visibilitychange", onHidden);
     send();
   };
-  if (typeof document === "undefined" || typeof window.setTimeout !== "function") return send();
+  window.addEventListener?.("pagehide", sendOnce);
+  document.addEventListener?.("visibilitychange", onHidden);
+  const wait = () => {
+    if (sent) return;
+    if (!/(?:^|;\s*)_fbp=/.test(document.cookie) && tries++ < META_FBP_WAIT_TRIES) {
+      window.setTimeout(wait, META_FBP_WAIT_STEP_MS);
+      return;
+    }
+    sendOnce();
+  };
   wait();
 }
 

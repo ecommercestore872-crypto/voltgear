@@ -31,7 +31,8 @@ export interface PublicSiteConfig {
   shippingFee: number;
   codEnabled: boolean;
   maxCodAmount: number | null;
-  warrantyMonths: number | null;
+  warrantyMonths: number;
+  /** Days to report a faulty item for replacement. Never a change-of-mind return window. */
   returnWindowDays: number | null;
   supportEmail: string | null;
   supportPhone: string | null;
@@ -56,14 +57,20 @@ export interface PublicSiteConfig {
 }
 
 /**
- * Canonical operational fallbacks — used only when Sanity settings are
- * missing entirely. Marketing claims (ratings, customer counts, urgency,
- * warranty/return durations) intentionally have NO fallback.
+ * Canonical operational fallbacks — used only when settings are missing.
+ * Marketing claims (ratings, customer counts, urgency) and the replacement
+ * window intentionally have NO fallback. Warranty is the one exception: the
+ * owner confirmed a store-wide 12-month warranty, so it applies whenever the
+ * admin `warrantyMonths` setting is empty. A value set in admin always wins.
  */
 const FALLBACK_STORE_NAME = SHOPPER_BRAND.fallbackStoreName;
 const FALLBACK_CURRENCY = "PKR";
 const FALLBACK_FREE_SHIPPING_THRESHOLD = 5000;
-const FALLBACK_SHIPPING_FEE = 199;
+const FALLBACK_SHIPPING_FEE = 250;
+export const DEFAULT_WARRANTY_MONTHS = 12;
+
+/** Owner-confirmed delivery promise, order to door. */
+export const DELIVERY_TIME_TEXT = "4 to 5 working days";
 
 export function normalizeSettings(
   settings: SiteSettings | null | undefined
@@ -77,7 +84,7 @@ export function normalizeSettings(
     typeof settings?.warrantyMonths === "number" &&
     settings.warrantyMonths > 0
       ? settings.warrantyMonths
-      : null;
+      : DEFAULT_WARRANTY_MONTHS;
 
   const returnWindowDays =
     typeof settings?.returnWindowDays === "number" &&
@@ -158,9 +165,12 @@ export function warrantyLabel(months: number): string {
   return `${months}-month warranty`;
 }
 
-/** "30-day returns" — only called with a configured value. */
-export function returnsLabel(days: number): string {
-  return `${days}-day returns`;
+/**
+ * "7-day replacement for faulty items" — only called with a configured value.
+ * The store does not accept change-of-mind returns, so never say "returns".
+ */
+export function replacementLabel(days: number): string {
+  return `${days}-day replacement for faulty items`;
 }
 /** Free if every item ships free OR the order reaches the site-wide threshold. */
 export function isShippingFree(subtotal: number, threshold: number, allFreeShipping: boolean): boolean {

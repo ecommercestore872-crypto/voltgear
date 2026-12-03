@@ -25,7 +25,7 @@ import { OrderEmailGate } from "@/components/order/order-email-gate";
 import { ScrollToTop } from "@/components/utils/scroll-to-top";
 import { getOrderByPublicId } from "@/lib/db/store";
 import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
-import { normalizeSettings } from "@/lib/site-config";
+import { DELIVERY_TIME_TEXT, normalizeSettings } from "@/lib/site-config";
 import { shopperLookupNotFound } from "@/lib/db/order-rules";
 import {
   buildOrderBillLines,
@@ -250,24 +250,8 @@ export default async function OrderSuccessPage(
               <Detail
                 icon={<Truck className="h-4 w-4" />}
                 label="Estimated delivery"
-                value={
-                  cancelled
-                    ? "—"
-                    : `${new Date(Date.now() + 3 * 86400000).toLocaleDateString(
-                        "en-US",
-                        {
-                          month: "short",
-                          day: "numeric",
-                        },
-                      )} – ${new Date(
-                        Date.now() + 5 * 86400000,
-                      ).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}`
-                }
-                hint={cancelled ? undefined : "(2–4 working days)"}
+                value={cancelled ? "—" : DELIVERY_TIME_TEXT}
+                hint={cancelled ? undefined : "from your order date"}
               />
               <Detail
                 icon={<Banknote className="h-4 w-4" />}
@@ -449,7 +433,7 @@ export default async function OrderSuccessPage(
           <SupportCard
             icon={<ShieldCheck className="h-5 w-5" />}
             title="Policies and support"
-            body="Review the current delivery, returns, and warranty information."
+            body="Review the current delivery, replacement, and warranty information."
             href="/shipping-returns"
             cta="View policies"
           />

@@ -1,14 +1,26 @@
 import { revalidateTag } from "next/cache";
 
 import {
-  revalidateAfterPublish,
   revalidateShopMerchandising,
+  revalidateStorefrontCacheTags,
 } from "@/lib/revalidate-storefront";
 import { STOREFRONT_CATALOG_GRID_CACHE_TAG } from "@/lib/storefront-cache";
 import { getServiceClient } from "@/lib/supabase/server";
 
 function db() {
   return getServiceClient({ admin: true });
+}
+
+/**
+ * Admin and storefront are separate apps: revalidateTag here only clears the
+ * admin's cache. Ask the storefront to drop its cached ratings (cards, home
+ * rails, product reviews) so they match the product page right away.
+ */
+async function refreshStorefrontReviews(productId: string, slug: string) {
+  if (productId) revalidateTag(`product-reviews-${productId}`);
+  revalidateTag(STOREFRONT_CATALOG_GRID_CACHE_TAG);
+  await revalidateShopMerchandising(slug ? `/product/${slug}` : "/products", "/products");
+  if (productId) await revalidateStorefrontCacheTags([`product-reviews-${productId}`]);
 }
 
 type TestimonialDoc = {
@@ -166,9 +178,7 @@ export async function moderateReview(id: string, action: "approve" | "reject", r
   }
   const productId = String(data.product_id ?? "");
   const slug = String(data.product_slug ?? "");
-  if (productId) revalidateTag(`product-reviews-${productId}`);
-  revalidateTag(STOREFRONT_CATALOG_GRID_CACHE_TAG);
-  void revalidateAfterPublish(slug ? `/product/${slug}` : "/products", "/products");
+  void refreshStorefrontReviews(productId, slug);
   return { ok: true as const };
 }
 
@@ -186,9 +196,7 @@ export async function deleteReview(id: string) {
   }
   const productId = String(data.product_id ?? "");
   const slug = String(data.product_slug ?? "");
-  if (productId) revalidateTag(`product-reviews-${productId}`);
-  revalidateTag(STOREFRONT_CATALOG_GRID_CACHE_TAG);
-  void revalidateAfterPublish(slug ? `/product/${slug}` : "/products", "/products");
+  void refreshStorefrontReviews(productId, slug);
   return { ok: true as const };
 }
 

@@ -69,6 +69,8 @@ type BrowserSignalInput = {
   eventName: Exclude<MetaEventName, "Purchase">; eventId: string; pageUrl: string;
   customData?: Record<string, unknown>; eventTime?: number;
   clientIp?: string; userAgent?: string; fbp?: string; fbc?: string; externalId?: string;
+  /** Lowercase ISO 3166-1 alpha-2 code from the request; hashed before sending. */
+  country?: string;
   /** SHA-256 hex of the normalized email / phone, when the visitor is already known. */
   emHash?: string; phHash?: string;
 };
@@ -83,7 +85,8 @@ const SHA256_HEX = /^[a-f0-9]{64}$/;
 export function buildMetaServerEventPayload(input: BrowserSignalInput) {
   const eventTime = input.eventTime ?? Math.floor(Date.now() / 1000);
   if (!/^[A-Za-z0-9_-]{10,100}$/.test(input.eventId) || !input.pageUrl.startsWith("https://")) return null;
-  const hashed = buildMetaHashedCustomer({ externalId: input.externalId });
+  const country = input.country && /^[a-z]{2}$/.test(input.country) ? input.country : undefined;
+  const hashed = buildMetaHashedCustomer({ externalId: input.externalId, country });
   const user: Record<string, string | string[]> = Object.fromEntries(
     Object.entries(hashed).map(([key, value]) => [key, [value]]),
   );

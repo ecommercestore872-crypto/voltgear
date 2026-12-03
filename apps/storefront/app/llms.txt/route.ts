@@ -4,6 +4,7 @@ import { FALLBACK_BLOG_POSTS } from "@/lib/blog-data";
 import { mergeBlogCatalog } from "@/lib/blog-desk-rules";
 import { SHOPPER_BRAND } from "@/lib/brand";
 import { indexSiteUrl, llmsTxt } from "@/lib/seo-rules";
+import { normalizeSettings } from "@/lib/site-config";
 import { STOREFRONT_CATALOG_REVALIDATE } from "@/lib/storefront-cache";
 
 export const revalidate = 300;
@@ -24,7 +25,8 @@ export async function GET() {
       name: type.name,
       path: `/products/${type.slug}`,
     })),
-    settings: settings ?? undefined,
+    // Warranty uses the same store-wide default the product pages show.
+    settings: { ...(settings ?? {}), warrantyMonths: normalizeSettings(settings).warrantyMonths },
     topProducts: top.slice(0, 5).map((p) => ({ name: p.name, slug: p.slug, price: p.price })),
   });
   return new Response(body, {

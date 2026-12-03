@@ -180,7 +180,6 @@ export default async function RootLayout({
       sameAs: getPublicSocialLinks(config).map((l) => l.href),
       phone: settings?.phone || settings?.whatsappNumber,
       email: settings?.email,
-      returnDays: settings?.returnWindowDays,
     }),
   ];
 

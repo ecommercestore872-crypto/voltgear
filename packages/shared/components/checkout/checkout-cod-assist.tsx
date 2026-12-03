@@ -26,7 +26,7 @@ export function CheckoutCodAssist({
     phone: supportPhone,
   });
   const freeOver = allFreeShipping
-    ? "✅ Free delivery on your order"
+    ? "Free delivery on your order"
     : freeShippingThreshold > 0
       ? `Free delivery on orders over ${formatPrice(freeShippingThreshold)}`
       : null;

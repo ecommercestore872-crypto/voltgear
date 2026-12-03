@@ -50,6 +50,7 @@ import { CheckoutMobileOrderBox } from "@/components/checkout/checkout-mobile-or
 import { CheckoutDesktopSidebar } from "@/components/checkout/checkout-desktop-sidebar";
 import { useCheckoutMobileDock } from "@/components/checkout/use-checkout-mobile-dock";
 import { useSiteConfig } from "@/lib/use-site-config";
+import { warrantyLabel } from "@/lib/site-config";
 import type { PriceMismatch } from "@/lib/checkout-server";
 import {
   tagCheckoutClarityEvent,
@@ -806,13 +807,13 @@ export default function CheckoutPageClient() {
                   {config.warrantyMonths ? (
                     <span className="inline-flex items-center gap-1">
                       <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                      {config.warrantyMonths}mo warranty
+                      {warrantyLabel(config.warrantyMonths)}
                     </span>
                   ) : null}
                   {config.returnWindowDays ? (
                     <span className="inline-flex items-center gap-1">
                       <RotateCcw className="h-3.5 w-3.5 text-primary" />
-                      {config.returnWindowDays}-day returns
+                      {config.returnWindowDays}-day faulty item replacement
                     </span>
                   ) : null}
                   <span className="inline-flex items-center gap-1">

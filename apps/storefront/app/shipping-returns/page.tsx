@@ -7,13 +7,17 @@ import {
   GadgetSupportLayout,
 } from "@/components/gadget/gadget-support-layout";
 import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
-import { normalizeSettings, returnsLabel } from "@/lib/site-config";
+import {
+  DELIVERY_TIME_TEXT,
+  normalizeSettings,
+  replacementLabel,
+} from "@/lib/site-config";
 import { formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Shipping, Exchange & Refunds",
+  title: "Shipping & Faulty Item Replacement",
   description:
-    "Shipping times, cash on delivery, exchanges, and refund policy.",
+    "Delivery times, delivery charges, cash on delivery, and replacement of faulty items.",
   alternates: { canonical: "/shipping-returns" },
 };
 
@@ -24,8 +28,8 @@ export default async function ShippingReturnsPage() {
   return (
     <GadgetSupportLayout
       eyebrow="Care"
-      title="Shipping & returns"
-      description="Clear delivery expectations, exchanges, and refunds — so you know what happens after you order."
+      title="Shipping & replacements"
+      description="When your order arrives, what delivery costs, and how we replace a faulty item."
       related={[
         { href: "/track", label: "Track your order" },
         { href: "/warranty", label: "Warranty policy" },
@@ -44,7 +48,7 @@ export default async function ShippingReturnsPage() {
           href="#returns"
           className="rounded-full border border-[var(--g-line)] bg-[var(--g-white)] px-3 py-1.5 font-medium text-[var(--g-charcoal)] hover:border-[var(--g-forest)]"
         >
-          Exchange &amp; refunds
+          Faulty item replacement
         </a>
       </div>
 
@@ -55,24 +59,28 @@ export default async function ShippingReturnsPage() {
           title="Shipping policy"
         >
           <p>
-            We ship nationwide. Orders are packed after confirmation and usually
-            leave our warehouse within 1–2 working days.
+            We ship nationwide. Your order reaches your door in{" "}
+            <strong className="text-[var(--g-charcoal)]">
+              {DELIVERY_TIME_TEXT}
+            </strong>{" "}
+            from the day you place it.
           </p>
           <ul className="mt-3 list-disc space-y-1.5 pl-4">
-            <li>Typical delivery: 2–5 working days depending on your city.</li>
+            <li>
+              Delivery is free on any order that includes a product marked
+              &ldquo;Free delivery&rdquo; on its product page.
+            </li>
             {config.freeShippingThreshold > 0 ? (
               <li>
-                Free shipping on orders of{" "}
-                {formatPrice(config.freeShippingThreshold)} or more. Below that,
-                a flat shipping fee of {formatPrice(config.shippingFee)} may
-                apply.
+                Delivery is also free on any order of{" "}
+                {formatPrice(config.freeShippingThreshold)} or more.
               </li>
-            ) : (
-              <li>
-                Shipping fee: {formatPrice(config.shippingFee)} (shown at
-                checkout).
-              </li>
-            )}
+            ) : null}
+            <li>
+              Otherwise a flat delivery charge of{" "}
+              {formatPrice(config.shippingFee)} applies. Your cart and checkout
+              always show the exact charge before you order.
+            </li>
             <li>
               Track progress anytime on{" "}
               <Link
@@ -89,29 +97,41 @@ export default async function ShippingReturnsPage() {
         <GadgetSupportCard
           id="returns"
           icon={<RefreshCw className="h-6 w-6" aria-hidden />}
-          title="Exchange and refund policy"
+          title="Faulty item replacement"
         >
           {config.returnWindowDays ? (
             <p>
-              You can request an exchange or refund on unused items within{" "}
               <strong className="text-[var(--g-charcoal)]">
-                {returnsLabel(config.returnWindowDays).toLowerCase()}
-              </strong>{" "}
-              of delivery.
+                {replacementLabel(config.returnWindowDays)}
+              </strong>
+              . If your item is faulty, tell us within{" "}
+              {config.returnWindowDays} days of delivery and we will replace
+              it.
             </p>
           ) : (
             <p>
-              Exchange and refund windows are confirmed with your order. Contact
-              us with your order number and we&apos;ll guide you.
+              If your item is faulty, contact us with your order number and we
+              will arrange a replacement.
             </p>
           )}
           <ul className="mt-3 list-disc space-y-1.5 pl-4">
             <li>
-              Items should be unused, with original packaging and accessories.
+              Replacement is for faulty items only. We do not accept returns or
+              give refunds for a change of mind.
             </li>
             <li>
-              Defective or DOA units are covered under warranty / replacement
-              first.
+              Keep the original box and accessories so we can process the
+              replacement.
+            </li>
+            <li>
+              Faults after the replacement window are handled under our{" "}
+              <Link
+                href="/warranty"
+                className="font-semibold text-[var(--g-forest)] hover:underline"
+              >
+                warranty
+              </Link>
+              .
             </li>
             <li>
               Start a request via{" "}
@@ -122,10 +142,6 @@ export default async function ShippingReturnsPage() {
                 Contact us
               </Link>{" "}
               or WhatsApp — include order number and photos if relevant.
-            </li>
-            <li>
-              Approved refunds are processed after we receive and inspect the
-              return.
             </li>
           </ul>
         </GadgetSupportCard>

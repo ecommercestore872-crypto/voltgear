@@ -2,14 +2,17 @@ import { checkoutClientIp } from "@/lib/checkout-guard";
 import { readMetaCookieIds } from "@/lib/checkout-tracking-rules";
 import { trackMetaServerEvent } from "@/lib/meta-events-api";
 import { browserMetaCustomData, parseBrowserMetaEvent } from "@/lib/meta-event-rules";
-import { metaClientIp } from "@/lib/meta-ip";
+import { metaClientIp, metaVisitorCountry } from "@/lib/meta-ip";
 import { canSendMetaServerEvent } from "@/lib/meta-consent";
 import { createMemoryRateLimiter } from "@/lib/memory-rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const limiter = createMemoryRateLimiter({ limit: 120, windowMs: 60_000, maxKeys: 8_000 });
+// Per browser (first-party visitor id), so shoppers sharing one carrier IP are
+// not throttled together; a looser per-IP cap still bounds cookie rotation.
+const browserLimiter = createMemoryRateLimiter({ limit: 120, windowMs: 60_000, maxKeys: 8_000 });
+const ipLimiter = createMemoryRateLimiter({ limit: 600, windowMs: 60_000, maxKeys: 8_000 });
 
 /**
  * Server copy (Meta Conversions API) of a browser pixel event. The browser sends
@@ -25,7 +28,9 @@ export async function POST(request: Request): Promise<Response> {
   if (!originHost || originHost !== requestHost) return new Response(null, { status: 403 });
   if (!request.headers.get("content-type")?.startsWith("application/json")) return new Response(null, { status: 415 });
   const ip = checkoutClientIp(request);
-  if (!limiter.take({ ip })) return new Response(null, { status: 429 });
+  const { fbp, fbc, externalId } = readMetaCookieIds(request.headers.get("cookie") ?? "");
+  if (!ipLimiter.take({ ip })) return new Response(null, { status: 429 });
+  if (!browserLimiter.take(externalId ? { sid: externalId } : { ip })) return new Response(null, { status: 429 });
   let body: unknown;
   try {
     const raw = await request.text();
@@ -39,11 +44,10 @@ export async function POST(request: Request): Promise<Response> {
   const noContent = { status: 204, headers: { "Cache-Control": "no-store" } };
   // Honour Global Privacy Control / Do Not Track on this request too.
   if (!canSendMetaServerEvent(event.consent, request.headers)) return new Response(null, noContent);
-  const { fbp, fbc, externalId } = readMetaCookieIds(request.headers.get("cookie") ?? "");
   await trackMetaServerEvent({
     eventName: event.eventName, eventId: event.eventId, pageUrl: event.pageUrl,
     customData: browserMetaCustomData(event), consent: event.consent,
-    clientIp: metaClientIp(request.headers), userAgent: request.headers.get("user-agent") || undefined,
+    clientIp: metaClientIp(request.headers), country: metaVisitorCountry(request.headers), userAgent: request.headers.get("user-agent") || undefined,
     fbp, fbc, externalId, emHash: event.em, phHash: event.ph,
   });
   return new Response(null, noContent);
