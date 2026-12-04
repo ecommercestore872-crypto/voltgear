@@ -49,13 +49,16 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
   console errors, no horizontal overflow on home, earbuds, smartwatch, one product, 2 guides.
 - Verified: `npm run test` (1011 pass), `typecheck:all` and lint pass. 
 
+## Owner decisions (2026-12-04)
+- Home title/description are now fixed in code (`apps/storefront/app/page.tsx`), admin home SEO fields ignored.
+- ring-light, selfie-stick, tripod categories are NOT wanted: 308 redirect to /products (`next.config.mjs`).
+- Owner wants to review locally (screenshots) before any Vercel preview or release.
+
 ## Open items (do in this order)
-1. Home title/description come from admin settings (DB `settings.seo`), not code. Needs the
-   owner to edit in admin or approve a data change. Draft wording is in the plan section 5.
+1. DONE (see decisions above).
 2. `https://buyntryy.com/$` returns 500. Not reproduced locally (no DB). Find cause.
-3. `/products/ring-light`, `selfie-stick`, `tripod` return 200 with `noindex` when the
-   category is not in the DB (soft 404 under `app/loading.tsx`). Ask owner whether those
-   categories should be live. If retired, remove from sitemap and redirect to a live category.
+3. DONE: redirects added. `microphones` and `charger` categories are also absent in the live DB
+   (noindex page); ask owner if they should exist.
 4. DONE in code for all products. Next: admin `seoTitle` for GT5 Buds, Max005, Mini ZW10 if the
    owner wants hand-written titles; better short descriptions in admin for the top 10 products.
 5. DONE: category text, 3 guides, guide links, feed fixes. Next: Merchant Center check, backlinks.

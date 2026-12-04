@@ -122,6 +122,10 @@ const nextConfig = {
         destination: "https://buyntryy.com/:path*",
         permanent: true,
       },
+      // Categories the owner decided not to run: send old Google URLs to the shop page.
+      { source: "/products/ring-light", destination: "/products", permanent: true },
+      { source: "/products/selfie-stick", destination: "/products", permanent: true },
+      { source: "/products/tripod", destination: "/products", permanent: true },
       { source: "/beta", destination: "/", permanent: true },
       { source: "/beta/:path*", destination: "/", permanent: true },
       { source: "/home2", destination: "/", permanent: true },
