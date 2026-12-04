@@ -22,8 +22,8 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
 
 ## Done on branch
 - Plan doc written.
-- Home always has one H1 (`packages/shared/components/gadget/gadget-hero-slider.tsx`):
-  falls back to a hidden "Earbuds, Smartwatches, Power Banks and Chargers in Pakistan".
+- Home has one hidden (sr-only) H1 in `packages/shared/components/gadget/gadget-home-page.tsx`.
+  (An earlier edit to gadget-hero-slider.tsx was reverted: that component is not used on home.)
 - New category titles for earbuds, smartwatch, power-bank, charger
   (`packages/shared/lib/seo-rules.ts`, `CATEGORY_TITLE_OVERRIDES`) plus test.
 - Product pages (`packages/shared/lib/onpage-seo.ts`, used by `apps/storefront/app/product/[slug]/page.tsx`):
@@ -44,7 +44,10 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
   to our tools, so feed status/disapprovals are unchecked. Live feed had 55 items, no GTIN/MPN/shipping.
 - Owner to check: some product short descriptions say "free delivery all over Pakistan" and
   "Official Hasbro licensed". Free delivery is conditional (threshold/free_shipping), so verify.
-- Verified: `npm run test` (1011 pass), `typecheck:all` and lint pass. Build and browser check not run.
+- Verified: storefront `npm run build` passes; browser check (Playwright, local dev on Node 22 with
+  `NODE_OPTIONS=--no-experimental-require-module`, `BNT_LOCAL_CATALOG_PREVIEW=1`) at 1440 and 390: no
+  console errors, no horizontal overflow on home, earbuds, smartwatch, one product, 2 guides.
+- Verified: `npm run test` (1011 pass), `typecheck:all` and lint pass. 
 
 ## Open items (do in this order)
 1. Home title/description come from admin settings (DB `settings.seo`), not code. Needs the
@@ -56,7 +59,7 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
 4. DONE in code for all products. Next: admin `seoTitle` for GT5 Buds, Max005, Mini ZW10 if the
    owner wants hand-written titles; better short descriptions in admin for the top 10 products.
 5. DONE: category text, 3 guides, guide links, feed fixes. Next: Merchant Center check, backlinks.
-6. Build + browser check at 1440px and 390px before any release (`npm run build` needs network).
+6. DONE: build and browser check. Next: Vercel preview deploy for owner review, then release with owner approval.
 
 ## Rules that save tokens
 - Do not re-audit the whole repo. Read only the file being edited.
