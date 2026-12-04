@@ -13,12 +13,8 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (pathname !== "/") {
-    return NextResponse.next();
-  }
-
   const response = NextResponse.next();
-  if (request.cookies.get("visitor-city")) {
+  if (pathname !== "/checkout" || request.cookies.get("visitor-city")) {
     return response;
   }
 
@@ -35,7 +31,7 @@ export function middleware(request: NextRequest) {
   return response;
 }
 
-/** Edge only on checkout (geo) and home (one-time city cookie) — not every page view. */
+/** Edge only on checkout (geo + one-time city cookie). Never on "/" or product pages: a Set-Cookie there stops CDN caching. */
 export const config = {
-  matcher: ["/checkout/:path*", "/api/checkout/:path*", "/"],
+  matcher: ["/checkout/:path*", "/api/checkout/:path*"],
 };
