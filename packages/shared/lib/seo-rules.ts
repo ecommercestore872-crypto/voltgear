@@ -279,6 +279,8 @@ const CATEGORY_EXTRA_GUIDES: Record<string, { href: string; label: string }[]> =
   ],
   smartwatch: [
     { href: "/blog/smartwatch-with-earbuds-2-in-1-pakistan", label: "Smartwatch with earbuds: is it worth it?" },
+    { href: "/blog/sim-smartwatch-pakistan-guide", label: "SIM smartwatch buying guide" },
+    { href: "/blog/ultra-smartwatch-pakistan-ultra-style-guide", label: "Ultra smartwatch: genuine or Ultra-style?" },
   ],
 };
 

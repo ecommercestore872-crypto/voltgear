@@ -22,3 +22,13 @@ Relative interest only (0 to 100 inside one comparison). Not search counts. Sour
 4. 20000mAh: guide exists (`20000mah-power-bank-pakistan`). Link it from power-bank products with 20000mAh.
 5. Brand searches ("romoss", "baseus", "kinyo"): product pages for those brands already exist. Put the brand name early in titles.
 6. Because "buy n try" has almost no search demand, growth must come from product and category searches, not brand.
+
+## Admin text for the Ultra smartwatch (owner pastes in admin, product `smart-watch-ultra-samsung`)
+Facts from the live page: Bluetooth only, no SIM, not a genuine Samsung, 7 straps, Android + iOS, GPS not verified.
+- Product name: `Ultra Style 7-Strap Smartwatch` (drops "Samsung" from the name, lower trademark and Merchant Center risk)
+- SEO title: `Ultra Smart Watch Price in Pakistan | 7 Straps | Buy n Try`
+- Short description: `Bluetooth notifications, 7 straps, Android and iPhone.`
+  Google snippet becomes: "Ultra Style 7-Strap Smartwatch price in Pakistan. Bluetooth notifications, 7 straps, Android and iPhone. Cash on delivery at Buy n Try."
+- Do NOT add SIM or 4G to this product. The SIM watches are `smart-watch-android-m99` and `howear-5g-hw-10-smartwatch`.
+
+## New guides (on branch): sim-smartwatch-pakistan-guide, ultra-smartwatch-pakistan-ultra-style-guide

@@ -1134,4 +1134,108 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
       ),
     ],
   }),
+  guide({
+    title: "SIM smartwatch in Pakistan: what to check before you buy a 4G watch",
+    slug: "sim-smartwatch-pakistan-guide",
+    publishedAt: "2026-12-05T08:00:00Z",
+    author: "Buy n Try editors",
+    coverImage: "/blog/cover-smartwatch.webp",
+    excerpt:
+      "A SIM or 4G smartwatch can make calls without your phone nearby. Here is who needs one, what to check on the listing, and how it differs from a Bluetooth calling watch.",
+    keywords: [
+      "sim smart watch price in Pakistan",
+      "4g smart watch Pakistan",
+      "android smartwatch with sim",
+      "smartwatch with camera and sim",
+    ],
+    seo: {
+      title: "SIM smartwatch in Pakistan: buying guide",
+      description:
+        "What a SIM or 4G smartwatch does, how it differs from a Bluetooth calling watch, and what to check on the listing before you order in Pakistan.",
+    },
+    sections: [
+      h2("SIM watch vs Bluetooth calling watch"),
+      p("A Bluetooth calling watch needs your phone nearby and uses its connection. A SIM or 4G smartwatch has its own SIM slot, so it can make calls and use mobile data on its own. These watches usually run Android and may include a camera, GPS and apps."),
+      h2("Who needs a SIM watch"),
+      bullets(
+        "People who want calls and messages without carrying a phone, for example when walking or exercising.",
+        "Parents who want a simple way to reach a child, where the product is suitable for it.",
+        "Anyone who wants an Android watch that works as a small phone."
+      ),
+      h2("What to check before you order"),
+      bullets(
+        "The listing says SIM or 4G, and names the SIM size it takes.",
+        "Which mobile networks it works on. Ask your network if you are unsure.",
+        "Battery capacity in mAh, since a SIM watch uses more power than a Bluetooth one.",
+        "Screen type and size, and whether a camera and GPS are listed.",
+        "That the specifications on the page match the box contents."
+      ),
+      note("Check before you pay", "Cash on delivery is available at checkout. Read the full specifications first, and keep your order number for any question."),
+      shop("View the M99 Android SIM smartwatch", "/product/smart-watch-android-m99"),
+      shop("View the Howear HW-10 SIM smartwatch", "/product/howear-5g-hw-10-smartwatch"),
+      shop("Browse all smartwatches", "/products/smartwatch"),
+      faq(
+        {
+          question: "Does a SIM smartwatch need a phone?",
+          answer:
+            "No. It has its own SIM slot. You still need an active SIM from a mobile network.",
+        },
+        {
+          question: "Is a SIM watch better than a Bluetooth calling watch?",
+          answer:
+            "It is different. A SIM watch works on its own but uses more battery and needs a SIM plan. A Bluetooth watch is simpler and lasts longer, but needs your phone nearby.",
+        }
+      ),
+    ],
+  }),
+  guide({
+    title: "Ultra smartwatch in Pakistan: genuine Galaxy Watch Ultra or Ultra-style?",
+    slug: "ultra-smartwatch-pakistan-ultra-style-guide",
+    publishedAt: "2026-12-05T09:00:00Z",
+    author: "Buy n Try editors",
+    coverImage: "/blog/cover-smartwatch.webp",
+    excerpt:
+      "Many shoppers search for an Ultra smartwatch. Here is the difference between a genuine premium watch and an Ultra-style watch, and what each one gives you.",
+    keywords: [
+      "ultra smart watch price in Pakistan",
+      "smart watch ultra",
+      "ultra style smartwatch",
+      "7 strap smartwatch",
+    ],
+    seo: {
+      title: "Ultra smartwatch in Pakistan: genuine or Ultra-style?",
+      description:
+        "Genuine premium watch or Ultra-style smartwatch? What each gives you, what to check on the listing, and how to buy in Pakistan with cash on delivery.",
+    },
+    sections: [
+      h2("What people mean by an Ultra watch"),
+      p("Search results for Ultra smartwatch mix two products: premium branded watches, and Ultra-style watches that copy the bold rugged look at a much lower price. They are not the same product."),
+      h2("Genuine premium watch"),
+      p("A genuine branded watch comes from the brand, with its own app, updates and brand support. It costs far more."),
+      h2("Ultra-style watch"),
+      p("An Ultra-style watch borrows the design but is a generic watch. It usually offers Bluetooth connection, notifications and basic activity tracking. It is not made by the premium brand, and the listing should say so clearly."),
+      h2("What to check on the listing"),
+      bullets(
+        "Whether the page says it is genuine or Ultra-style. Be careful with any listing that hides this.",
+        "Connectivity listed, for example Bluetooth, and whether GPS is verified.",
+        "Compatibility with your phone, Android or iPhone.",
+        "What comes in the box, for example how many straps."
+      ),
+      note("We list it honestly", "Our Ultra-style watch page states that it is not a genuine Samsung Galaxy Watch Ultra and lists what is verified."),
+      shop("View the 7-strap Ultra-style smartwatch", "/product/smart-watch-ultra-samsung"),
+      shop("Browse all smartwatches", "/products/smartwatch"),
+      faq(
+        {
+          question: "Is an Ultra-style smartwatch the same as a Samsung Galaxy Watch Ultra?",
+          answer:
+            "No. It copies the look, not the brand, hardware or software. Check the listing for what it actually includes.",
+        },
+        {
+          question: "Does an Ultra-style watch work with iPhone?",
+          answer:
+            "Check the compatibility line on the product page. Our listing shows Android and iOS compatibility.",
+        }
+      ),
+    ],
+  }),
 ];
