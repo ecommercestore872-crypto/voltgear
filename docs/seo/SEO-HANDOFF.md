@@ -26,7 +26,11 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
   falls back to a hidden "Earbuds, Smartwatches, Power Banks and Chargers in Pakistan".
 - New category titles for earbuds, smartwatch, power-bank, charger
   (`packages/shared/lib/seo-rules.ts`, `CATEGORY_TITLE_OVERRIDES`) plus test.
-- Verified: `npm run test` (1006 pass), `typecheck:all` pass.
+- Product pages (`packages/shared/lib/onpage-seo.ts`, used by `apps/storefront/app/product/[slug]/page.tsx`):
+  titles capped near 62 chars at a word boundary; new `productSeoDescription` builds
+  "<name> price in Pakistan. <own short text>. Cash on delivery at Buy n Try." within 155 chars.
+  Admin `seoTitle` override still wins.
+- Verified: `npm run test` (1009 pass), `typecheck:all` and lint pass. Build and browser check not run.
 
 ## Open items (do in this order)
 1. Home title/description come from admin settings (DB `settings.seo`), not code. Needs the
@@ -35,8 +39,8 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
 3. `/products/ring-light`, `selfie-stick`, `tripod` return 200 with `noindex` when the
    category is not in the DB (soft 404 under `app/loading.tsx`). Ask owner whether those
    categories should be live. If retired, remove from sitemap and redirect to a live category.
-4. Product title/description rewrites for top products by impressions (GT5 Buds, Buds Pro 16,
-   Firefly, K-520, Max005, Mini ZW10).
+4. DONE in code for all products. Next: admin `seoTitle` for GT5 Buds, Max005, Mini ZW10 if the
+   owner wants hand-written titles; better short descriptions in admin for the top 10 products.
 5. Category intro copy, new buying guides, internal links, Merchant Center check, backlinks.
 6. Build + browser check at 1440px and 390px before any release (`npm run build` needs network).
 

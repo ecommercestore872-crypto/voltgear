@@ -6,9 +6,37 @@ import {
   cleanFaq,
   guideParagraphs,
   productKeySpec,
+  productSeoDescription,
   productSeoTitle,
   resolveCategorySeo,
 } from "./onpage-seo";
+
+describe("productSeoTitle length and productSeoDescription", () => {
+  it("shortens a very long product name at a word boundary", () => {
+    const title = productSeoTitle({
+      name: "Bumblebee N.B.E 2 B 127 10000mAh Power Bank 22.5W Fast Charging Type-C Unique Robot Design",
+    });
+    assert.ok(title.length <= 66, title);
+    assert.ok(title.endsWith(" Price in Pakistan | Buy n Try"));
+    assert.ok(title.startsWith("Bumblebee N.B.E 2 B 127"));
+  });
+  it("builds a 155 character description with price intent and COD", () => {
+    const d = productSeoDescription({
+      name: "Buds Pro 16",
+      shortDescription: "Turn distractions down and keep your voice clearer. Deep-bass sound and touch controls in an affordable TWS package.",
+    });
+    assert.ok(d.length <= 155, d);
+    assert.ok(d.startsWith("Buds Pro 16 price in Pakistan."));
+    assert.match(d, /cash on delivery/i);
+  });
+  it("works without a short description and never ends mid-word", () => {
+    const d = productSeoDescription({ name: "Mic" });
+    assert.equal(d, "Mic price in Pakistan. See details, specifications and the listed price. Cash on delivery at Buy n Try.");
+    const long = productSeoDescription({ name: "X", shortDescription: "word ".repeat(80) });
+    assert.ok(long.length <= 155);
+    assert.doesNotMatch(long, /wor$/);
+  });
+});
 
 describe("productSeoTitle", () => {
   it("uses the pattern with a real spec", () => {

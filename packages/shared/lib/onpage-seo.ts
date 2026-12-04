@@ -72,7 +72,30 @@ export function productSeoTitle(input: {
   const override = cleanText(input.seoTitle);
   if (override) return override;
   const spec = productKeySpec(input.name, input.specifications);
-  return `${input.name}${spec ? ` ${spec}` : ""} Price in Pakistan | ${SHOPPER_BRAND.spokenName}`;
+  const suffix = ` Price in Pakistan | ${SHOPPER_BRAND.spokenName}`;
+  const head = clipAtWord(`${input.name}${spec ? ` ${spec}` : ""}`, 62 - suffix.length);
+  return `${head}${suffix}`;
+}
+
+/** Cut at the last whole word that fits, so a title or description never ends mid-word. */
+function clipAtWord(text: string, max: number): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max + 1);
+  const space = cut.lastIndexOf(" ");
+  return (space > 0 ? cut.slice(0, space) : clean.slice(0, max)).replace(/[\s,;:.\-|]+$/, "");
+}
+
+/** `<name> price in Pakistan.` + the product's own short text + COD line, within 155 characters. */
+export function productSeoDescription(input: { name: string; shortDescription?: string | null }): string {
+  const lead = `${input.name} price in Pakistan.`;
+  const tail = `Cash on delivery at ${SHOPPER_BRAND.spokenName}.`;
+  const own = cleanText(input.shortDescription);
+  const middle = own
+    ? `${clipAtWord(own, 155 - lead.length - tail.length - 2)}.`.replace(/([.!?])\.$/, "$1")
+    : "See details, specifications and the listed price.";
+  const full = `${lead} ${middle} ${tail}`;
+  return full.length <= 155 ? full : `${lead} ${tail}`;
 }
 
 export type CategorySeoFields = {
