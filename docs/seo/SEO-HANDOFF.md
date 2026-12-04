@@ -54,6 +54,11 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
 - ring-light, selfie-stick, tripod categories are NOT wanted: 308 redirect to /products (`next.config.mjs`).
 - Owner wants to review locally (screenshots) before any Vercel preview or release.
 
+- Google Analytics 4 added in code: ID G-6W76TGJTTG, stream https://buyntryy.com (check spelling in GA).
+  `packages/shared/lib/ga-head-script.ts`, wired in `apps/storefront/app/layout.tsx`. Live prod only,
+  skips GPC/DNT visitors. Not released. Purchase/ecommerce events NOT added yet (page views +
+  enhanced measurement only). GA property was created in owner's Chrome; GTM-NXRCRT62 also exists, unused.
+
 ## Open items (do in this order)
 1. DONE (see decisions above).
 2. `https://buyntryy.com/$` returns 500. Not reproduced locally (no DB). Find cause.

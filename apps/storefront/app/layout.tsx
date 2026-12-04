@@ -23,6 +23,7 @@ import {
   websiteStructuredData,
 } from "@/lib/seo-rules";
 import { FALLBACK_SHOP_TYPES } from "@/lib/categories";
+import { gaEnabled, gaHeadScript } from "@/lib/ga-head-script";
 import { metaPixelHeadScript } from "@/lib/meta-pixel-head-script";
 import { metaEnvironmentAllowed } from "@/lib/meta-commerce";
 import { trackAllVisitors } from "@/lib/tracking-policy";
@@ -198,6 +199,9 @@ export default async function RootLayout({
         )}
         {metaHeadScript ? (
           <script id="meta-pixel-base" dangerouslySetInnerHTML={{ __html: metaHeadScript }} />
+        ) : null}
+        {gaEnabled(process.env) ? (
+          <script id="ga4-base" dangerouslySetInnerHTML={{ __html: gaHeadScript() }} />
         ) : null}
         <script dangerouslySetInnerHTML={{ __html: themePreviewScript() }} />
         <script
