@@ -5,6 +5,9 @@
  * idle (up to ~5 seconds). Shoppers who left before that were never counted as
  * landing page views. This script starts the pixel and sends PageView at once.
  *
+ * The heavy fbevents.js library itself is started later by deferred-sdk-loader.ts
+ * (page idle, first touch, or leaving); fbq queues every call until then.
+ *
  * It runs for every visitor on storefront pages. Neither a cookie-banner choice
  * nor a privacy signal stops it (see tracking-policy.ts). It stays off only on
  * admin/test/order pages and non-production hosts. Keep the checks below in
@@ -46,8 +49,8 @@ q.push=q;q.loaded=true;q.version='2.0';q.queue=[];
 w.fbq=q;if(!w._fbq)w._fbq=q;
 q('consent','grant');q('set','autoConfig',false,id);q('init',id,um);
 w.__META_PIXEL_BOOTSTRAPPED__=true;
-var s=d.createElement('script');s.id='meta-pixel-sdk';s.async=true;s.src='https://connect.facebook.net/en_US/fbevents.js';
-(d.head||d.documentElement).appendChild(s);
+var sk=0;w.__META_SDK_LOAD__=function(){if(sk)return;sk=1;var s=d.createElement('script');s.id='meta-pixel-sdk';s.async=true;s.src='https://connect.facebook.net/en_US/fbevents.js';
+(d.head||d.documentElement).appendChild(s)};
 var e=uid();
 q('trackSingle',id,'PageView',{},{eventID:e});
 w.__META_PIXEL_LAST_PATHNAME__=p;w.__META_PAGEVIEW_SEQUENCE__=1;

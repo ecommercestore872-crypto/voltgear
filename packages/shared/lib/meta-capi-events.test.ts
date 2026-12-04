@@ -121,6 +121,10 @@ test("head script fires PageView immediately with event_id shared with the serve
   assert.equal(pv[2], "PageView");
   assert.equal(pv[4].eventID, "11111111-2222-3333-4444-555555555555");
   assert.equal(win.fbq.queue.find((a: any) => a[0] === "init")[2].external_id, "11111111222233334444555555555555");
+  assert.equal(appended.length, 0, "heavy fbevents.js must not load until the page settles");
+  win.__META_SDK_LOAD__();
+  win.__META_SDK_LOAD__();
+  assert.equal(appended.length, 1);
   assert.equal(appended[0].src, "https://connect.facebook.net/en_US/fbevents.js");
   assert.equal(posts[0].url, "/api/meta/events");
   assert.equal(posts[0].body.eventId, pv[4].eventID);

@@ -31,6 +31,7 @@ const ShopWhatsAppButton = dynamic(
   { ssr: false, loading: () => null },
 );
 import { DeferredUntilIdle } from "@/components/ui/deferred-until-idle";
+import { DeferredUntilSettled } from "@/components/ui/deferred-until-settled";
 const Footer = dynamic(() => import("@/components/layout/footer").then((m) => m.Footer));
 const Navbar = dynamic(() => import("@/components/layout/navbar").then((m) => m.Navbar));
 import { GadgetFooter } from "@/components/gadget/gadget-footer";
@@ -141,7 +142,9 @@ export function AppChrome({
     <CartProvider>
       <WishlistProvider>
         {!pathname?.startsWith("/admin") ? (
-          <TikTokPixel />
+          <DeferredUntilSettled>
+            <TikTokPixel />
+          </DeferredUntilSettled>
         ) : null}
         {gadget ? (
           <>

@@ -15,7 +15,7 @@ export function gaEnabled(env: { NODE_ENV?: string; NEXT_PUBLIC_VERCEL_ENV?: str
 
 /** Inline gtag setup. Skips visitors who send Global Privacy Control or Do Not Track. */
 export function gaHeadScript(id: string = GA_MEASUREMENT_ID): string {
-  return `if(!(navigator.globalPrivacyControl||navigator.doNotTrack==="1")){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag("js",new Date());gtag("config","${id}");var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${id}";document.head.appendChild(s);}`;
+  return `if(!(navigator.globalPrivacyControl||navigator.doNotTrack==="1")){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag("js",new Date());gtag("config","${id}");window.__GA_LOAD__=function(){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${id}";document.head.appendChild(s)};}`;
 }
 
 type GaPurchase = {

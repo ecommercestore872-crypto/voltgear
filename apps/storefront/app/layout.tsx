@@ -25,6 +25,7 @@ import {
 import { FALLBACK_SHOP_TYPES } from "@/lib/categories";
 import { gaEnabled, gaHeadScript } from "@/lib/ga-head-script";
 import { metaPixelHeadScript } from "@/lib/meta-pixel-head-script";
+import { deferredSdkLoaderScript } from "@/lib/deferred-sdk-loader";
 import { metaEnvironmentAllowed } from "@/lib/meta-commerce";
 import { trackAllVisitors } from "@/lib/tracking-policy";
 import { localCatalogPreviewEnabled } from "@/lib/local-catalog-preview";
@@ -203,6 +204,7 @@ export default async function RootLayout({
         {gaEnabled(process.env) ? (
           <script id="ga4-base" dangerouslySetInnerHTML={{ __html: gaHeadScript() }} />
         ) : null}
+        <script dangerouslySetInnerHTML={{ __html: deferredSdkLoaderScript() }} />
         <script dangerouslySetInnerHTML={{ __html: themePreviewScript() }} />
         <script
           dangerouslySetInnerHTML={{
