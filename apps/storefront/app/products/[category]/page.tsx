@@ -13,6 +13,7 @@ import { localCatalogPreviewEnabled } from "@/lib/local-catalog-preview";
 import type { Product } from "@/lib/types";
 import { resolveCategorySeo } from "@/lib/onpage-seo";
 import {
+  categoryDefaultGuide,
   categoryHubCopy,
   categoryRelatedGuide,
   categorySearchMeta,
@@ -105,6 +106,7 @@ export default async function Products2CategoryPage(
     faq: CATEGORY_FAQS[params.category] || [],
   });
   const faqs = seo.faq;
+  const guide = seo.guide.length ? seo.guide : categoryDefaultGuide(params.category);
   const structured = categoryStructuredData({
     faqs,
     siteUrl: indexSiteUrl(),
@@ -154,9 +156,12 @@ export default async function Products2CategoryPage(
         </Suspense>
       </div>
 
-      {seo.guide.length > 0 && (
+      {guide.length > 0 && (
         <section className="mx-auto max-w-4xl space-y-4 px-4 py-12 text-base leading-relaxed text-slate-600 sm:px-6 lg:px-8">
-          {seo.guide.map((para, i) => (
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            How to choose {title.toLowerCase()} in Pakistan
+          </h2>
+          {guide.map((para, i) => (
             <p key={i}>{para}</p>
           ))}
         </section>

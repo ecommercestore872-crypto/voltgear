@@ -102,6 +102,33 @@ const CATEGORY_HUB_BLURBS: Record<string, string> = {
     "Shop stylus pens and tech accessories in Pakistan at Buy n Try (buyntryy.com). Check device compatibility and current product prices before you order.",
 };
 
+/**
+ * Buying advice shown under the product grid when admin has not written guide text.
+ * General advice only: no prices, ratings, stock or warranty claims.
+ */
+const CATEGORY_DEFAULT_GUIDE: Record<string, string[]> = {
+  earbuds: [
+    "Wireless earbuds in Pakistan are usually sold as TWS (true wireless) sets, often called airbuds. Start with how you use them: calls and meetings need a good microphone with ENC noise reduction, commuting benefits from ANC, and gaming needs a low-latency mode.",
+    "Check the listed battery life of the buds and of the charging case, the Bluetooth version, and whether the touch controls cover volume as well as play and pause. Compare the product pages here before you order. Cash on delivery is available at checkout.",
+  ],
+  smartwatch: [
+    "Smartwatches in Pakistan range from simple step counters to Bluetooth calling watches with AMOLED screens. Decide first whether you want calls from your wrist, health tracking, or mainly notifications and a good-looking dial.",
+    "Look at the screen type and size, listed battery life, strap options, and whether the watch works with both Android and iPhone. Read the specifications on each product page and compare two or three models side by side before you choose.",
+  ],
+  "power-bank": [
+    "A power bank is rated in mAh, but real phone charges are fewer than the number suggests because some energy is lost in conversion. As a rule of thumb, 10000mAh suits daily top-ups and 20000mAh suits long days, travel or load-shedding backup.",
+    "Match the output to your device: look for USB-C fast charging, wireless or MagSafe-style charging if your phone supports it, and a built-in cable if you hate carrying one. Check the listed output in watts and the ports on each product page.",
+  ],
+  charger: [
+    "Choose a charger by the watts your device can accept and the cable it uses. Phones are happy with 20W to 30W, while laptops and tablets need higher USB-C PD output. A bigger charger is fine for a small device because the device only draws what it needs.",
+    "Pair the charger with a proper cable of the right type and length, since a weak cable limits speed. Check the plug type, ports and listed output on each product page before you order.",
+  ],
+};
+
+export function categoryDefaultGuide(slug: string): string[] {
+  return CATEGORY_DEFAULT_GUIDE[slug] ?? [];
+}
+
 /** Titles matched to how people search in Pakistan (about 60 characters). */
 const CATEGORY_TITLE_OVERRIDES: Record<string, string> = {
   earbuds: "Wireless Earbuds Price in Pakistan | COD | Buy n Try",

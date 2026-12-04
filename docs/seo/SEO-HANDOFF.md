@@ -30,7 +30,14 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
   titles capped near 62 chars at a word boundary; new `productSeoDescription` builds
   "<name> price in Pakistan. <own short text>. Cash on delivery at Buy n Try." within 155 chars.
   Admin `seoTitle` override still wins.
-- Verified: `npm run test` (1009 pass), `typecheck:all` and lint pass. Build and browser check not run.
+- Category pages show a default "How to choose ..." buying section for earbuds, smartwatch,
+  power-bank, charger when admin guide text is empty (`categoryDefaultGuide` in `seo-rules.ts`,
+  rendered in `apps/storefront/app/products/[category]/page.tsx`). No price/warranty claims.
+- 3 new guides in `packages/shared/lib/blog-data.ts`: smartwatch-with-earbuds-2-in-1-pakistan
+  (links to GT5 Buds product), anc-vs-enc-earbuds-pakistan, airbuds-vs-earbuds-pakistan.
+  Fallback guide count is now 20 (test updated). They reach the sitemap only if the sitemap
+  merges fallback posts: verify after build.
+- Verified: `npm run test` (1010 pass), `typecheck:all` and lint pass. Build and browser check not run.
 
 ## Open items (do in this order)
 1. Home title/description come from admin settings (DB `settings.seo`), not code. Needs the
@@ -41,7 +48,7 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
    categories should be live. If retired, remove from sitemap and redirect to a live category.
 4. DONE in code for all products. Next: admin `seoTitle` for GT5 Buds, Max005, Mini ZW10 if the
    owner wants hand-written titles; better short descriptions in admin for the top 10 products.
-5. Category intro copy, new buying guides, internal links, Merchant Center check, backlinks.
+5. DONE: category text and 3 guides. Next: internal links from product/category pages to guides, Merchant Center check, backlinks.
 6. Build + browser check at 1440px and 390px before any release (`npm run build` needs network).
 
 ## Rules that save tokens

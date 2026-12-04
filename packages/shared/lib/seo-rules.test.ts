@@ -8,6 +8,7 @@ import {
   brandSearchAliases,
   categoryHubCopy,
   categoryRelatedGuide,
+  categoryDefaultGuide,
   categorySearchMeta,
   categoryStructuredData,
   indexSiteUrl,
@@ -91,6 +92,17 @@ describe("categorySearchMeta", () => {
     });
     assert.ok(accessories.keywords.includes("stylus pen"));
     assert.ok(accessories.keywords.includes("universal stylus"));
+  });
+});
+
+describe("categoryDefaultGuide", () => {
+  it("gives the four main categories buying advice with no price or warranty claims", () => {
+    for (const slug of ["earbuds", "smartwatch", "power-bank", "charger"]) {
+      const paras = categoryDefaultGuide(slug);
+      assert.ok(paras.length >= 2, slug);
+      for (const para of paras) assert.doesNotMatch(para, /Rs\.?\s?\d|warranty|guarantee|best seller/i, slug);
+    }
+    assert.deepEqual(categoryDefaultGuide("unknown"), []);
   });
 });
 
