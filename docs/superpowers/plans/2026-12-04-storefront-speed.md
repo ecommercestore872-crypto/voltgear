@@ -37,6 +37,13 @@ Live findings (4 Dec):
 
 Not verified: real Pakistan phone speeds. The 4 Dec numbers come from the US, so only the caching and header findings are solid. Task 0 fixes this.
 
+## Correction after fresh test (4 Dec, later)
+
+The September Lighthouse numbers above are out of date: the hero was redesigned since, and the hero image is already preloaded. A fresh mobile Lighthouse on live `/` (cloud server, Meta/TikTok/GTM scripts blocked by the sandbox) gave: score 95, LCP 2.3 s, TBT 180 ms, FCP 1.2 s. So Task 3 (hero) is mostly done already. What is still true:
+- `/` is served uncached (`private, no-store`, `x-vercel-cache: MISS`) while product pages are `PRERENDER`/`HIT` (TTFB about 165 ms). A local production build marks `/` as static (5 min revalidate), so the cause is production-only. First fix tried: middleware no longer runs on `/` (commit "stop running middleware on home page"). NOT yet verified on production; check with the curl in Task 1 Step 5 after deploy.
+- Real phones also run Meta, TikTok, GTM and Clarity scripts, which the lab test could not load. Task 4 is the main remaining LCP/TBT lever.
+- `/api/meta/events` took 3.7 s in the lab trace. It is off the render path but should be made non-blocking and fast.
+
 ## Global Constraints
 
 - Do not break Meta Pixel / CAPI purchase tracking or consent logic (`packages/shared/lib/meta-pixel-head-script.ts`, `tracking-policy`). Ad attribution matters more than 100 points of Lighthouse.
