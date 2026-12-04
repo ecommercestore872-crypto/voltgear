@@ -146,6 +146,18 @@ export default async function RootLayout({
     loadStorefrontShopTypes().catch(() => FALLBACK_SHOP_TYPES),
   ]);
   const config = normalizeSettings(settings);
+  // The header/footer only need names, links and images. Category SEO text and
+  // FAQs (about 15 KB) belong to category pages and must not ship on every page.
+  const chromeShopTypes = shopTypes.map((t) => ({
+    id: t.id,
+    name: t.name,
+    slug: t.slug,
+    description: t.description,
+    imageUrl: t.imageUrl,
+    sortOrder: t.sortOrder,
+    productCount: t.productCount,
+    active: t.active,
+  }));
 
   const brandVars = themeCssVars(settings);
   const brandName = settings?.brandName || "Buy n Try";
@@ -217,7 +229,7 @@ export default async function RootLayout({
       <body className="flex min-h-dvh flex-col bg-background font-sans antialiased overflow-x-clip w-full relative">
         <AppChrome
           settings={settings}
-          shopTypes={shopTypes}
+          shopTypes={chromeShopTypes}
           urgencyTicker={
             <DeferredUntilIdle key="ticker" timeoutMs={3200}>
               <UrgencyTickerClientOnly announcement={config.announcement} />

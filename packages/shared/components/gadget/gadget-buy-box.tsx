@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -159,7 +159,6 @@ export function GadgetBuyBox({
 
   function handleAdd(open = true, event?: React.MouseEvent<HTMLButtonElement>) {
     if (outOfStock || !selectionReady || !priceValid) return;
-    router.prefetch("/checkout");
     addItem(
       {
         slug: product.slug,
@@ -189,13 +188,16 @@ export function GadgetBuyBox({
       },
       quantity,
     );
+    // The cart drawer covers the screen, so confetti only runs when it stays closed.
     const btn = event?.currentTarget || btnRef.current;
-    if (btn) {
+    if (btn && !open) {
       const r = btn.getBoundingClientRect();
       dispatchAddToCartEffect(null, r.left + r.width / 2, r.top);
     }
     setAdded(true);
-    if (open) openCart();
+    // Let the button respond first; render the drawer and warm checkout right after.
+    if (open) startTransition(() => openCart());
+    window.setTimeout(() => router.prefetch("/checkout"), 600);
     window.setTimeout(() => setAdded(false), 1600);
   }
 

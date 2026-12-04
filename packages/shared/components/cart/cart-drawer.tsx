@@ -315,6 +315,7 @@ export function CartDrawer() {
                 </div>
                 <Link
                   href={shopHref}
+                  prefetch={false}
                   onClick={closeCart}
                   className={cn(
                     "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold",
@@ -571,6 +572,7 @@ export function CartDrawer() {
                     <div className="flex items-center justify-between px-1 text-xs">
                       <Link
                         href={shopHref}
+                        prefetch={false}
                         onClick={closeCart}
                         className="text-[11px] font-medium text-[var(--g-taupe)] transition hover:text-[var(--g-charcoal)] hover:underline"
                       >
@@ -594,7 +596,7 @@ export function CartDrawer() {
                       </Link>
                     </Button>
                     <Button variant="outline" className="w-full" asChild>
-                      <Link href="/cart" onClick={closeCart}>
+                      <Link href="/cart" prefetch={false} onClick={closeCart}>
                         View Cart
                       </Link>
                     </Button>
