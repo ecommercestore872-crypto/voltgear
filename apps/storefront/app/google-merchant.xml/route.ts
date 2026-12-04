@@ -4,6 +4,9 @@ import { indexSiteUrl, absoluteUrl } from "@/lib/seo-rules";
 
 export const revalidate = 3600;
 
+const xmlText = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 export async function GET() {
   const baseUrl = indexSiteUrl();
   const products = await fetchCatalogProducts().catch(() => []);
@@ -32,12 +35,13 @@ export async function GET() {
       <g:id><![CDATA[${safeId}]]></g:id>
       <g:title><![CDATA[${product.name}]]></g:title>
       <g:description><![CDATA[${product.shortDescription || product.name}]]></g:description>
-      <g:link>${productUrl}</g:link>
-      ${image ? `<g:image_link>${image}</g:image_link>` : ""}
+      <g:link>${xmlText(productUrl)}</g:link>
+      ${image ? `<g:image_link>${xmlText(image)}</g:image_link>` : ""}
       <g:condition>new</g:condition>
       <g:availability>${availability}</g:availability>
       <g:price>${product.price} PKR</g:price>
-      <g:brand>Buy n Try</g:brand>
+      <g:brand><![CDATA[${product.brand?.trim() || "Buy n Try"}]]></g:brand>
+      <g:identifier_exists>no</g:identifier_exists>
       ${product.category ? `<g:product_type><![CDATA[${product.category}]]></g:product_type>` : ''}
     </item>\n`;
   });

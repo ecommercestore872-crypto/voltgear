@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { GadgetShopCatalogClient } from "@/components/gadget/gadget-shop-catalog-client";
@@ -16,6 +17,7 @@ import {
   categoryDefaultGuide,
   categoryHubCopy,
   categoryRelatedGuide,
+  categoryRelatedGuides,
   categorySearchMeta,
   categoryStructuredData,
   indexSiteUrl,
@@ -164,6 +166,17 @@ export default async function Products2CategoryPage(
           {guide.map((para, i) => (
             <p key={i}>{para}</p>
           ))}
+          {categoryRelatedGuides(params.category).length > 0 && (
+            <ul className="list-disc space-y-1 pl-5 text-base">
+              {categoryRelatedGuides(params.category).map((g) => (
+                <li key={g.href}>
+                  <Link href={g.href} className="underline hover:text-slate-900">
+                    {g.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 

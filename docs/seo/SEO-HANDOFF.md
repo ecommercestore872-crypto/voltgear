@@ -37,7 +37,14 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
   (links to GT5 Buds product), anc-vs-enc-earbuds-pakistan, airbuds-vs-earbuds-pakistan.
   Fallback guide count is now 20 (test updated). They reach the sitemap only if the sitemap
   merges fallback posts: verify after build.
-- Verified: `npm run test` (1010 pass), `typecheck:all` and lint pass. Build and browser check not run.
+- Internal links: `categoryRelatedGuides` (seo-rules.ts) feeds a "Buying guides" list on product pages
+  and under the category buying text.
+- Merchant feed `apps/storefront/app/google-merchant.xml/route.ts`: real `product.brand` when set
+  (else Buy n Try), `identifier_exists=no`, XML-escaped URLs. Merchant Center account is NOT connected
+  to our tools, so feed status/disapprovals are unchecked. Live feed had 55 items, no GTIN/MPN/shipping.
+- Owner to check: some product short descriptions say "free delivery all over Pakistan" and
+  "Official Hasbro licensed". Free delivery is conditional (threshold/free_shipping), so verify.
+- Verified: `npm run test` (1011 pass), `typecheck:all` and lint pass. Build and browser check not run.
 
 ## Open items (do in this order)
 1. Home title/description come from admin settings (DB `settings.seo`), not code. Needs the
@@ -48,7 +55,7 @@ only for exact model names. Generic terms ("earbuds in pakistan") not visible ye
    categories should be live. If retired, remove from sitemap and redirect to a live category.
 4. DONE in code for all products. Next: admin `seoTitle` for GT5 Buds, Max005, Mini ZW10 if the
    owner wants hand-written titles; better short descriptions in admin for the top 10 products.
-5. DONE: category text and 3 guides. Next: internal links from product/category pages to guides, Merchant Center check, backlinks.
+5. DONE: category text, 3 guides, guide links, feed fixes. Next: Merchant Center check, backlinks.
 6. Build + browser check at 1440px and 390px before any release (`npm run build` needs network).
 
 ## Rules that save tokens

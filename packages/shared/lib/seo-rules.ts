@@ -272,6 +272,22 @@ export function categoryRelatedGuide(
   return CATEGORY_RELATED_GUIDES[slug] ?? null;
 }
 
+const CATEGORY_EXTRA_GUIDES: Record<string, { href: string; label: string }[]> = {
+  earbuds: [
+    { href: "/blog/anc-vs-enc-earbuds-pakistan", label: "ANC vs ENC earbuds explained" },
+    { href: "/blog/airbuds-vs-earbuds-pakistan", label: "Airbuds vs earbuds: what to buy" },
+  ],
+  smartwatch: [
+    { href: "/blog/smartwatch-with-earbuds-2-in-1-pakistan", label: "Smartwatch with earbuds: is it worth it?" },
+  ],
+};
+
+/** All guides for a category (main guide first), for links on category and product pages. */
+export function categoryRelatedGuides(slug: string): { href: string; label: string }[] {
+  const main = CATEGORY_RELATED_GUIDES[slug];
+  return [...(main ? [main] : []), ...(CATEGORY_EXTRA_GUIDES[slug] ?? [])];
+}
+
 export function shopCatalogSearchMeta(): {
   title: string;
   description: string;

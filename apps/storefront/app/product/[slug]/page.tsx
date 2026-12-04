@@ -20,7 +20,7 @@ import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
 import { normalizeSettings } from "@/lib/site-config";
 import { imageUrl } from "@/lib/sanity/image";
 import type { Product } from "@/lib/types";
-import { indexSiteUrl, productStructuredData } from "@/lib/seo-rules";
+import { categoryRelatedGuides, indexSiteUrl, productStructuredData } from "@/lib/seo-rules";
 import { SHOPPER_BRAND } from "@/lib/brand";
 import { isPurchasable } from "@/lib/stock";
 
@@ -181,6 +181,8 @@ export default async function Product2Page(
   // imagesrcset/sizes as the <img>, so the browser fetches one file. A fixed-width preload
   // URL would not match the srcset pick and download the hero twice.
 
+  const relatedGuides = categoryRelatedGuides(product.category);
+
   return (
     <div className="gadget-scroll-pad-cta bg-[var(--g-cream)] text-[var(--g-charcoal)] lg:pb-10">
       <script
@@ -243,6 +245,21 @@ export default async function Product2Page(
         <Suspense fallback={<PdpDeferredFallback />}>
           <GadgetPdpDeferred product={product} reviewStats={reviewStats} />
         </Suspense>
+
+        {relatedGuides.length > 0 && (
+          <nav aria-label="Buying guides" className="mt-8 text-sm text-[var(--g-taupe)]">
+            <p className="font-semibold text-[var(--g-charcoal)]">Buying guides</p>
+            <ul className="mt-2 space-y-1">
+              {relatedGuides.map((g) => (
+                <li key={g.href}>
+                  <Link href={g.href} className="underline hover:text-[var(--g-forest)]">
+                    {g.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </div>
     </div>
   );

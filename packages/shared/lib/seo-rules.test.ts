@@ -9,6 +9,7 @@ import {
   categoryHubCopy,
   categoryRelatedGuide,
   categoryDefaultGuide,
+  categoryRelatedGuides,
   categorySearchMeta,
   categoryStructuredData,
   indexSiteUrl,
@@ -103,6 +104,16 @@ describe("categoryDefaultGuide", () => {
       for (const para of paras) assert.doesNotMatch(para, /Rs\.?\s?\d|warranty|guarantee|best seller/i, slug);
     }
     assert.deepEqual(categoryDefaultGuide("unknown"), []);
+  });
+});
+
+describe("categoryRelatedGuides", () => {
+  it("lists the main guide first and the new guides after it", () => {
+    const hrefs = categoryRelatedGuides("earbuds").map((g) => g.href);
+    assert.equal(hrefs[0], "/blog/best-tws-earbuds-pakistan-2026");
+    assert.ok(hrefs.includes("/blog/anc-vs-enc-earbuds-pakistan"));
+    assert.ok(categoryRelatedGuides("smartwatch").some((g) => g.href.endsWith("smartwatch-with-earbuds-2-in-1-pakistan")));
+    assert.deepEqual(categoryRelatedGuides("nope"), []);
   });
 });
 
