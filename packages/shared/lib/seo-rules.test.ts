@@ -48,6 +48,20 @@ describe("categorySearchMeta", () => {
     assert.ok(meta.keywords.includes("buyntry"));
   });
 
+  it("uses search-matched titles for the four main categories", () => {
+    const titles = [
+      ["earbuds", "Earbuds & Handsfree"],
+      ["smartwatch", "Smartwatches"],
+      ["power-bank", "Power Banks"],
+      ["charger", "Chargers & Adapters"],
+    ].map(([slug, name]) => categorySearchMeta({ slug, name }).title);
+    assert.match(titles[0], /^Wireless Earbuds Price in Pakistan/);
+    assert.match(titles[1], /^Smart Watch Price in Pakistan/);
+    assert.match(titles[2], /^Power Bank Price in Pakistan/);
+    assert.match(titles[3], /^Chargers & Adapters Price in Pakistan/);
+    for (const t of titles) assert.ok(t.length <= 65, t);
+  });
+
   it("covers adapters, selfie sticks, and dedicated tripod hubs", () => {
     const charger = categorySearchMeta({
       slug: "charger",

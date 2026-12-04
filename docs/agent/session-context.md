@@ -6,6 +6,7 @@ Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
 ## 2026-12-04 SEO plan (plan only, nothing released)
+- SEO resume file: `docs/seo/SEO-HANDOFF.md` (read first for SEO work).
 - Plan: `docs/seo/seo-growth-plan-2026-12.md`. Branch `claude/busy-sagan-gfr9k2`.
 - Search Console (sc-domain:buyntryy.com) is readable via Opus Growth MCP. Paid SEO
   keyword credits are 0. Owner wants organic orders without ads, no live-site changes yet.

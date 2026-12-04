@@ -1,0 +1,46 @@
+# SEO handoff (read this first, then stop re-reading the repo)
+
+Short resume file so a new session starts cheap. Update it after each milestone.
+Full plan: `docs/seo/seo-growth-plan-2026-12.md`. Repo rules: `AGENTS.md`.
+
+## Goal
+Organic orders without ads for buyntryy.com (Pakistan). Rank products, categories
+and brand searches ("buy n try", "buy and try", "buyntry"). Work only on branch
+`claude/busy-sagan-gfr9k2`. Do not touch the live site or main without owner approval.
+
+## Access that works
+- Search Console: `mcp__Opus_Growth__search_console_read` (`gsc_performance`,
+  `gsc_sitemaps`, `gsc_inspect_urls`), site_url `buyntryy.com`. Also Supermetrics source GW.
+- Google Trends: Supermetrics source GT (free). Query can be slow, poll once or twice.
+- Paid keyword tool (`seo_create` ops) has 0 credits. Do not call it.
+- Container cannot reach the production database. Live checks use read-only curl.
+- Node 24: `export PATH=/opt/node24/bin:$PATH`. Dependencies are installed (`npm ci --ignore-scripts`).
+
+## Facts (GSC 2026-09-05 to 2026-12-03)
+1,248 impressions, 193 clicks, avg position 8.7. Home = 134 clicks (brand). Products rank
+only for exact model names. Generic terms ("earbuds in pakistan") not visible yet.
+
+## Done on branch
+- Plan doc written.
+- Home always has one H1 (`packages/shared/components/gadget/gadget-hero-slider.tsx`):
+  falls back to a hidden "Earbuds, Smartwatches, Power Banks and Chargers in Pakistan".
+- New category titles for earbuds, smartwatch, power-bank, charger
+  (`packages/shared/lib/seo-rules.ts`, `CATEGORY_TITLE_OVERRIDES`) plus test.
+- Verified: `npm run test` (1006 pass), `typecheck:all` pass.
+
+## Open items (do in this order)
+1. Home title/description come from admin settings (DB `settings.seo`), not code. Needs the
+   owner to edit in admin or approve a data change. Draft wording is in the plan section 5.
+2. `https://buyntryy.com/$` returns 500. Not reproduced locally (no DB). Find cause.
+3. `/products/ring-light`, `selfie-stick`, `tripod` return 200 with `noindex` when the
+   category is not in the DB (soft 404 under `app/loading.tsx`). Ask owner whether those
+   categories should be live. If retired, remove from sitemap and redirect to a live category.
+4. Product title/description rewrites for top products by impressions (GT5 Buds, Buds Pro 16,
+   Firefly, K-520, Max005, Mini ZW10).
+5. Category intro copy, new buying guides, internal links, Merchant Center check, backlinks.
+6. Build + browser check at 1440px and 390px before any release (`npm run build` needs network).
+
+## Rules that save tokens
+- Do not re-audit the whole repo. Read only the file being edited.
+- Do not re-fetch the live site unless the task needs it. Facts above are current as of 2026-12-04.
+- No em dashes or smart quotes in files (CLAUDE.md). Keep reports short.

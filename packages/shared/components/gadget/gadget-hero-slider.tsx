@@ -266,11 +266,9 @@ export function GadgetHeroSlider({
               ? "pointer-events-auto flex items-center"
               : "pointer-events-auto flex max-w-[min(100%,35rem)] flex-col items-start gap-3"}>
               <span className={active.artworkText ? "sr-only" : "text-[10px] font-semibold uppercase tracking-[0.18em] text-white/80 sm:text-[11px] sm:tracking-[0.24em]"}>{active.eyebrow || "The Buy N Try edit"}</span>
-              {active.title ? (
-                <h1 className={active.artworkText ? "sr-only" : "gadget-display text-left text-[clamp(2.6rem,7vw,5rem)] font-medium leading-[1.04] tracking-[-0.04em] text-white"}>
-                  {active.title}
-                </h1>
-              ) : null}
+              <h1 className={active.artworkText || !active.title ? "sr-only" : "gadget-display text-left text-[clamp(2.6rem,7vw,5rem)] font-medium leading-[1.04] tracking-[-0.04em] text-white"}>
+                {active.title || "Earbuds, Smartwatches, Power Banks and Chargers in Pakistan"}
+              </h1>
               {active.subtitle ? (
                 <p className={active.artworkText ? "sr-only" : "max-w-[36ch] text-left text-sm leading-relaxed text-white/90 sm:text-base"}>
                   {active.subtitle}

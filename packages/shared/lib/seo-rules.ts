@@ -102,6 +102,14 @@ const CATEGORY_HUB_BLURBS: Record<string, string> = {
     "Shop stylus pens and tech accessories in Pakistan at Buy n Try (buyntryy.com). Check device compatibility and current product prices before you order.",
 };
 
+/** Titles matched to how people search in Pakistan (about 60 characters). */
+const CATEGORY_TITLE_OVERRIDES: Record<string, string> = {
+  earbuds: "Wireless Earbuds Price in Pakistan | COD | Buy n Try",
+  smartwatch: "Smart Watch Price in Pakistan | Calling & AMOLED | Buy n Try",
+  "power-bank": "Power Bank Price in Pakistan | 10000mAh & 20000mAh | Buy n Try",
+  charger: "Chargers & Adapters Price in Pakistan | COD | Buy n Try",
+};
+
 export const CATEGORY_FAQS: Record<string, { question: string; answer: string }[]> = {
   earbuds: [
     { question: "How to fix one earbud not pairing", answer: "Ensure both earbuds are fully charged, place them back in the case, hold the reset button for 10 seconds, and repair via Bluetooth." },
@@ -165,8 +173,11 @@ export function categorySearchMeta(input: {
   const hub = CATEGORY_HUB_BLURBS[input.slug];
   const lead = (hub || input.description || input.name).trim();
   const titleCore = input.name.replace(/\s+/g, " ").trim();
+  const title =
+    CATEGORY_TITLE_OVERRIDES[input.slug] ??
+    `${titleCore} Price in Pakistan | Buy Online COD | ${SHOPPER_BRAND.spokenName}`;
   return {
-    title: `${titleCore} Price in Pakistan | Buy Online COD | ${SHOPPER_BRAND.spokenName}`,
+    title,
     description: lead.slice(0, 160),
     keywords: [
       ...terms,
