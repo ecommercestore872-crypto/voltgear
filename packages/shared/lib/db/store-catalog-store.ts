@@ -817,27 +817,35 @@ export const fetchShopTypes = unstable_cache(
   { revalidate: STOREFRONT_CATALOG_REVALIDATE, tags: [STOREFRONT_SHOP_TYPES_CACHE_TAG] },
 );
 
-export async function fetchCategoryCounts(includeDemo = false): Promise<Record<string, number>> {
-  const types = await fetchShopTypes();
-  const counts: Record<string, number> = {};
-  await Promise.all(
-    types.map(async (c) => {
-      const { count, error } = await execDemoQuery(() =>
-        demoFilter(
-          db()
-            .from("products")
-            .select("id", { count: "exact", head: true })
-            .eq("category", c.slug)
-            .eq("status", LIVE),
-          includeDemo
-        )
-      );
-      if (error) throw error;
-      counts[c.slug] = count ?? 0;
-    })
-  );
-  return counts;
-}
+/** Cached: the homepage calls this on every render, and a bare Supabase read would stop it being served from the CDN. */
+export const fetchCategoryCounts = unstable_cache(
+  async (includeDemo = false): Promise<Record<string, number>> => {
+    const types = await fetchShopTypes();
+    const counts: Record<string, number> = {};
+    await Promise.all(
+      types.map(async (c) => {
+        const { count, error } = await execDemoQuery(() =>
+          demoFilter(
+            db()
+              .from("products")
+              .select("id", { count: "exact", head: true })
+              .eq("category", c.slug)
+              .eq("status", LIVE),
+            includeDemo
+          )
+        );
+        if (error) throw error;
+        counts[c.slug] = count ?? 0;
+      })
+    );
+    return counts;
+  },
+  ["fetchCategoryCounts"],
+  {
+    revalidate: STOREFRONT_CATALOG_REVALIDATE,
+    tags: [STOREFRONT_SHOP_TYPES_CACHE_TAG, STOREFRONT_HOMEPAGE_CATALOG_CACHE_TAG],
+  },
+);
 
 export async function fetchActiveCategories(includeDemo = false): Promise<string[]> {
   const { data, error } = await execDemoQuery(() =>
