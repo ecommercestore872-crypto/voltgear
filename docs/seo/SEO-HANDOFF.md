@@ -20,6 +20,7 @@ and brand searches ("buy n try", "buy and try", "buyntry"). Work only on branch
 1,248 impressions, 193 clicks, avg position 8.7. Home = 134 clicks (brand). Products rank
 only for exact model names. Generic terms ("earbuds in pakistan") not visible yet.
 
+New chat starter prompt: `docs/seo/NEW-CHAT-PROMPT.md`.
 Reviews and backlinks plan: `docs/seo/reviews-and-backlinks-plan.md` (owner carries out off-site steps).
 Keyword demand (Trends, PK): `docs/seo/keyword-demand-2026-12.md`.
 
