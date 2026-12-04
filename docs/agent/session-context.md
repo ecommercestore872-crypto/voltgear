@@ -5,6 +5,12 @@ entry on top. Keep each entry short: decisions, state, open items, where to look
 Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
+## 2026-12-04 SEO plan (plan only, nothing released)
+- Plan: `docs/seo/seo-growth-plan-2026-12.md`. Branch `claude/busy-sagan-gfr9k2`.
+- Search Console (sc-domain:buyntryy.com) is readable via Opus Growth MCP. Paid SEO
+  keyword credits are 0. Owner wants organic orders without ads, no live-site changes yet.
+- Open: T1 dead category URLs return 200 + noindex, T2 `/$` returns 500, T3 home has no H1.
+
 ## Current state (2026-12-03)
 - PR #65 (`claude/trust-delivery-meta-quality`), last commit 269f50e: all tests,
   typecheck, lint, build pass. Not merged, not deployed.
