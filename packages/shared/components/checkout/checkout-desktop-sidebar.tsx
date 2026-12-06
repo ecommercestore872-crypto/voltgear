@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CheckoutAddonOffer } from "@/components/checkout/checkout-addon-offer";
 import {
   AlertTriangle,
   Banknote,
@@ -116,6 +117,8 @@ export function CheckoutDesktopSidebar({
             />
           ) : null}
         </div>
+
+        <CheckoutAddonOffer className="mt-3.5" />
 
         <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 sm:mt-4">
           <div className="min-w-0">

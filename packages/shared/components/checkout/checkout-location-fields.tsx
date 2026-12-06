@@ -46,7 +46,7 @@ export function CheckoutLocationFields({
           required
           autoComplete="address-level1"
           className={cn(
-            "flex h-11 w-full rounded-md border border-input bg-background px-3 text-base",
+            "flex h-12 w-full rounded-md border border-input bg-background px-3 text-base",
             fieldErrors.province && "border-destructive",
           )}
           value={province}
@@ -92,7 +92,7 @@ export function CheckoutLocationFields({
           maxLength={80}
           placeholder="Enter your city or town"
           className={cn(
-            "flex h-11 w-full rounded-md border border-input bg-background px-3 text-base",
+            "flex h-12 w-full rounded-md border border-input bg-background px-3 text-base",
             fieldErrors.city && "border-destructive",
           )}
           value={city}

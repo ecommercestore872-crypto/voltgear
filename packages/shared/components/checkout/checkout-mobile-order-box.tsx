@@ -8,6 +8,7 @@ import { cartLineKey, type CartItem } from "@/components/cart/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CheckoutSummaryPriceRow } from "@/components/checkout/checkout-summary-price-row";
+import { CheckoutAddonOffer } from "@/components/checkout/checkout-addon-offer";
 import { cn, formatPrice } from "@/lib/utils";
 
 export type CheckoutMobileOrderBoxProps = {
@@ -171,6 +172,8 @@ export const CheckoutMobileOrderBox = forwardRef<
           />
         ) : null}
       </div>
+
+      <CheckoutAddonOffer className="mt-3" />
 
       <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3">
         <div className="min-w-0">

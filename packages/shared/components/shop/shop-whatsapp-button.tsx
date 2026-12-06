@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { WhatsAppIcon } from "@/components/icons/social-icons";
@@ -13,6 +14,7 @@ export function ShopWhatsAppButton({
   settings: SiteSettings | null;
 }) {
   const href = shopWhatsAppHref(settings);
+  const pathname = usePathname();
   const [expanded, setExpanded] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const lastScrollY = useRef(0);
@@ -54,12 +56,13 @@ export function ShopWhatsAppButton({
     return () => window.removeEventListener("scroll", onScroll);
   }, [href, pinnedOpen]);
 
-  if (!href) return null;
+  // Checkout: never sit over the form or the Place order button.
+  if (!href || pathname?.startsWith("/checkout")) return null;
 
   const showLabel = expanded || pinnedOpen;
 
   return (
-    <div className="pointer-events-none fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-[calc(0.5rem+env(safe-area-inset-right))] z-[40] sm:bottom-6 sm:right-6 transform-gpu">
+    <div className="pointer-events-none fixed bottom-[calc(6rem+var(--cookie-strip-h,0px)+env(safe-area-inset-bottom))] right-[calc(0.5rem+env(safe-area-inset-right))] z-[40] sm:bottom-6 sm:right-6 transform-gpu">
       <div className="relative inline-flex items-center justify-end">
         <span
           className={cn(

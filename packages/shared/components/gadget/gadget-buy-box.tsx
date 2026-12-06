@@ -157,7 +157,10 @@ export function GadgetBuyBox({
     });
   }
 
-  function handleAdd(open = true, event?: React.MouseEvent<HTMLButtonElement>) {
+  function handleAdd(
+    open: "cart" | "checkout" | false = "cart",
+    event?: React.MouseEvent<HTMLButtonElement>,
+  ) {
     if (outOfStock || !selectionReady || !priceValid) return;
     addItem(
       {
@@ -195,7 +198,12 @@ export function GadgetBuyBox({
       dispatchAddToCartEffect(null, r.left + r.width / 2, r.top);
     }
     setAdded(true);
-    // Let the button respond first; render the drawer and warm checkout right after.
+    // Let the button respond first; then go to checkout or open the cart drawer.
+    if (open === "checkout") {
+      router.push("/checkout");
+      window.setTimeout(() => setAdded(false), 1600);
+      return;
+    }
     if (open) startTransition(() => openCart());
     window.setTimeout(() => router.prefetch("/checkout"), 600);
     window.setTimeout(() => setAdded(false), 1600);
@@ -471,7 +479,7 @@ export function GadgetBuyBox({
               ref={btnRef}
               type="button"
               disabled={outOfStock || !selectionReady || !priceValid}
-              onClick={(e) => handleAdd(true, e)}
+              onClick={(e) => handleAdd(config.codEnabled ? "checkout" : "cart", e)}
               className="gadget-buy-cta gadget-press inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[10px] px-6 text-base font-bold tracking-wide transition-transform active:scale-95 sm:w-auto sm:flex-1 disabled:cursor-not-allowed disabled:border-[var(--g-line)] disabled:bg-[var(--g-cream-deep)] disabled:text-[var(--g-taupe)] disabled:shadow-none disabled:filter-none"
             >
               {added ? (
@@ -501,9 +509,20 @@ export function GadgetBuyBox({
                 <Truck className="h-4 w-4 shrink-0 text-[var(--g-forest)]" strokeWidth={1.75} aria-hidden />
                 Delivered in {DELIVERY_TIME_TEXT}
               </p>
-              <p className="mt-1 text-center text-xs text-[var(--g-taupe)] sm:text-left">
-                Opens your cart so you can review the order
-              </p>
+              {config.codEnabled ? (
+                <p className="mt-1 text-center text-xs text-[var(--g-taupe)] sm:text-left">
+                  Pay on delivery.
+                </p>
+              ) : null}
+              {config.codEnabled && selectionReady && priceValid ? (
+                <button
+                  type="button"
+                  onClick={(e) => handleAdd("cart", e)}
+                  className="mx-auto mt-2 block min-h-11 text-sm font-semibold text-[var(--g-forest)] underline underline-offset-2 sm:mx-0"
+                >
+                  Add to cart
+                </button>
+              ) : null}
             </>
           ) : null}
         </div>
@@ -515,7 +534,7 @@ export function GadgetBuyBox({
 
       {/* Mobile sticky CTA — safe-area for iPhone home indicator */}
       {!outOfStock && priceValid && showStickyCta ? (
-        <div className="touch-manipulation gadget-sticky-cta fixed inset-x-0 bottom-0 z-30 border-t border-[var(--g-line)] bg-[var(--g-cream)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+        <div className="touch-manipulation gadget-sticky-cta fixed inset-x-0 bottom-[var(--cookie-strip-h,0px)] z-30 border-t border-[var(--g-line)] bg-[var(--g-cream)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3">
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-[var(--g-charcoal)] dark:text-foreground">
@@ -534,7 +553,7 @@ export function GadgetBuyBox({
                   scrollToOptions();
                   return;
                 }
-                handleAdd(true, e);
+                handleAdd(config.codEnabled ? "checkout" : "cart", e);
               }}
               className="gadget-buy-cta gadget-press inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-[10px] text-base font-bold transition-transform active:scale-95"
             >

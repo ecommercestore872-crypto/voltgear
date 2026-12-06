@@ -49,6 +49,7 @@ import { CheckoutCodAssist } from "@/components/checkout/checkout-cod-assist";
 import { CheckoutLocationFields } from "@/components/checkout/checkout-location-fields";
 import { CheckoutMobileOrderBox } from "@/components/checkout/checkout-mobile-order-box";
 import { CheckoutDesktopSidebar } from "@/components/checkout/checkout-desktop-sidebar";
+import { CHECKOUT_ADDON_SLUG } from "@/lib/checkout-addon";
 import { useCheckoutMobileDock } from "@/components/checkout/use-checkout-mobile-dock";
 import { useSiteConfig } from "@/lib/use-site-config";
 import { warrantyLabel } from "@/lib/site-config";
@@ -473,10 +474,16 @@ export default function CheckoutPageClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length, step, giftWrap]);
 
+  // The add-on never changes what InitiateCheckout reports: events use the
+  // cart and total without the add-on line (same data, so dedup still holds).
+  const trackedItems = items.filter((i) => i.slug !== CHECKOUT_ADDON_SLUG);
+  const trackedTotal =
+    total - items.filter((i) => i.slug === CHECKOUT_ADDON_SLUG).reduce((n, i) => n + i.price * i.quantity, 0);
+
   useEffect(() => {
     if (
       !isCheckoutPricingReadyForInitiateCheckout({
-        hasItems: items.length > 0,
+        hasItems: trackedItems.length > 0,
         dealQuoteReady: dealQuote.ready,
         promoLoading: Boolean(activePromo?.loading),
       })
@@ -487,13 +494,13 @@ export default function CheckoutPageClient() {
     let metaCleanup: (() => void) | void = undefined;
     try {
       metaCleanup = trackMetaInitiateCheckout({
-        items: items.map((i) => ({
+        items: trackedItems.map((i) => ({
           productId: i.slug,
           name: i.name,
           price: i.price,
           quantity: i.quantity,
         })),
-        value: total,
+        value: trackedTotal,
       });
     } catch {
       // fail-open
@@ -501,7 +508,7 @@ export default function CheckoutPageClient() {
 
     try {
       trackTikTokInitiateCheckout(
-        items.map((i) => ({
+        trackedItems.map((i) => ({
           slug: i.slug,
           name: i.name,
           price: i.price,
@@ -510,7 +517,7 @@ export default function CheckoutPageClient() {
           ...(i.variantSku ? { variantSku: i.variantSku } : {}),
           ...(i.variantKey ? { variantKey: i.variantKey } : {}),
         })),
-        total,
+        trackedTotal,
         {
           dealQuoteReady: dealQuote.ready,
           promoLoading: Boolean(activePromo?.loading),
@@ -581,6 +588,7 @@ export default function CheckoutPageClient() {
                 <div className="premium-royal-surface premium-royal-enter premium-royal-enter-delay-2 min-w-0 rounded-[1.5rem] border-0 p-3 sm:p-5">
                   <form
                     id="details-form"
+                    noValidate
                     className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4"
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -592,7 +600,10 @@ export default function CheckoutPageClient() {
                       customerData.city = city.trim();
                       const errors = validateCheckoutFormFields(customerData);
                       if (Object.keys(errors).length > 0) {
+                        // Keep everything typed; show errors and jump to the first bad field.
                         setFieldErrors(errors);
+                        const first = (["name", "phone", "address", "province", "city", "email"] as const).find((f) => errors[f]);
+                        if (first) document.getElementById(first)?.focus();
                         return;
                       }
                       setFieldErrors({});
@@ -611,7 +622,7 @@ export default function CheckoutPageClient() {
                         autoComplete="name"
                         placeholder="As on CNIC / for delivery"
                         className={cn(
-                          "h-11 text-base",
+                          "h-12 text-base",
                           fieldErrors.name && "border-destructive",
                         )}
                         defaultValue={customer.name}
@@ -640,12 +651,13 @@ export default function CheckoutPageClient() {
                         id="phone"
                         name="phone"
                         type="tel"
-                        inputMode="tel"
+                        inputMode="numeric"
+                        pattern="03[0-9]{9}"
                         required
                         autoComplete="tel"
-                        placeholder="03XX XXXXXXX"
+                        placeholder="03XXXXXXXXX"
                         className={cn(
-                          "h-11 text-base",
+                          "h-12 text-base",
                           fieldErrors.phone && "border-destructive",
                         )}
                         defaultValue={customer.phone}
@@ -677,7 +689,7 @@ export default function CheckoutPageClient() {
                         autoComplete="street-address"
                         placeholder="House no, street, area, landmark"
                         className={cn(
-                          "h-11 text-base",
+                          "h-12 text-base",
                           fieldErrors.address && "border-destructive",
                         )}
                         defaultValue={customer.address}
@@ -726,7 +738,7 @@ export default function CheckoutPageClient() {
                         inputMode="email"
                         autoComplete="email"
                         placeholder="Order updates"
-                        className="h-11"
+                        className="h-12 text-base"
                         onBlur={(e) => rememberTyped("email", e.target.value)}
                         defaultValue={customer.email}
                       />
@@ -740,7 +752,7 @@ export default function CheckoutPageClient() {
                         name="postal"
                         autoComplete="postal-code"
                         placeholder="Optional"
-                        className="h-11"
+                        className="h-12 text-base"
                         defaultValue={customer.postal}
                       />
                     </div>
@@ -776,7 +788,7 @@ export default function CheckoutPageClient() {
                         inputMode="email"
                         autoComplete="email"
                         placeholder="For order confirmation"
-                        className="h-11"
+                        className="h-12 text-base"
                         onBlur={(e) => rememberTyped("email", e.target.value)}
                         defaultValue={customer.email}
                       />
@@ -896,7 +908,7 @@ export default function CheckoutPageClient() {
 
       {step === 1 && showMobileDock ? (
         <div
-          className="premium-royal-dock touch-manipulation fixed inset-x-0 bottom-0 z-40 bg-card px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
+          className="premium-royal-dock touch-manipulation fixed inset-x-0 bottom-[var(--cookie-strip-h,0px)] z-40 bg-card px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
           aria-hidden={false}
         >
           {shipping === 0 && merchandise > 0 ? (

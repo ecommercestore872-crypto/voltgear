@@ -8,47 +8,61 @@ import { usePathname } from "next/navigation";
  * Notice, not a choice. Measurement (Meta, TikTok, Microsoft Clarity and order
  * attribution) runs for every visitor (see lib/tracking-policy.ts), so this bar
  * offers no accept/reject buttons that would not change anything. It only tells
- * visitors what happens and links to the policies. Dismissing it is remembered.
+ * visitors what happens and links to the policies. It is a one-line 40px strip
+ * at the very bottom; while it shows, it sets --cookie-strip-h so the sticky
+ * order bars and the WhatsApp button sit above it instead of under it.
+ * It dismisses itself after a few seconds and the dismissal is remembered.
  */
 const NOTICE_KEY = "bnt-tracking-notice-v1";
+const STRIP_HEIGHT = "calc(40px + env(safe-area-inset-bottom))";
+const AUTO_DISMISS_MS = 6000;
 
 export function CookieConsentBar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const hidden = pathname?.startsWith("/admin") || pathname?.startsWith("/studio");
 
   useEffect(() => {
     try { setOpen(!window.localStorage.getItem(NOTICE_KEY)); } catch { setOpen(true); }
   }, []);
 
-  if (!open || pathname?.startsWith("/admin") || pathname?.startsWith("/studio")) return null;
+  const visible = open && !hidden;
 
   function dismiss() {
     try { window.localStorage.setItem(NOTICE_KEY, "1"); } catch {}
     setOpen(false);
   }
 
+  useEffect(() => {
+    if (!visible) return;
+    const root = document.documentElement;
+    root.style.setProperty("--cookie-strip-h", STRIP_HEIGHT);
+    const timer = window.setTimeout(dismiss, AUTO_DISMISS_MS);
+    return () => {
+      window.clearTimeout(timer);
+      root.style.removeProperty("--cookie-strip-h");
+    };
+  }, [visible]);
+
+  if (!visible) return null;
+
   return (
     <div
-      role="dialog"
-      aria-modal="false"
-      aria-labelledby="cookie-notice-title"
-      aria-describedby="cookie-notice-description"
+      role="region"
+      aria-label="Cookie notice"
       onKeyDown={(event) => { if (event.key === "Escape") dismiss(); }}
-      className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[100] mx-auto max-w-sm rounded-xl border border-border bg-background p-3 text-foreground shadow-lg sm:inset-x-auto sm:bottom-5 sm:left-5 sm:mx-0 sm:w-[360px]"
+      className="fixed inset-x-0 bottom-0 z-[100] flex h-10 items-center justify-between gap-3 border-t border-border bg-background px-3 pb-[env(safe-area-inset-bottom)] text-[11px] leading-none text-foreground box-content"
     >
-      <h2 id="cookie-notice-title" className="text-sm font-bold">Made for a smoother checkout</h2>
-      <p id="cookie-notice-description" className="mt-1 text-xs leading-snug text-muted-foreground">
-        We use cookies to remember your cart, speed up checkout and show you products and offers that suit you.{" "}
-        <Link href="/cookies" className="underline">Cookie Policy</Link>
-        {" · "}
-        <Link href="/privacy-policy" className="underline">Privacy</Link>
+      <p className="min-w-0 truncate text-muted-foreground">
+        We use cookies to speed up checkout.{" "}
+        <Link href="/cookies" className="font-semibold underline">Cookie Policy</Link>
       </p>
       <button
         type="button"
         onClick={dismiss}
-        className="mt-2.5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="inline-flex h-8 shrink-0 items-center rounded-md px-3 text-xs font-bold text-primary"
       >
-        Got it, continue shopping
+        OK
       </button>
     </div>
   );
