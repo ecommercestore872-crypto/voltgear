@@ -14,7 +14,7 @@ type TawkApi = {
 const PROPERTY_ID = process.env.NEXT_PUBLIC_TAWK_PROPERTY_ID;
 const WIDGET_ID = process.env.NEXT_PUBLIC_TAWK_WIDGET_ID;
 
-// Hidden while the buyer pays or sees the order result.
+// Chat is hidden while the buyer pays or sees the order result.
 function isHiddenPath(pathname: string) {
   return pathname.startsWith("/checkout") || pathname.startsWith("/order");
 }
