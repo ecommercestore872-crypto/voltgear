@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { adminFetch } from "@/components/admin/admin-fetch";
+import { ORDER_DATE_OPTIONS, orderAgeLabel, type OrderDateRange } from "@/lib/order-date-filter";
 import { Button } from "@/components/ui/button";
 import type { WaFilter, WaOrderRow } from "@/lib/db/admin-whatsapp-store";
 import type { WaManualStatus } from "@/lib/whatsapp-confirm-rules";
@@ -21,14 +22,24 @@ const LABEL: Record<WaManualStatus, string> = {
   cancelled: "Cancelled",
 };
 
+function href(filter: WaFilter, range: OrderDateRange, showAll: boolean) {
+  const p = new URLSearchParams({ filter, days: range });
+  if (showAll) p.set("all", "1");
+  return `/admin/whatsapp?${p.toString()}`;
+}
+
 export function WhatsAppOrders({
   orders,
   counts,
   active,
+  range,
+  showAll,
 }: {
   orders: WaOrderRow[];
   counts: Record<WaFilter, number>;
   active: WaFilter;
+  range: OrderDateRange;
+  showAll: boolean;
 }) {
   const [rows, setRows] = useState(orders);
   const [warn, setWarn] = useState<string | null>(null);
@@ -76,7 +87,7 @@ export function WhatsAppOrders({
         {TABS.map((t) => (
           <Link
             key={t.key}
-            href={`/admin/whatsapp?filter=${t.key}`}
+            href={href(t.key, range, showAll)}
             className={`rounded-full border px-3 py-1.5 text-sm ${
               active === t.key ? "bg-foreground text-background" : "bg-background"
             }`}
@@ -85,6 +96,24 @@ export function WhatsAppOrders({
           </Link>
         ))}
       </nav>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {ORDER_DATE_OPTIONS.map((o) => (
+          <Link
+            key={o.value}
+            href={href(active, o.value, showAll)}
+            className={`rounded-md border px-2.5 py-1 text-xs ${
+              range === o.value ? "bg-foreground text-background" : "bg-background"
+            }`}
+          >
+            {o.label}
+          </Link>
+        ))}
+      </div>
+      <Link href={href(active, range, !showAll)} className="flex w-fit items-center gap-2 text-sm">
+        <input type="checkbox" readOnly checked={showAll} className="h-4 w-4" />
+        Show all statuses
+      </Link>
 
       {warn && <p className="rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900">{warn}</p>}
       {err && <p className="rounded-md border border-red-400 bg-red-50 p-3 text-sm text-red-900">{err}</p>}
@@ -96,8 +125,20 @@ export function WhatsAppOrders({
           <li key={r.id} className="rounded-lg border p-3 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span className="font-semibold">#{r.orderNumber}</span>
-              <span className="text-muted-foreground">{new Date(r.createdAt).toLocaleString("en-PK")}</span>
+              <span className="text-muted-foreground">
+                {new Date(r.createdAt).toLocaleString("en-PK", { timeZone: "Asia/Karachi" })}
+              </span>
             </div>
+            <div
+              className={`mt-1 inline-block rounded px-2 py-0.5 text-xs font-medium ${
+                r.ageDays >= 2 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900"
+              }`}
+            >
+              {orderAgeLabel(r.ageDays)}
+            </div>
+            {showAll && r.orderStatus !== "new" && (
+              <span className="ml-2 rounded bg-muted px-2 py-0.5 text-xs">Order status: {r.orderStatus}</span>
+            )}
             <div className="mt-1">
               {r.name} - {r.phone} - {r.city}
             </div>

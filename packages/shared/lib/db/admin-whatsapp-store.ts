@@ -1,4 +1,5 @@
 import { getServiceClient } from "@/lib/supabase/server";
+import { orderAgeDays } from "@/lib/order-date-filter";
 import {
   WA_DEFAULT_KEY,
   buildWaMessage,
@@ -24,8 +25,19 @@ export type WaOrderRow = {
   total: number;
   waStatus: WaManualStatus | null;
   waAt: string | null;
+  ageDays: number;
+  /** Real order status, shown only when "Show all statuses" is on. */
+  orderStatus: string;
   link: string | null;
 };
+
+/** since = ISO start of the date range (null = all). showAll = include already handled orders. */
+export type WaListOpts = { since: string | null; showAll: boolean };
+
+/** Not-yet-handled orders: real status "new", no PostEx booking, no tracking number. */
+function unhandled<T extends { eq: (c: string, v: string) => T; is: (c: string, v: null) => T }>(q: T): T {
+  return q.eq("status", "new").eq("postex_booking_state", "not_requested").is("postex_tracking_number", null);
+}
 
 export type WaFilter = "new" | "message_sent" | "confirmed" | "cancelled";
 
@@ -58,6 +70,7 @@ type DbOrder = {
   customer: Record<string, string> | string | null;
   wa_manual_status: WaManualStatus | null;
   wa_manual_at: string | null;
+  status: string;
 };
 type DbItem = {
   order_id: string;
@@ -67,7 +80,7 @@ type DbItem = {
   quantity: number | null;
 };
 
-const ORDER_SELECT = "id, order_id, created_at, total, customer, wa_manual_status, wa_manual_at";
+const ORDER_SELECT = "id, order_id, created_at, total, customer, wa_manual_status, wa_manual_at, status";
 
 function toInput(o: DbOrder, items: DbItem[]): WaOrderInput {
   const c = (typeof o.customer === "string" ? JSON.parse(o.customer) : o.customer) ?? {};
@@ -103,6 +116,7 @@ async function itemsFor(ids: string[]): Promise<Map<string, DbItem[]>> {
 
 export async function listWaOrders(
   filter: WaFilter,
+  opts: WaListOpts,
 ): Promise<{ orders: WaOrderRow[]; counts: Record<WaFilter, number> }> {
   let q = db()
     .from("orders")
@@ -111,10 +125,12 @@ export async function listWaOrders(
     .order("created_at", { ascending: false })
     .limit(100);
   q = filter === "new" ? q.is("wa_manual_status", null) : q.eq("wa_manual_status", filter);
+  if (opts.since) q = q.gte("created_at", opts.since);
+  if (!opts.showAll) q = unhandled(q);
   const [{ data, error }, templates, counts] = await Promise.all([
     q,
     listWaTemplates(),
-    waCounts(),
+    waCounts(opts),
   ]);
   if (error) throw error;
   const rows = (data ?? []) as DbOrder[];
@@ -133,16 +149,20 @@ export async function listWaOrders(
       total: input.total,
       waStatus: o.wa_manual_status,
       waAt: o.wa_manual_at,
+      ageDays: orderAgeDays(o.created_at),
+      orderStatus: o.status,
       link: waLink(input.phone, buildWaMessage(input, templates)),
     };
   });
   return { orders, counts };
 }
 
-async function waCounts(): Promise<Record<WaFilter, number>> {
+async function waCounts(opts: WaListOpts): Promise<Record<WaFilter, number>> {
   const count = async (status: WaManualStatus | null) => {
     let q = db().from("orders").select("*", { count: "exact", head: true }).is("archived_at", null);
     q = status ? q.eq("wa_manual_status", status) : q.is("wa_manual_status", null);
+    if (opts.since) q = q.gte("created_at", opts.since);
+    if (!opts.showAll) q = unhandled(q);
     const { count: n, error } = await q;
     if (error) throw error;
     return n ?? 0;

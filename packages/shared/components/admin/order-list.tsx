@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { RemoveDemoData } from "@/components/admin/remove-demo-data";
 import { readAdminUiState, writeAdminUiState } from "@/lib/admin-ui-persist";
 
+import { ORDER_DATE_OPTIONS, type OrderDateRange } from "@/lib/order-date-filter";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { DeleteOrderButton } from "@/components/admin/delete-order-button";
 
@@ -40,15 +41,36 @@ function formatDate(iso: string): string {
 
 function ordersListHref(
   basePath: string,
-  opts: { tab: string; page: number; q: string },
+  opts: { tab: string; page: number; q: string; days: OrderDateRange },
 ): string {
   const params = new URLSearchParams();
   if (opts.tab && opts.tab !== "all") params.set("tab", opts.tab);
   if (opts.page > 1) params.set("page", String(opts.page));
+  if (opts.days !== "7") params.set("days", opts.days);
   const q = opts.q.trim();
   if (q.length >= 2) params.set("q", q);
   const qs = params.toString();
   return qs ? `${basePath}?${qs}` : basePath;
+}
+
+function CopyPhone({ phone }: { phone: string }) {
+  const [copied, setCopied] = useState(false);
+  if (!phone) return null;
+  return (
+    <button
+      type="button"
+      title="Tap to copy"
+      onClick={() => {
+        void navigator.clipboard?.writeText(phone).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        });
+      }}
+      className="ml-2 inline-block rounded border px-1.5 py-0.5 text-xs font-normal tabular-nums text-muted-foreground active:bg-muted"
+    >
+      {copied ? "Copied" : phone}
+    </button>
+  );
 }
 
 export function OrderList({
@@ -59,6 +81,7 @@ export function OrderList({
   tabCounts,
   activeTab,
   initialQuery = "",
+  dateRange = "7",
 }: {
   orders: AdminOrderListItem[];
   total: number;
@@ -67,6 +90,7 @@ export function OrderList({
   tabCounts: AdminOrderTabCounts;
   activeTab: string;
   initialQuery?: string;
+  dateRange?: OrderDateRange;
 }) {
   const router = useRouter();
   const pathname = usePathname() || "/admin/orders";
@@ -93,7 +117,7 @@ export function OrderList({
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-  function navigate(next: { tab?: string; page?: number; q?: string }) {
+  function navigate(next: { tab?: string; page?: number; q?: string; days?: OrderDateRange }) {
     const tab = next.tab ?? activeTab;
     const nextPage = next.page ?? page;
     const query = next.q ?? q;
@@ -102,6 +126,7 @@ export function OrderList({
         tab,
         page: nextPage,
         q: query,
+        days: next.days ?? dateRange,
       }),
     );
   }
@@ -180,6 +205,21 @@ export function OrderList({
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-2">
+        {ORDER_DATE_OPTIONS.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            onClick={() => navigate({ days: o.value, page: 1 })}
+            className={`rounded-md border px-2.5 py-1 text-xs ${
+              dateRange === o.value ? "bg-foreground text-background" : "bg-background"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+
       {total === 0 && !initialQuery && activeTab === "all" ? (
         <div className="rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
           No active orders. Check Archived for retained orders.
@@ -218,7 +258,10 @@ export function OrderList({
 
                 <div className="flex flex-col gap-1.5 mb-4 text-sm text-muted-foreground">
                   <div className="flex justify-between items-center">
-                    <span className="font-medium text-foreground">{o.customerName || "Unknown Customer"}</span>
+                    <span className="font-medium text-foreground">
+                      {o.customerName || "Unknown Customer"}
+                      <CopyPhone phone={o.customerPhone} />
+                    </span>
                     <span className="font-semibold text-foreground tabular-nums">{formatPrice(o.total)}</span>
                   </div>
                   <div className="flex justify-between items-center text-xs">
@@ -281,7 +324,10 @@ export function OrderList({
                     <td className="px-4 py-3 text-xs text-muted-foreground">
                       {formatDate(o.createdAt)}
                     </td>
-                    <td className="px-4 py-3 font-medium">{o.customerName || "—"}</td>
+                    <td className="px-4 py-3 font-medium">
+                      {o.customerName || "—"}
+                      <CopyPhone phone={o.customerPhone} />
+                    </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={o.status} />
                     </td>

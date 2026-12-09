@@ -69,6 +69,7 @@ export type AdminListRow = {
 
 export type AdminOrderListItem = AdminListRow & {
   customerEmail: string;
+  customerPhone: string;
   isDemo: boolean;
   archivedAt?: string | null;
 };
@@ -190,6 +191,7 @@ export function toAdminOrderListItem(order: Order): AdminOrderListItem {
   return {
     ...toAdminListRow(order),
     customerEmail: order.customer?.email ?? "",
+    customerPhone: order.customer?.phone ?? "",
     isDemo: Boolean(order.isDemo),
     archivedAt: order.archivedAt ?? null,
   };

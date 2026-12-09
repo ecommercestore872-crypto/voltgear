@@ -23,5 +23,13 @@ Branch: feature/whatsapp-confirm (from main). Do not push main.
 - Lint, typecheck, admin build OK. 1017 unit tests pass (npm test script fails here only because
   this Node is too old for --test-isolation; ran tsx --test directly).
 
+## Update 2 (filters)
+- WhatsApp page shows only orders with status "new", postex_booking_state "not_requested", no tracking number.
+  Hidden: processing, shipped, delivered, cancelled, any booked/tracked order. Toggle "Show all statuses" (URL ?all=1).
+- Date filter (Pakistan time) on WhatsApp (default today+yesterday) and Orders (default 7 days). URL ?days=. Tab counts follow it.
+  Orders ignores the date filter while searching, so old orders can still be found.
+- Age label on WhatsApp cards (Today / Yesterday / X days old; 2+ days = amber).
+- Orders list shows customer phone, tap to copy. No DB changes, no status changes.
+
 ## Left / Problems
 - Test on Vercel preview with a real test order, then delete it.

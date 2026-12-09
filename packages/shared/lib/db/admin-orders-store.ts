@@ -51,12 +51,13 @@ export type AdminOrdersPageResult = {
   tabCounts: AdminOrderTabCounts;
 };
 
-async function countOrdersWithStatus(status?: string, archived = false): Promise<number> {
+async function countOrdersWithStatus(status?: string, archived = false, since?: string | null): Promise<number> {
   let query = adminDb()
     .from("orders")
     .select("*", { count: "exact", head: true });
   query = archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   if (status) query = query.eq("status", status);
+  if (since) query = query.gte("created_at", since);
   const { count, error } = await query;
   if (error) throw error;
   return count ?? 0;
@@ -71,7 +72,7 @@ async function countDemoOrders(): Promise<number> {
   return count ?? 0;
 }
 
-export async function countAdminOrderTabCounts(): Promise<AdminOrderTabCounts> {
+export async function countAdminOrderTabCounts(since?: string | null): Promise<AdminOrderTabCounts> {
   const statuses = [
     "new",
     "processing",
@@ -81,9 +82,9 @@ export async function countAdminOrderTabCounts(): Promise<AdminOrderTabCounts> {
   ] as const;
 
   const [all, ...byStatusAndArchived] = await Promise.all([
-    countOrdersWithStatus(),
-    ...statuses.map((status) => countOrdersWithStatus(status)),
-    countOrdersWithStatus(undefined, true),
+    countOrdersWithStatus(undefined, false, since),
+    ...statuses.map((status) => countOrdersWithStatus(status, false, since)),
+    countOrdersWithStatus(undefined, true, since),
   ]);
 
   return {
@@ -102,6 +103,8 @@ export async function listAdminOrdersPage(opts: {
   pageSize?: number;
   tab?: string | null;
   q?: string | null;
+  /** ISO start of the date filter. Ignored while searching. */
+  since?: string | null;
 }): Promise<AdminOrdersPageResult> {
   const pageSize = Math.min(
     100,
@@ -111,6 +114,7 @@ export async function listAdminOrdersPage(opts: {
   const status = adminOrdersStatusForTab(opts.tab);
   const archived = adminOrdersIsArchivedTab(opts.tab);
   const pattern = adminOrderSearchPattern(opts.q ?? "");
+  const since = pattern ? null : opts.since ?? null;
 
   let query = adminDb()
     .from("orders")
@@ -119,6 +123,7 @@ export async function listAdminOrdersPage(opts: {
 
   query = archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   if (status) query = query.eq("status", status);
+  if (since) query = query.gte("created_at", since);
   if (pattern) {
     query = query.or(
       `order_id.ilike.${pattern},customer->>email.ilike.${pattern},customer->>name.ilike.${pattern},customer->>phone.ilike.${pattern}`,
@@ -128,7 +133,7 @@ export async function listAdminOrdersPage(opts: {
   const { from, to } = adminOrdersRange(page, pageSize);
   const [listRes, tabCounts] = await Promise.all([
     query.range(from, to),
-    countAdminOrderTabCounts(),
+    countAdminOrderTabCounts(since),
   ]);
 
   if (listRes.error) throw listRes.error;
