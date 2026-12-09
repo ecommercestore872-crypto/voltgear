@@ -23,13 +23,6 @@ const CookieConsentBar = dynamic(
   { ssr: false, loading: () => null },
 );
 
-const ShopWhatsAppButton = dynamic(
-  () =>
-    import("@/components/shop/shop-whatsapp-button").then(
-      (m) => m.ShopWhatsAppButton,
-    ),
-  { ssr: false, loading: () => null },
-);
 import { DeferredUntilIdle } from "@/components/ui/deferred-until-idle";
 import { DeferredUntilSettled } from "@/components/ui/deferred-until-settled";
 const Footer = dynamic(() => import("@/components/layout/footer").then((m) => m.Footer));
@@ -161,9 +154,6 @@ export function AppChrome({
               {cartEffects}
               <CookieConsentBar />
             </div>
-            <DeferredUntilIdle>
-              <ShopWhatsAppButton settings={settings} />
-            </DeferredUntilIdle>
           </>
         ) : (
           <>
@@ -172,9 +162,6 @@ export function AppChrome({
             <Navbar settings={settings} shopTypes={shopTypes} />
             <main className="flex-1 overflow-x-hidden w-full">{pageNodes}</main>
             <Footer settings={settings} shopTypes={shopTypes} />
-            <DeferredUntilIdle>
-              <ShopWhatsAppButton settings={settings} />
-            </DeferredUntilIdle>
             <CartDrawerGate>{cartDrawer}</CartDrawerGate>
             {reviewReminder}
             {cartEffects}

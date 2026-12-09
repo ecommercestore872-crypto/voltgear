@@ -2219,39 +2219,6 @@
     var(--g-cream);
 }
 
-/* Floating WhatsApp launcher — soft attention ring (outside the button so it is not clipped) */
-.shop-wa-pulse {
-  box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55);
-  animation: shop-wa-breathe 2.4s ease-out infinite;
-}
-
-@keyframes shop-wa-breathe {
-  0% {
-    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5);
-    opacity: 1;
-  }
-  70% {
-    box-shadow: 0 0 0 14px rgba(37, 211, 102, 0);
-    opacity: 0.35;
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shop-wa-pulse {
-    animation: none;
-    box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.28);
-    opacity: 1;
-  }
-
-  .shop-wa-launcher {
-    transition: none !important;
-  }
-}
-
 /* Skip layout/paint for below-fold blocks until near viewport (iOS Safari). */
 @layer utilities {
   .gadget-below-fold {

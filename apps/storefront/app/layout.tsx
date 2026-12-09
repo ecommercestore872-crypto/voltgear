@@ -13,6 +13,7 @@ import {
   ScrollToTopClientOnly,
   UrgencyTickerClientOnly,
 } from "@/components/layout/storefront-client-only";
+import { TawkChat } from "@/components/layout/tawk-chat";
 import { StorefrontAnnouncementBar } from "@/components/promotions/announcement-bar";
 import { StorefrontPromoPopup } from "@/components/promotions/storefront-promo-popup";
 import { gadgetFontClass } from "@/components/gadget/gadget-fonts";
@@ -270,6 +271,7 @@ export default async function RootLayout({
         {/* Not deferred: it must see consent changes and route changes immediately. */}
         <MetaPixelClientOnly />
         <ClarityClientOnly projectId={CLARITY_ID} host={clarityHost} />
+        <TawkChat />
       </body>
     </html>
   );
