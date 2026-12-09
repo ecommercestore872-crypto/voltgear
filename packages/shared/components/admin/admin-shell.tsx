@@ -28,6 +28,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin", label: "Home", exact: true },
       { href: "/admin/orders", label: "Orders" },
+      { href: "/admin/whatsapp", label: "WhatsApp confirm" },
     ],
   },
   {
