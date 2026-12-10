@@ -10,6 +10,7 @@ import { useUnsavedChangesGuard } from "@/components/admin/use-unsaved-changes-g
 import { adminFetch, AdminAuthError } from "@/components/admin/admin-fetch";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { OrderEditor } from "@/components/admin/order-editor";
+import { OrderHistoryPanel } from "@/components/admin/order-history-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -571,6 +572,7 @@ export function OrderDetail({
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
+      <OrderHistoryPanel orderId={order.orderId} version={editState.version} />
       <section className="rounded-lg border p-4">
         <h2 className="text-sm font-semibold">Order visibility</h2>
         <p className="mt-1 text-sm text-muted-foreground">

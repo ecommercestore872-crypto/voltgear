@@ -293,6 +293,8 @@ export interface Order {
   isDemo?: boolean;
   archivedAt?: string | null;
   postexTrackingNumber?: string;
+  /** website, whatsapp, instagram, facebook, phone or other. */
+  source?: string;
 }
 
 export type EmailEventKind =

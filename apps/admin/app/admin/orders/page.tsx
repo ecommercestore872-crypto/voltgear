@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 import { OrderList } from "@/components/admin/order-list";
-import { normalizeAdminOrdersPage } from "@/lib/db/admin-orders-rules";
+import { normalizeAdminOrdersPage, parseOrderSourceFilter } from "@/lib/db/admin-orders-rules";
 import { listAdminOrdersPage } from "@/lib/db/admin-orders-store";
-import { orderDateRangeStart, parseOrderDateRange } from "@/lib/order-date-filter";
+import { customRangeBounds, orderDateRangeStart, parseOrderDateRange } from "@/lib/order-date-filter";
 import { toAdminOrderListItem } from "@/lib/db/order-rules";
 
 export const metadata: Metadata = {
@@ -21,6 +21,9 @@ export default async function AdminOrdersPage(
       page?: string;
       q?: string;
       days?: string;
+      from?: string;
+      to?: string;
+      source?: string;
     }>;
   }
 ) {
@@ -29,12 +32,17 @@ export default async function AdminOrdersPage(
   const page = normalizeAdminOrdersPage(searchParams.page);
   const q = searchParams.q?.trim() ?? "";
   const range = parseOrderDateRange(searchParams.days, "7");
+  const custom = customRangeBounds(searchParams.from, searchParams.to);
+  const hasCustom = custom.since !== null || custom.until !== null;
+  const source = parseOrderSourceFilter(searchParams.source);
 
   const result = await listAdminOrdersPage({
     page,
     tab,
     q: q.length >= 2 ? q : undefined,
-    since: orderDateRangeStart(range),
+    since: hasCustom ? custom.since : orderDateRangeStart(range),
+    until: hasCustom ? custom.until : null,
+    source,
   });
 
   return (
@@ -47,6 +55,9 @@ export default async function AdminOrdersPage(
       activeTab={tab}
       initialQuery={q}
       dateRange={range}
+      source={source ?? ""}
+      fromDate={hasCustom && custom.since ? (searchParams.from ?? "") : ""}
+      toDate={hasCustom && custom.until ? (searchParams.to ?? "") : ""}
     />
   );
 }

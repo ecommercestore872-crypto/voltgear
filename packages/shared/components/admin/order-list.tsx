@@ -16,7 +16,6 @@ import { readAdminUiState, writeAdminUiState } from "@/lib/admin-ui-persist";
 
 import { ORDER_DATE_OPTIONS, type OrderDateRange } from "@/lib/order-date-filter";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { DeleteOrderButton } from "@/components/admin/delete-order-button";
 
 const ORDERS_SEARCH_KEY = "admin.orders.search";
 const ORDERS_TAB_KEY = "admin.orders.tab";
@@ -30,6 +29,15 @@ const STATUS_LABEL: Record<string, string> = {
   archived: "Archived",
 };
 
+const SOURCE_LABEL: Record<string, string> = {
+  website: "Website",
+  whatsapp: "WhatsApp",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  phone: "Phone",
+  other: "Other",
+};
+
 const TABS = ["all", "new", "processing", "shipped", "delivered", "cancelled", "archived"];
 
 function formatDate(iso: string): string {
@@ -41,12 +49,16 @@ function formatDate(iso: string): string {
 
 function ordersListHref(
   basePath: string,
-  opts: { tab: string; page: number; q: string; days: OrderDateRange },
+  opts: { tab: string; page: number; q: string; days: OrderDateRange; source: string; from: string; to: string },
 ): string {
   const params = new URLSearchParams();
   if (opts.tab && opts.tab !== "all") params.set("tab", opts.tab);
   if (opts.page > 1) params.set("page", String(opts.page));
-  if (opts.days !== "7") params.set("days", opts.days);
+  if (opts.from || opts.to) {
+    if (opts.from) params.set("from", opts.from);
+    if (opts.to) params.set("to", opts.to);
+  } else if (opts.days !== "7") params.set("days", opts.days);
+  if (opts.source) params.set("source", opts.source);
   const q = opts.q.trim();
   if (q.length >= 2) params.set("q", q);
   const qs = params.toString();
@@ -82,6 +94,9 @@ export function OrderList({
   activeTab,
   initialQuery = "",
   dateRange = "7",
+  source = "",
+  fromDate = "",
+  toDate = "",
 }: {
   orders: AdminOrderListItem[];
   total: number;
@@ -91,6 +106,9 @@ export function OrderList({
   activeTab: string;
   initialQuery?: string;
   dateRange?: OrderDateRange;
+  source?: string;
+  fromDate?: string;
+  toDate?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname() || "/admin/orders";
@@ -117,7 +135,15 @@ export function OrderList({
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-  function navigate(next: { tab?: string; page?: number; q?: string; days?: OrderDateRange }) {
+  function navigate(next: {
+    tab?: string;
+    page?: number;
+    q?: string;
+    days?: OrderDateRange;
+    source?: string;
+    from?: string;
+    to?: string;
+  }) {
     const tab = next.tab ?? activeTab;
     const nextPage = next.page ?? page;
     const query = next.q ?? q;
@@ -127,6 +153,9 @@ export function OrderList({
         page: nextPage,
         q: query,
         days: next.days ?? dateRange,
+        source: next.source ?? source,
+        from: next.from ?? (next.days ? "" : fromDate),
+        to: next.to ?? (next.days ? "" : toDate),
       }),
     );
   }
@@ -199,7 +228,7 @@ export function OrderList({
 
         <div className="w-full sm:w-64 shrink-0">
           <Input
-            placeholder="Search order #, name, or email..."
+            placeholder="Search order #, name, phone or email..."
             value={q}
             onChange={(e) => handleSearchChange(e.target.value)}
             aria-label="Search orders"
@@ -215,12 +244,47 @@ export function OrderList({
             type="button"
             onClick={() => navigate({ days: o.value, page: 1 })}
             className={`rounded-md border px-2.5 py-1 text-xs ${
-              dateRange === o.value ? "bg-foreground text-background" : "bg-background"
+              !fromDate && !toDate && dateRange === o.value ? "bg-foreground text-background" : "bg-background"
             }`}
           >
             {o.label}
           </button>
         ))}
+        <label className="flex items-center gap-1 text-xs text-muted-foreground">
+          From
+          <input
+            type="date"
+            value={fromDate}
+            max={toDate || undefined}
+            onChange={(e) => navigate({ from: e.target.value, page: 1 })}
+            className="h-9 rounded-md border bg-background px-2 text-xs text-foreground"
+            aria-label="From date"
+          />
+        </label>
+        <label className="flex items-center gap-1 text-xs text-muted-foreground">
+          To
+          <input
+            type="date"
+            value={toDate}
+            min={fromDate || undefined}
+            onChange={(e) => navigate({ to: e.target.value, page: 1 })}
+            className="h-9 rounded-md border bg-background px-2 text-xs text-foreground"
+            aria-label="To date"
+          />
+        </label>
+        <select
+          value={source}
+          onChange={(e) => navigate({ source: e.target.value, page: 1 })}
+          className="h-9 rounded-md border bg-background px-2 text-xs"
+          aria-label="Order source"
+        >
+          <option value="">All sources</option>
+          {Object.entries(SOURCE_LABEL).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
 
       {total === 0 && !initialQuery && activeTab === "all" ? (
@@ -253,6 +317,9 @@ export function OrderList({
                       </span>
                     )}
                     {o.archivedAt ? <span className="ml-2 text-[10px] font-semibold uppercase text-muted-foreground">Archived</span> : null}
+                    <span className="ml-2 rounded-full border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                      {SOURCE_LABEL[o.source] ?? o.source}
+                    </span>
                   </div>
                   <div className="text-right">
                     <StatusBadge status={o.status} />
@@ -280,7 +347,6 @@ export function OrderList({
                   >
                     Manage Order
                   </Link>
-                  <DeleteOrderButton orderId={o.orderId} compact onDeleted={() => router.refresh()} />
                 </div>
               </div>
             ))}
@@ -305,7 +371,7 @@ export function OrderList({
                   <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-muted-foreground">
                     Total
                   </th>
-                  <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-muted-foreground">Actions</th>
+                  <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-muted-foreground">Source</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -337,9 +403,7 @@ export function OrderList({
                     <td className="px-4 py-3 font-semibold tabular-nums">
                       {formatPrice(o.total)}
                     </td>
-                    <td className="px-4 py-3">
-                      <DeleteOrderButton orderId={o.orderId} compact onDeleted={() => router.refresh()} />
-                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{SOURCE_LABEL[o.source] ?? o.source}</td>
                   </tr>
                 ))}
               </tbody>

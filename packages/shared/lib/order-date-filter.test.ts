@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { orderAgeDays, orderAgeLabel, orderDateRangeStart, parseOrderDateRange } from "./order-date-filter";
+import { orderAgeDays, orderAgeLabel, orderDateRangeStart, parseOrderDateRange,
+  customRangeBounds,
+} from "./order-date-filter";
 
 // 2026-12-10 01:00 Pakistan time = 2026-12-09 20:00 UTC
 const now = new Date("2026-12-09T20:00:00Z");
@@ -22,4 +24,23 @@ test("age uses Pakistan days, not UTC", () => {
 test("bad value falls back", () => {
   assert.equal(parseOrderDateRange("99", "2"), "2");
   assert.equal(parseOrderDateRange("14", "2"), "14");
+});
+
+test("customRangeBounds covers whole Pakistan days, end day included", () => {
+  assert.deepEqual(customRangeBounds("2026-12-10", "2026-12-10"), {
+    since: "2026-12-09T19:00:00.000Z",
+    until: "2026-12-10T19:00:00.000Z",
+});
+  assert.equal(customRangeBounds("2026-12-01", "2026-12-10").until, "2026-12-10T19:00:00.000Z");
+});
+
+test("customRangeBounds accepts a single bound and swaps a reversed range", () => {
+  assert.deepEqual(customRangeBounds("2026-12-10", null), { since: "2026-12-09T19:00:00.000Z", until: null });
+  assert.deepEqual(customRangeBounds(null, "2026-12-10"), { since: null, until: "2026-12-10T19:00:00.000Z" });
+  assert.deepEqual(customRangeBounds("2026-12-10", "2026-12-01"), customRangeBounds("2026-12-01", "2026-12-10"));
+});
+
+test("customRangeBounds ignores bad dates", () => {
+  assert.deepEqual(customRangeBounds("2026-13-40", "nope"), { since: null, until: null });
+  assert.deepEqual(customRangeBounds(undefined, ""), { since: null, until: null });
 });

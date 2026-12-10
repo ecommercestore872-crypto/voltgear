@@ -72,6 +72,7 @@ export type AdminOrderListItem = AdminListRow & {
   customerPhone: string;
   isDemo: boolean;
   archivedAt?: string | null;
+  source: string;
 };
 
 export function emailsMatch(a?: string | null, b?: string | null): boolean {
@@ -194,6 +195,7 @@ export function toAdminOrderListItem(order: Order): AdminOrderListItem {
     customerPhone: order.customer?.phone ?? "",
     isDemo: Boolean(order.isDemo),
     archivedAt: order.archivedAt ?? null,
+    source: order.source ?? "website",
   };
 }
 

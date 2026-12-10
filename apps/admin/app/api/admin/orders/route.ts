@@ -4,9 +4,9 @@ import { withAdminApiObservability } from "@/lib/admin-api-observability";
 import { isAdminRequest, namedAdminActor } from "@/lib/admin";
 import { parseCreateBody } from "@/lib/admin-order-edit-parse";
 import { createManualOrder } from "@/lib/db/admin-order-edit-store";
-import { normalizeAdminOrdersPage } from "@/lib/db/admin-orders-rules";
+import { normalizeAdminOrdersPage, parseOrderSourceFilter } from "@/lib/db/admin-orders-rules";
 import { listAdminOrdersPage } from "@/lib/db/admin-orders-store";
-import { orderDateRangeStart, parseOrderDateRange } from "@/lib/order-date-filter";
+import { customRangeBounds, orderDateRangeStart, parseOrderDateRange } from "@/lib/order-date-filter";
 import { toAdminOrderListItem } from "@/lib/db/order-rules";
 
 export const dynamic = "force-dynamic";
@@ -22,12 +22,16 @@ export const GET = withAdminApiObservability(
     const tab = url.searchParams.get("tab") ?? url.searchParams.get("status") ?? "all";
     const q = url.searchParams.get("q")?.trim() ?? "";
     const range = parseOrderDateRange(url.searchParams.get("days"), "all");
+    const custom = customRangeBounds(url.searchParams.get("from"), url.searchParams.get("to"));
+    const hasCustom = custom.since !== null || custom.until !== null;
 
     const result = await listAdminOrdersPage({
       page,
       tab,
       q: q.length >= 2 ? q : undefined,
-      since: orderDateRangeStart(range),
+      since: hasCustom ? custom.since : orderDateRangeStart(range),
+      until: hasCustom ? custom.until : null,
+      source: parseOrderSourceFilter(url.searchParams.get("source")),
     });
 
     return NextResponse.json({
