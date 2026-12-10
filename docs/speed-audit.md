@@ -1,7 +1,7 @@
 # Speed audit - buyntryy.com (mobile)
 
 Date: 2026-12-10. Branch: `claude/modest-ride-kkhzr8`. Next.js 15.5.28, Node 24, Vercel region syd1.
-Status: **Plan approved. Batch A done (commit f0e411f). Batch A verified on preview. Batch B: one test done and rejected, waiting for owner's PageSpeed data.**
+Status: **Batch A is LIVE in production (merge 9282cbc). Batch C (cart cookie notice) on branch, preview ready, not merged. Earlier: plan approved. Batch A done (commit f0e411f). Batch A verified on preview. Batch B: one test done and rejected, waiting for owner's PageSpeed data.**
 
 ## How it was measured
 - Lighthouse 13, mobile preset (simulated slow 4G, 4x CPU slowdown), run from a cloud container against the live site, median of runs.
@@ -93,3 +93,20 @@ After each batch: build, unit tests, check product/cart/checkout flow, re-measur
 - Seal logo is only 5.6 KB, so earlier issue #3 is not worth fixing. Dropped.
 - Fonts (82 KB) and hero quality changes: small and cannot be proven here. Not done.
 - No Batch B code is committed. Next step needs the owner's PageSpeed Insights data (real-phone LCP element and p75) before any further product page change.
+
+## Owner PageSpeed data (live, after Batch A)
+Product page (Optimus Prime) LCP 1.9 s: leave as is. Home LCP 2.6 s, TBT 390 ms. Cart LCP 5.6 s, LCP element `#cookie-notice-description`, 2,230 ms render delay.
+
+## Batch C: cookie notice (cart LCP) - on branch, not merged
+- Cause (measured): the notice was client-only (`dynamic ssr:false`, shown after hydration). On pages with little text above the fold (cart) it appeared late and was the largest text block, so it became the LCP element at hydration time.
+- Fix: the notice is now rendered on the server (open by default) so it paints with the first screen. A tiny head script (`lib/cookie-notice.ts`) hides it before first paint for visitors who already dismissed it (same storage key `bnt-tracking-notice-v1`). Heading tag changed from h2 to p (same look) so it does not add a heading to every page.
+- Local A/B (production build, /cart, 3 runs each, same machine): LCP 3.95 s -> 1.06 s, TBT 117 -> 61 ms, perf 87 -> 100, page weight unchanged.
+- Behavior test in a real browser: new visitor sees it; "Got it" hides it and stores the key; reload shows nothing (hidden before paint); other pages stay hidden; Escape with focus in the notice dismisses. 1075 unit tests, typecheck, lint pass.
+- Preview: https://voltgear-os7e44g4d-hassaans-projects-e3451522.vercel.app (HTML contains the notice and the head script). Needs owner PageSpeed on /cart to confirm.
+
+## Home blocking time (TBT 390 ms) - findings
+- Reproduced without any third-party scripts: 4x CPU + slow 4G profile of the live home page gives TBT about 373 ms. So Meta/TikTok/GA are not the main cause.
+- The long tasks (measured, trace): about 170 ms of style + layout for the first paint (two tasks of 59 ms and 114 ms), about 125 ms evaluating the React DOM script (framework), about 77 ms starting hydration. No single slow function in app code.
+- Contributing (measured): about 960 HTML elements, 63 inline SVGs, 22 images, and a 78 KB React data payload that hydration must read. Client components on the home page include the navbar (539 lines), hero slider, shop categories, featured product, blog section, lifestyle shop, reveal wrapper.
+- Not measured: cost per component (production build has no component profiler).
+- Possible next steps (not started): make non-first-screen home sections server-only or load them later; trim SVG icons; measure each. Each needs a before/after test.
