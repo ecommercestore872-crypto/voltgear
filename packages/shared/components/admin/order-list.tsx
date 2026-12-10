@@ -165,6 +165,9 @@ export function OrderList({
             Process pending shipments, verify customer addresses, and track real-time delivery lifecycle. Search uses the server index — no need to load every order in the browser.
           </p>
         </div>
+        <Button asChild className="h-11 shrink-0">
+          <Link href="/admin/orders/new">New order</Link>
+        </Button>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

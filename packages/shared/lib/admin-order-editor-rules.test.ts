@@ -4,6 +4,9 @@ import { describe, it } from "node:test";
 import type { CatalogEntry, OrderEditState } from "./admin-order-edit-rules";
 import {
   addProductToDraft,
+  createDraftError,
+  createDraftToBody,
+  emptyDraft,
   draftFromState,
   draftItemsChanged,
   draftToRequest,
@@ -106,5 +109,31 @@ describe("order editor draft", () => {
     assert.equal(draftItemsChanged(d, state.items), false);
     assert.equal(draftItemsChanged({ ...d, items: [{ ...d.items[0], quantity: 3 }] }, state.items), true);
     assert.equal(draftItemsChanged({ ...d, name: "Someone Else" }, state.items), false);
+  });
+});
+
+describe("manual order draft", () => {
+  it("starts empty with a zero delivery charge and discount", () => {
+    const d = emptyDraft();
+    assert.equal(d.items.length, 0);
+    assert.equal(d.shipping, "0");
+    assert.equal(d.discount, "0");
+  });
+
+  it("builds a body with source and key and no prices", () => {
+    let d = { ...emptyDraft(), name: "Sara Ahmed", phone: "0311 1234567", address: "Flat 4, Block B", city: "Karachi", shipping: "250" };
+    d = addProductToDraft(d, catalog.a);
+    const body = createDraftToBody(d, "instagram", "0f7a1c3e-1111-4222-8333-944455556666");
+    assert.equal(body.source, "instagram");
+    assert.equal(body.idempotencyKey, "0f7a1c3e-1111-4222-8333-944455556666");
+    assert.deepEqual(body.items, [{ slug: "a", quantity: 1 }]);
+    assert.equal(body.shipping, 250);
+    assert.equal(JSON.stringify(body).includes("price"), false);
+    assert.equal(JSON.stringify(body).includes("total"), false);
+  });
+
+  it("explains why an empty order cannot be saved", () => {
+    assert.match(createDraftError(emptyDraft()) ?? "", /item/i);
+    assert.equal(createDraftError(addProductToDraft(emptyDraft(), catalog.a)), null);
   });
 });

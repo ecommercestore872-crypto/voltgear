@@ -1,4 +1,4 @@
-import { round2, type CatalogEntry, type CatalogVariant, type EditItem, type EditRequest, type OrderEditState } from "@/lib/admin-order-edit-rules";
+import { round2, type CreateRequest, type OrderSource, type CatalogEntry, type CatalogVariant, type EditItem, type EditRequest, type OrderEditState } from "@/lib/admin-order-edit-rules";
 import type { OrderStatus } from "@/lib/types";
 
 /** What the form holds while the admin types. Prices here are for display only. */
@@ -146,4 +146,29 @@ export function draftItemsChanged(draft: OrderDraft, original: EditItem[]): bool
   const have = new Map(original.map((i) => [keyOf(i), i.quantity]));
   if (draft.items.length !== have.size) return true;
   return draft.items.some((i) => have.get(keyOf(i)) !== i.quantity);
+}
+
+export function emptyDraft(): OrderDraft {
+  return { name: "", phone: "", address: "", city: "", note: "", shipping: "0", discount: "0", status: "new", items: [] };
+}
+
+export function createDraftError(draft: OrderDraft): string | null {
+  return draft.items.length === 0 ? "Add at least one item." : null;
+}
+
+/** Body for POST /api/admin/orders: source, key, ids and quantities only. */
+export function createDraftToBody(
+  draft: OrderDraft,
+  source: OrderSource,
+  idempotencyKey: string,
+): CreateRequest & { idempotencyKey: string } {
+  const req = draftToRequest(draft, 0);
+  return {
+    source,
+    customer: req.customer,
+    items: req.items,
+    shipping: req.shipping,
+    discount: req.discount,
+    idempotencyKey,
+  };
 }
