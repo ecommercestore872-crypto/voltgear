@@ -31,6 +31,11 @@ export function CookieConsentBar() {
 
   function dismiss() {
     try { window.localStorage.setItem(COOKIE_NOTICE_KEY, "1"); } catch {}
+    hide();
+  }
+
+  // Fade out and unmount without saving anything.
+  function hide() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setOpen(false);
       return;
@@ -39,14 +44,15 @@ export function CookieConsentBar() {
     closeTimer.current = window.setTimeout(() => setOpen(false), 150);
   }
 
-  // Scrolling past ~80px counts as "Got it". Not attached if already accepted.
+  // Scrolling past ~80px only hides the notice for this visit (nothing is saved, so it
+  // returns next visit). Only "Got it" or Escape saves. Not attached if already accepted.
   useEffect(() => {
     if (!open || hidden) return;
     try { if (window.localStorage.getItem(COOKIE_NOTICE_KEY)) return; } catch {}
     function onScroll() {
       if (window.scrollY <= 80) return;
       window.removeEventListener("scroll", onScroll);
-      dismiss();
+      hide();
     }
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);

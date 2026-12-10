@@ -12,10 +12,11 @@ export function pdpLcpImageUrl(
 
 /**
  * Shared by the server hero and the gallery so both pick the same srcset file.
- * Phones show the image ~89% wide, so 92vw matches the real slot: a 3x phone gets the
- * 1080px file (65vw picked 828px, which looked soft), a 2x phone the 828px file.
+ * Phones show the image ~89% wide. 80vw gives a 3x phone the 1080px file (as sharp as 92vw)
+ * and a 2x phone the 640px file; 92vw only adds a bigger file for 2x phones (+0.3 s LCP lab,
+ * measured); 65vw left 3x phones on the soft 828px file.
  */
-export const PDP_HERO_SIZES = "(max-width: 767px) 92vw, 45vw";
+export const PDP_HERO_SIZES = "(max-width: 767px) 80vw, 45vw";
 
 /** Thumbnail count the interactive gallery will render, so the hero can reserve the same height. */
 export function pdpGalleryThumbCount(
