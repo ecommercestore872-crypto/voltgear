@@ -15,13 +15,7 @@ import { captureClickAttribution, persistClickAttribution } from "@/lib/click-at
 import { captureMetaClick } from "@/lib/meta-click-attribution";
 import { CartProvider, useCart } from "@/components/cart/cart-provider";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
-const CookieConsentBar = dynamic(
-  () =>
-    import("@/components/legal/cookie-consent-bar").then(
-      (m) => m.CookieConsentBar,
-    ),
-  { ssr: false, loading: () => null },
-);
+import { CookieConsentBar } from "@/components/legal/cookie-consent-bar";
 
 const ShopWhatsAppButton = dynamic(
   () =>
