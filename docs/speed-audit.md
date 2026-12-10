@@ -1,7 +1,7 @@
 # Speed audit - buyntryy.com (mobile)
 
 Date: 2026-12-10. Branch: `claude/modest-ride-kkhzr8`. Next.js 15.5.28, Node 24, Vercel region syd1.
-Status: **Phase 1 + Phase 2 done. STOPPED, waiting for owner approval. No code changed.**
+Status: **Plan approved. Batch A done (commit f0e411f). Batch B (product page) waiting on a measuring method (see log).**
 
 ## How it was measured
 - Lighthouse 13, mobile preset (simulated slow 4G, 4x CPU slowdown), run from a cloud container against the live site, median of runs.
@@ -69,3 +69,15 @@ After each batch: build, unit tests, check product/cart/checkout flow, re-measur
 
 ## Status log
 - Phase 1 audit: done. Phase 2 report: done. Next: Phase 3 Batch A after approval.
+
+## Batch A log (done)
+- Why About read a cookie: `loadCmsPage` read the demo-login cookie (`DEMO_COOKIE`, set only by `/api/demo/login` for sample-content preview, 7 days). It holds no customer data. Real customers never have it. Now About, Privacy and Terms always read live content only (same as the collections page already did), via a cached read tagged `storefront-cms-pages`. Admin page publish now also clears that tag.
+- Collection data now cached (5 min, busted by admin product/collection saves). Category and collection pages got `generateStaticParams` (enables ISR).
+- Price and stock on category/collection pages: refresh at most 5 minutes after any change, and immediately when an admin saves a product, category or collection (tag bust). Orders do not trigger a refresh (same as product/home pages today). Checkout recalculates price and stock on the server, so a stale card cannot cause a wrong charge.
+- Verified: unit tests 1020 pass; typecheck clean; build shows About/Privacy/Terms static (5m), category and collection ISR; local production server returns `x-nextjs-cache: HIT`, `s-maxage=300` for About and category. Collection page header not verified (no data in local test). Vercel preview built OK but this container cannot reach the preview host, so live headers on the preview are **not verified**.
+- Preview (storefront): https://voltgear-5x8pz1rjp-hassaans-projects-e3451522.vercel.app
+
+## Findings added after approval
+- Slow JS chunk: `18-*.js` (47 kB gz) is **Next.js's own app-router client**; `87c73c54-*.js` (54 kB gz) is **React DOM**. Their ~1.1 s lab boot time is framework start-up plus hydrating the page, not app code. Cannot be cut by code changes; only by hydrating less (fewer client components on first screen). Measured by reading the build output.
+- Cart: 3 runs, LCP median **4.58 s** (4.29, 4.58, 4.59). LCP is a text block with 0.7-1.1 s render delay after first byte (no image), so it appears late: suspected waiting for hydration/CSS/fonts (not yet proven).
+- `product_reviews` has 26 rows and only primary key + one unique index. The `product_id` index would be correct practice but gives no measurable speed-up at this size.
