@@ -3,14 +3,13 @@ import Link from "next/link";
 
 import { gadgetFontClass } from "@/components/gadget/gadget-fonts";
 import { ContentBlocks } from "@/components/sections/content-blocks";
-import { fetchPageBySlug } from "@/lib/db/store";
-import { isDemoSession } from "@/lib/demo";
+import { fetchLivePageBySlugCached } from "@/lib/db/store-content-store";
 import { imageUrl } from "@/lib/sanity/image";
 import type { Page } from "@/lib/types";
 
 export async function loadCmsPage(slug: string): Promise<Page | null> {
   try {
-    return await fetchPageBySlug(slug, await isDemoSession());
+    return await fetchLivePageBySlugCached(slug);
   } catch {
     return null;
   }

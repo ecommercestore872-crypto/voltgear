@@ -13,6 +13,11 @@ import { normalizeSettings } from "@/lib/site-config";
 
 export const revalidate = 300;
 
+// Empty list: pages are built on first visit, then served from the CDN cache (ISR).
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata(
   props: {
     params: Promise<{ slug: string }>;

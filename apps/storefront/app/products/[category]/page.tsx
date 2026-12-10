@@ -30,6 +30,11 @@ import {
 
 export const revalidate = 300;
 
+export async function generateStaticParams() {
+  const types = await fetchShopTypes().catch(() => FALLBACK_SHOP_TYPES);
+  return types.map((t) => ({ category: t.slug }));
+}
+
 export async function generateMetadata(
   props: {
     params: Promise<{ category: string }>;
