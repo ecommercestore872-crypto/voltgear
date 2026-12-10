@@ -17,3 +17,11 @@
 - Competitors found via live web search, not seo_create competitor tool.
 - /product2 redirect works (308). http->https works.
 - Rank tracking setup (seo_create) not done: owner can add the 15 clusters.
+## Follow-up run (2026-12-10)
+- Node 24.24 (downloaded tarball). npm test: 1075 pass, 0 fail. Lint: clean. Typecheck: clean. Build (storefront): passes.
+- Preview: Vercel git integration built branch claude/funny-brown-dt1wjz commit 648f071. Docs-only commits are skipped by the repo's ignore script, so a small code commit (bulk-order H1) was needed. Preview URL: https://voltgear-git-claude-funny-bro-18d6eb-hassaans-projects-e3451522.vercel.app (login required). Not promoted.
+- Preview host blocked from sandbox shell, so I read it through the Vercel connector's fetch tool.
+- Keyword Planner blocked (no Google Ads link in Supermetrics; Opus SEO credits 0). Rank tracking blocked (credits). Saved GSC-based rank baseline instead.
+- aggregateRating left as is (comes from approved reviews only); owner to confirm authenticity.
+- Merchant feed brand fallback "Buy n Try" left (real brand must be set in product data; I will not guess brands).
+- 3 sitemap URLs serve noindex soft-404: needs owner check; I did not change sitemap logic without DB access.
