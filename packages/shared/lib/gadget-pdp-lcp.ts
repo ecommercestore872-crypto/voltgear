@@ -12,10 +12,10 @@ export function pdpLcpImageUrl(
 
 /**
  * Shared by the server hero and the gallery so both pick the same srcset file.
- * Phones show the image ~90% wide, but ~65vw keeps a 3x phone on the 828px file
- * (not 1200px): 4G-friendly and still sharp for a white-background product shot.
+ * Phones show the image ~89% wide, so 92vw matches the real slot: a 3x phone gets the
+ * 1080px file (65vw picked 828px, which looked soft), a 2x phone the 828px file.
  */
-export const PDP_HERO_SIZES = "(max-width: 767px) 65vw, 45vw";
+export const PDP_HERO_SIZES = "(max-width: 767px) 92vw, 45vw";
 
 /** Thumbnail count the interactive gallery will render, so the hero can reserve the same height. */
 export function pdpGalleryThumbCount(
