@@ -3,7 +3,10 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSecret } from "@/lib/admin";
 import { isAdminCachePath } from "@/lib/revalidate-path-rules";
 import { postStorefrontRevalidate } from "@/lib/revalidate-storefront-http";
-import { STOREFRONT_MERCHANDISING_CACHE_TAGS } from "@/lib/storefront-cache";
+import {
+  STOREFRONT_CMS_PAGES_CACHE_TAG,
+  STOREFRONT_MERCHANDISING_CACHE_TAGS,
+} from "@/lib/storefront-cache";
 import { logStorefrontRevalidate } from "@/lib/storefront-revalidate-log";
 
 export type RevalidatePathInput =
@@ -118,6 +121,14 @@ export async function revalidateAfterPublish(
   const shopPaths = paths.filter((p) => !isAdminCachePath(p));
   for (const p of adminPaths) revalidatePath(p);
   if (shopPaths.length > 0) await flushStorefrontCache(shopPaths.map((p) => ({ path: p })), []);
+}
+
+/** Like revalidateAfterPublish, plus the cached CMS page data (About, Privacy, Terms). */
+export async function revalidateAfterPublishCms(...paths: string[]): Promise<void> {
+  const adminPaths = paths.filter(isAdminCachePath);
+  const shopPaths = paths.filter((p) => !isAdminCachePath(p));
+  for (const p of adminPaths) revalidatePath(p);
+  await flushStorefrontCache(shopPaths.map((p) => ({ path: p })), [STOREFRONT_CMS_PAGES_CACHE_TAG]);
 }
 
 export async function revalidateAfterPublishLayout(

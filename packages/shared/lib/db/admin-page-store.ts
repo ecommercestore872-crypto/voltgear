@@ -1,5 +1,5 @@
 import { sanitizeBlogSections } from "@/lib/blog-safety-rules";
-import { revalidateAfterPublish } from "@/lib/revalidate-storefront";
+import { revalidateAfterPublishCms } from "@/lib/revalidate-storefront";
 import { getServiceClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/db/publish";
 import type { ContentBlock } from "@/lib/types";
@@ -156,7 +156,7 @@ export async function publishAdminPage(id: string, doc: PageDoc) {
     }
     return { ok: false as const, error: error.message, status: 500 };
   }
-  void revalidateAfterPublish("/", "/blog", `/${validation.slug}`, `/blog/${validation.slug}`,
+  void revalidateAfterPublishCms("/", "/blog", `/${validation.slug}`, `/blog/${validation.slug}`,
     ...(previous.slug && previous.slug !== validation.slug ? [`/${previous.slug}`, `/blog/${previous.slug}`] : []));
   return { ok: true as const };
 }
@@ -172,7 +172,7 @@ export async function unpublishAdminPage(id: string) {
     .eq("id", id);
   if (error) return { ok: false as const, error: error.message, status: 500 };
   if (page?.slug) {
-    void revalidateAfterPublish(`/${page.slug}`, `/blog/${page.slug}`);
+    void revalidateAfterPublishCms(`/${page.slug}`, `/blog/${page.slug}`);
   }
   return { ok: true as const };
 }
@@ -191,6 +191,6 @@ export async function deleteAdminPage(id: string) {
   if (!page) return { ok: false as const, error: "Page not found.", status: 404 };
   const { error } = await db().from("pages").delete().eq("id", id);
   if (error) return { ok: false as const, error: error.message, status: 500 };
-  if (page.slug) void revalidateAfterPublish("/", "/blog", `/${page.slug}`, `/blog/${page.slug}`);
+  if (page.slug) void revalidateAfterPublishCms("/", "/blog", `/${page.slug}`, `/blog/${page.slug}`);
   return { ok: true as const };
 }

@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 
 import {
+  STOREFRONT_CATALOG_GRID_CACHE_TAG,
   STOREFRONT_CATALOG_REVALIDATE,
   STOREFRONT_EXTRA_RAILS_CACHE_TAG,
   STOREFRONT_HOME_SLOTS_CACHE_TAG,
@@ -620,6 +621,20 @@ export const fetchExtraCollectionRails = unstable_cache(
 export async function getStorefrontCollectionBySlug(
   slug: string,
   includeDemo = false
+): Promise<{ collection: AdminCollection; products: Product[] } | null> {
+  return unstable_cache(
+    async () => loadStorefrontCollectionBySlug(slug, includeDemo),
+    ["getStorefrontCollectionBySlug", slug, includeDemo ? "demo" : "live"],
+    {
+      revalidate: STOREFRONT_CATALOG_REVALIDATE,
+      tags: [STOREFRONT_CATALOG_GRID_CACHE_TAG, STOREFRONT_EXTRA_RAILS_CACHE_TAG],
+    },
+  )();
+}
+
+async function loadStorefrontCollectionBySlug(
+  slug: string,
+  includeDemo: boolean
 ): Promise<{ collection: AdminCollection; products: Product[] } | null> {
   const { data, error } = await db()
     .from("collections")

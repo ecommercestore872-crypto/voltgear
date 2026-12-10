@@ -2340,3 +2340,6 @@
 .gadget-theme .gadget-studio-stage img {
   mix-blend-mode: multiply;
 }
+
+/* Tracking notice already dismissed: hidden before first paint (see lib/cookie-notice.ts). */
+.bnt-notice-ok #cookie-notice{display:none}

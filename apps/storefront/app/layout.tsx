@@ -25,6 +25,7 @@ import {
 import { FALLBACK_SHOP_TYPES } from "@/lib/categories";
 import { gaEnabled, gaHeadScript } from "@/lib/ga-head-script";
 import { metaPixelHeadScript } from "@/lib/meta-pixel-head-script";
+import { cookieNoticeHeadScript } from "@/lib/cookie-notice";
 import { deferredSdkLoaderScript } from "@/lib/deferred-sdk-loader";
 import { metaEnvironmentAllowed } from "@/lib/meta-commerce";
 import { trackAllVisitors } from "@/lib/tracking-policy";
@@ -218,6 +219,7 @@ export default async function RootLayout({
         ) : null}
         <script dangerouslySetInnerHTML={{ __html: deferredSdkLoaderScript() }} />
         <script dangerouslySetInnerHTML={{ __html: themePreviewScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: cookieNoticeHeadScript() }} />
         <script
           dangerouslySetInnerHTML={{
             __html:
