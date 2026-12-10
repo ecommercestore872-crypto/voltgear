@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { withAdminApiObservability } from "@/lib/admin-api-observability";
-import { isAdminRequest } from "@/lib/admin";
+import { isAdminRequest, namedAdminActor } from "@/lib/admin";
+import { parseCreateBody } from "@/lib/admin-order-edit-parse";
+import { createManualOrder } from "@/lib/db/admin-order-edit-store";
 import { normalizeAdminOrdersPage } from "@/lib/db/admin-orders-rules";
 import { listAdminOrdersPage } from "@/lib/db/admin-orders-store";
 import { orderDateRangeStart, parseOrderDateRange } from "@/lib/order-date-filter";
@@ -35,5 +37,19 @@ export const GET = withAdminApiObservability(
       pageSize: result.pageSize,
       tabCounts: result.tabCounts,
     });
+  },
+);
+
+export const POST = withAdminApiObservability(
+  "POST /api/admin/orders",
+  async (request: Request) => {
+    if (!isAdminRequest(request)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const parsed = parseCreateBody(await request.json().catch(() => null));
+    if (!parsed) return NextResponse.json({ error: "The order form data is not valid." }, { status: 400 });
+    const result = await createManualOrder(parsed.req, parsed.idempotencyKey, namedAdminActor(request) ?? "admin");
+    if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+    return NextResponse.json({ ok: true, orderId: result.orderId, replayed: result.replayed }, { status: result.replayed ? 200 : 201 });
   },
 );

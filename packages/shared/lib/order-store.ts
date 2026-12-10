@@ -14,7 +14,6 @@ import {
   appendOrderHistoryNote,
   cancelOrderRestoreInventoryRow,
   updateOrderStatusRow,
-  deleteOrderRow,
   getLightweightOrders as getLightweightOrdersFromDb,
 } from "@/lib/db/store";
 import { ORDER_STATUS_VALUES } from "@/lib/db/order-rules";
@@ -110,10 +109,6 @@ export async function cancelOrder(
   const result = await cancelOrderRestoreInventoryRow(orderId, note);
   if (result.ok) scheduleOrderSheetSync(orderId);
   return result;
-}
-
-export async function deleteOrder(orderId: string, actorId: string) {
-  return deleteOrderRow(orderId, actorId);
 }
 
 export async function enqueueEmailEvent(

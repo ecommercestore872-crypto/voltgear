@@ -14,7 +14,6 @@ export {
   appendOrderHistoryNote,
   cancelOrderRestoreInventoryRow,
   createOrderRow,
-  deleteOrderRow,
   getAllOrders,
   getDeliveredOrdersWithItemsForDeals,
   getLightweightOrders,

@@ -34,7 +34,7 @@ describe("safe order deletion", () => {
     assert.match(auditedDeletion, /function public\.admin_delete_order/i);
     assert.match(auditedDeletion, /p_admin_user_id uuid/i);
     assert.match(auditedDeletion, /perform public\.admin_delete_demo_order/i);
-    assert.match(adapter, /\.rpc\("admin_delete_order"/);
+    assert.doesNotMatch(adapter, /admin_delete_order/, "no app code deletes orders any more");
     assert.doesNotMatch(adapter, /from\("order_items"\)\.delete/);
   });
 
