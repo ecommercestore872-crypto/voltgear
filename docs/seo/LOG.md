@@ -8,3 +8,8 @@
 - Branch: system rules allow pushing only to claude/funny-brown-dt1wjz, so I use it instead of seo/overnight-YYYYMMDD.
 - Never push to main and never promote to production (not possible/allowed from here). Preview deploy only if safely possible; else logged.
 - Skills: only loaded when they add value; many overlap, so I use the specific ones.
+- Tests (`npm test`) cannot run: needs Node 24, container has Node 22. Typecheck passes (tsc). Build not run (needs env/secrets); verified by typecheck only.
+- Brand aliases already in Organization schema (seo-rules.ts:133-141): fix 6 schema part not needed.
+- Blog/guide content lives in Supabase. Rule says no DB changes, so new guides are written as briefs in docs/seo/CONTENT_BRIEFS.md and not published.
+- Merchant Center issues need dashboard/admin action: logged for owner.
+- Production promotion skipped: only the claude/funny-brown-dt1wjz branch may be pushed; no push to main.

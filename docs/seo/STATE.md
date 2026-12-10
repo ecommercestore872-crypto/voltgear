@@ -1,7 +1,7 @@
 # STATE
-branch: claude/funny-brown-dt1wjz
-done: spec, plan, partial live audit (see chat), design docs
-in progress: Phase 1 data pulls
-next: BASELINE.md, fixes 1-6 from fix list, keyword map, content pages, ROADMAP.md
-blockers: none yet
+branch: claude/funny-brown-dt1wjz (commit 357ebec local, push pending)
+done: Phase1 baseline (BASELINE.md), fixes: bulk-order meta, product snippet, sitemap, /products schema
+in progress: Phase2 competitors/keywords
+next: KEYWORD_MAP.csv, CONTENT_BRIEFS.md, ROADMAP.md, check /product2 redirect, push branch, final report
+blockers: Node 24 needed for npm test; no preview deploy yet
 preview URL: none
