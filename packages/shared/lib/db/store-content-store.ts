@@ -7,7 +7,10 @@ import {
   execDemoQuery,
   LIVE,
 } from "@/lib/db/store-query-foundation";
-import { STOREFRONT_CATALOG_REVALIDATE } from "@/lib/storefront-cache";
+import {
+  STOREFRONT_CATALOG_REVALIDATE,
+  STOREFRONT_CMS_PAGES_CACHE_TAG,
+} from "@/lib/storefront-cache";
 import type { Page } from "@/lib/types";
 
 export const fetchBlogPosts = unstable_cache(
@@ -44,6 +47,13 @@ export async function fetchPageBySlug(
   if (error) throw error;
   return mapPage(data as Record<string, unknown> | null);
 }
+
+/** Live (non-demo) CMS page, cached so About/Privacy/Terms stay CDN-cacheable. Admin publish busts the tag. */
+export const fetchLivePageBySlugCached = unstable_cache(
+  async (slug: string): Promise<Page | null> => fetchPageBySlug(slug, false),
+  ["fetchLivePageBySlug"],
+  { revalidate: STOREFRONT_CATALOG_REVALIDATE, tags: [STOREFRONT_CMS_PAGES_CACHE_TAG] },
+);
 
 export async function fetchPageSlugs(): Promise<{ slug: string }[]> {
   const { data, error } = await execDemoQuery(() =>
