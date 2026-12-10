@@ -13,3 +13,7 @@
 - Blog/guide content lives in Supabase. Rule says no DB changes, so new guides are written as briefs in docs/seo/CONTENT_BRIEFS.md and not published.
 - Merchant Center issues need dashboard/admin action: logged for owner.
 - Production promotion skipped: only the claude/funny-brown-dt1wjz branch may be pushed; no push to main.
+- Keyword volumes/difficulty: Keyword Planner not pulled (budget); map uses real GSC evidence and tiers labelled "(est.)".
+- Competitors found via live web search, not seo_create competitor tool.
+- /product2 redirect works (308). http->https works.
+- Rank tracking setup (seo_create) not done: owner can add the 15 clusters.

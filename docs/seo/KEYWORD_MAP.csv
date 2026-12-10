@@ -1,0 +1,17 @@
+cluster,example_keywords,intent,target_page,volume_estimate,difficulty_estimate,priority,evidence
+Brand,"buy n try; buyntry; buy and try; try n buy",navigate,/,not pulled,low,high,GSC real queries
+GT5 Buds watch,"gt5 buds smart watch price in pakistan; gt buds 5; gt5 buds",buy,/product/gt5-buds-smart-watch-headset-2in1-tws-wireless-hifi-earbuds,low (est.),low,high,GSC 158 impr pos 9
+Max005 watch,"max 005 smart watch price in pakistan; max005",buy,/product/max005-curved-smartwatch,low (est.),low,high,GSC 66 impr pos 7.6
+ZW10 ladies watch,"zw10 ladies smart watch; mi ni zw10 do",buy,/product/mini-zw-do-10-smartwatch,low (est.),low,high,GSC 49 impr pos 7.4
+Kinyo power bank,"kinyo power bank; kinyo series 9",buy,/product/kinyo-series-9-...,low (est.),low,medium,GSC
+Romoss power banks,"romoss wsc10; romoss phc10",buy,/products/power-bank (add Romoss section),low (est.),low,medium,GSC
+Samsung 25W charger,"ep-t2510; samsung 25w charger",buy,/product/samsung-25w-original-fast-charger,low (est.),low,medium,GSC
+Ultra watch,"ultra 7 watch price in pakistan",buy,/product/smart-watch-ultra-samsung,medium (est.),high,low,GSC pos 7-90
+Smartwatch category,"smart watch price in pakistan; ladies smart watch",buy,/products/smartwatch,high (est.),high,medium,SERP check
+Power bank category,"power bank price in pakistan; 10000mah power bank price",buy,/products/power-bank,high (est.),high,medium,SERP check
+Earbuds category,"wireless earbuds price in pakistan; gaming earbuds",buy,/products/earbuds,high (est.),high,medium,SERP check
+Price-band guides,"best earbuds under 2000; best smartwatch under 5000; best power bank under 4000",compare,NEW guides (see CONTENT_BRIEFS),medium (est.),medium,high,competitor gap
+Roman Urdu price,"price kia hai; iski price batao; kitne ka hai",buy,product pages (add price in first line),low (est.),low,medium,GSC real queries
+COD/trust,"cash on delivery electronics pakistan; open box check cod",learn,/blog/cash-on-delivery-electronics-pakistan,low (est.),low,medium,existing guide
+City COD,"cod karachi; cod lahore; cod islamabad",local,/cod/<city>,low (est.),low,medium,existing pages
+Bulk,"wholesale smartwatch pakistan; bulk power bank",buy,/bulk-order,low (est.),low,medium,GSC 106 impr
