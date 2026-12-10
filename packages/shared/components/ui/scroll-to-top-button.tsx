@@ -36,7 +36,7 @@ export function ScrollToTopButton() {
     <button
       onClick={scrollToTop}
       className={cn(
-        "fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] right-2 z-50 rounded-full bg-black p-2.5 sm:bottom-8 sm:right-8 sm:p-3 text-white shadow-lg transition-all duration-300 hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200",
+        "fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] right-[calc(0.75rem+env(safe-area-inset-right))] z-50 rounded-full bg-black p-2.5 sm:bottom-8 sm:right-8 sm:p-3 text-white shadow-lg transition-all duration-300 hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200",
         isVisible
           ? "opacity-100 translate-y-0"
           : "opacity-0 translate-y-10 pointer-events-none",
