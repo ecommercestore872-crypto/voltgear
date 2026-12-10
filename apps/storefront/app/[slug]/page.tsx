@@ -3,10 +3,10 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 
 import { ContentBlocks } from "@/components/sections/content-blocks";
-import { fetchPageBySlug, fetchSitemapPages } from "@/lib/db/store";
+import { fetchSitemapPages } from "@/lib/db/store";
+import { fetchLivePageBySlugCached } from "@/lib/db/store-content-store";
 import { imageUrl } from "@/lib/sanity/image";
 import { storefrontCmsStaticParams } from "./static-params";
-import type { Page } from "@/lib/types";
 
 export const revalidate = 300;
 
@@ -25,13 +25,9 @@ export async function generateMetadata(
   }
 ): Promise<Metadata> {
   const params = await props.params;
-  let page: Page | null = null;
-  try {
-    page = await fetchPageBySlug(params.slug, false);
-  } catch {
-    page = null;
-  }
-  if (!page) return {};
+  // Errors are not caught on purpose: a failed refresh keeps the last good page instead of caching a 404.
+  const page = await fetchLivePageBySlugCached(params.slug);
+  if (!page) notFound();
   if (page.pageType === "blog") {
     return {
       alternates: { canonical: `/blog/${page.slug}` },
@@ -57,12 +53,7 @@ export default async function StaticPage(
   }
 ) {
   const params = await props.params;
-  let page: Page | null = null;
-  try {
-    page = await fetchPageBySlug(params.slug, false);
-  } catch {
-    page = null;
-  }
+  const page = await fetchLivePageBySlugCached(params.slug);
 
   if (!page) notFound();
   if (page.pageType === "blog") redirect(`/blog/${page.slug}`);
