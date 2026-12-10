@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import nextDynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 
+import { getCatalogForSlugs, getOrderEditState } from "@/lib/db/admin-order-edit-store";
 import { getOrderById } from "@/lib/order-store";
 
 const OrderDetail = nextDynamic(
@@ -26,7 +27,9 @@ export default async function AdminOrderDetailPage(
   }
 ) {
   const params = await props.params;
-  const order = await getOrderById(decodeURIComponent(params.orderId));
-  if (!order) notFound();
-  return <OrderDetail order={order} />;
+  const orderId = decodeURIComponent(params.orderId);
+  const [order, editState] = await Promise.all([getOrderById(orderId), getOrderEditState(orderId)]);
+  if (!order || !editState) notFound();
+  const catalog = await getCatalogForSlugs(editState.items.map((i) => i.slug));
+  return <OrderDetail order={order} editState={editState} catalog={catalog} />;
 }

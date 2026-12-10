@@ -9,7 +9,7 @@ import { useUnsavedChangesGuard } from "@/components/admin/use-unsaved-changes-g
 
 import { adminFetch, AdminAuthError } from "@/components/admin/admin-fetch";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { DeleteOrderButton } from "@/components/admin/delete-order-button";
+import { OrderEditor } from "@/components/admin/order-editor";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -18,8 +18,8 @@ import {
   allowedNextOrderStatuses,
   orderEmailIssueFromHistory,
 } from "@/lib/db/order-rules";
+import type { CatalogEntry, OrderEditState } from "@/lib/admin-order-edit-rules";
 import type { Order, OrderStatus } from "@/lib/types";
-import { formatPrice } from "@/lib/utils";
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
   new: "New",
@@ -39,9 +39,14 @@ function formatDate(iso?: string | null): string {
 
 export function OrderDetail({
   order,
+  editState,
+  catalog,
 }: {
   order: Order & { postex_tracking_number?: string };
+  editState: OrderEditState;
+  catalog: Record<string, CatalogEntry>;
 }) {
+  const [editNotice, setEditNotice] = useState<string[] | null>(null);
   const router = useRouter();
   const [status, setStatus] = useState<OrderStatus>(order.status ?? "new");
   const [note, setNote] = useState("");
@@ -368,6 +373,7 @@ export function OrderDetail({
             </h1>
             <p className="text-sm text-muted-foreground leading-relaxed">Review the customer, items, fulfillment, and status for this order.</p>
             <p className="text-xs font-semibold text-muted-foreground mt-2">
+              Payment: {order.payment === "cod" || !order.payment ? "Cash on delivery" : order.payment} {" • "}
               Placed {formatDate(order.createdAt)} 
               {order.statusUpdatedAt && ` • Line updated ${formatDate(order.statusUpdatedAt)}`}
             </p>
@@ -490,101 +496,15 @@ export function OrderDetail({
       ) : null}
 
       <div className="grid gap-6 xl:grid-cols-2">
-      <section className="min-w-0 rounded-lg border p-4">
-        <h2 className="text-sm font-semibold">Customer</h2>
-        <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-muted-foreground">Name</dt>
-            <dd>{customer.name || "—"}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Email</dt>
-            <dd className="break-all">{customer.email || "—"}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Phone</dt>
-            <dd>{customer.phone || "—"}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">City</dt>
-            <dd>{customer.city || "—"}</dd>
-          </div>
-          <div className="sm:col-span-2">
-            <dt className="text-muted-foreground">Address</dt>
-            <dd className="break-words">{customer.address || "—"}</dd>
-          </div>
-          {customer.postal ? (
-            <div>
-              <dt className="text-muted-foreground">Postal</dt>
-              <dd>{customer.postal}</dd>
-            </div>
-          ) : null}
-          {customer.note ? (
-            <div className="sm:col-span-2">
-              <dt className="text-muted-foreground font-semibold">
-                Order Note
-              </dt>
-              <dd className="rounded-md bg-muted/50 p-3 mt-1 text-sm border">
-                {customer.note}
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-      </section>
-
-      <section className="min-w-0 rounded-lg border p-4">
-        <h2 className="text-sm font-semibold">Items</h2>
-        <ul className="mt-3 divide-y">
-          {(order.items ?? []).map((item, i) => (
-            <li
-              key={`${item.name}-${i}`}
-              className="flex items-center justify-between gap-4 py-2 text-sm"
-            >
-              <span className="min-w-0 break-words">
-                {item.name}
-                {item.variantName ? (
-                  <span className="text-muted-foreground">
-                    {" "}
-                    — {item.variantName}
-                  </span>
-                ) : null}
-                <span className="ml-2 text-muted-foreground">
-                  × {item.quantity ?? 1}
-                </span>
-              </span>
-              <span className="shrink-0 font-medium">
-                {formatPrice((item.price ?? 0) * (item.quantity ?? 1))}
-              </span>
-            </li>
+      {editNotice ? (
+        <div className="space-y-2 xl:col-span-2">
+          <p className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">Order saved.</p>
+          {editNotice.map((w) => (
+            <p key={w} className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">{w}</p>
           ))}
-        </ul>
-        <dl className="mt-4 space-y-1 border-t pt-3 text-sm">
-          <div className="flex justify-between text-muted-foreground">
-            <dt>Subtotal</dt>
-            <dd>{formatPrice(order.subtotal ?? 0)}</dd>
-          </div>
-          <div className="flex justify-between text-muted-foreground">
-            <dt>Shipping</dt>
-            <dd>
-              {(order.shipping ?? 0) > 0
-                ? formatPrice(order.shipping ?? 0)
-                : "Free"}
-            </dd>
-          </div>
-          <div className="flex justify-between font-semibold">
-            <dt>Total</dt>
-            <dd>{formatPrice(order.total ?? 0)}</dd>
-          </div>
-          <div className="flex justify-between text-muted-foreground">
-            <dt>Payment</dt>
-            <dd>
-              {order.payment === "cod" || !order.payment
-                ? "Cash on delivery"
-                : order.payment}
-            </dd>
-          </div>
-        </dl>
-      </section>
+        </div>
+      ) : null}
+      <OrderEditor key={editState.version} state={editState} catalog={catalog} onSaved={setEditNotice} />
 
       <section className="min-w-0 rounded-lg border p-4">
         <h2 className="text-sm font-semibold">Timeline</h2>
@@ -662,14 +582,6 @@ export function OrderDetail({
           {archiving ? "Saving…" : order.archivedAt ? "Unarchive Order" : "Archive Order"}
         </Button>
       </section>
-
-        <section className="rounded-lg border border-destructive/20 p-4">
-          <h2 className="text-sm font-semibold text-destructive">Permanent deletion</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Removes this order everywhere (database and admin) and puts reserved stock back. Cannot be undone.
-          </p>
-          <div className="mt-4"><DeleteOrderButton orderId={order.orderId} onDeleted={() => { router.push("/admin/orders"); router.refresh(); }} /></div>
-        </section>
       </div>
     </div>
   );
