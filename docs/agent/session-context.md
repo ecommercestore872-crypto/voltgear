@@ -5,6 +5,12 @@ entry on top. Keep each entry short: decisions, state, open items, where to look
 Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
+## Current state (2026-12-10) admin order management
+- Branch `claude/admiring-lovelace-u8yoqr`: edit order, manual orders, audit history, order list filters. Local commits only, not pushed, migration NOT applied to production.
+- Spec/plan/runbook: `docs/superpowers/specs|plans/2026-12-10-admin-order-management*`.
+- Migration `20261210000000_admin_order_management.sql` (source, version, order_audit_log, admin_update_order, admin_create_order). Local proof: `bash scripts/db-test/run-local.sh`.
+- Orders are never deleted from the admin (DELETE returns 405). Cancel and archive only.
+
 ## Current state (2026-12-03)
 - PR #65 (`claude/trust-delivery-meta-quality`), last commit 269f50e: all tests,
   typecheck, lint, build pass. Not merged, not deployed.
