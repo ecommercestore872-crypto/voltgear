@@ -1,7 +1,7 @@
 # Speed audit - buyntryy.com (mobile)
 
 Date: 2026-12-10. Branch: `claude/modest-ride-kkhzr8`. Next.js 15.5.28, Node 24, Vercel region syd1.
-Status: **Plan approved. Batch A done (commit f0e411f). Batch B (product page) waiting on a measuring method (see log).**
+Status: **Plan approved. Batch A done (commit f0e411f). Batch A verified on preview. Batch B: one test done and rejected, waiting for owner's PageSpeed data.**
 
 ## How it was measured
 - Lighthouse 13, mobile preset (simulated slow 4G, 4x CPU slowdown), run from a cloud container against the live site, median of runs.
@@ -81,3 +81,15 @@ After each batch: build, unit tests, check product/cart/checkout flow, re-measur
 - Slow JS chunk: `18-*.js` (47 kB gz) is **Next.js's own app-router client**; `87c73c54-*.js` (54 kB gz) is **React DOM**. Their ~1.1 s lab boot time is framework start-up plus hydrating the page, not app code. Cannot be cut by code changes; only by hydrating less (fewer client components on first screen). Measured by reading the build output.
 - Cart: 3 runs, LCP median **4.58 s** (4.29, 4.58, 4.59). LCP is a text block with 0.7-1.1 s render delay after first byte (no image), so it appears late: suspected waiting for hydration/CSS/fonts (not yet proven).
 - `product_reviews` has 26 rows and only primary key + one unique index. The `product_id` index would be correct practice but gives no measurable speed-up at this size.
+
+## Batch A verified on the Vercel preview (Vercel MCP fetch)
+- /about: 200, real content, `x-vercel-cache: PRERENDER` (built at deploy, CDN-cacheable).
+- /products/earbuds: 200, 19 product links with prices, `PRERENDER`.
+- /collections/featured: 200, 24 product links with prices, first fetch `MISS`, second fetch `HIT` (age 14). Cache-control `public, max-age=0, must-revalidate` (the old `private, no-store` is gone).
+- Preview is `noindex` (normal for previews). The container itself still cannot reach the preview host, so Lighthouse on the preview was not possible.
+
+## Batch B test log (product page)
+- Tested `experimental.inlineCss` (removes the 2 blocking CSS files). Local A/B on /about, 3 runs each, same server: LCP 1.21 s -> 1.13 s (-0.08 s), but page weight 423 KB -> 508 KB (+85 KB) and HTML 74 KB -> 400 KB raw. Gain too small for the extra bytes on slow 4G. **Rejected and reverted.**
+- Seal logo is only 5.6 KB, so earlier issue #3 is not worth fixing. Dropped.
+- Fonts (82 KB) and hero quality changes: small and cannot be proven here. Not done.
+- No Batch B code is committed. Next step needs the owner's PageSpeed Insights data (real-phone LCP element and p75) before any further product page change.
