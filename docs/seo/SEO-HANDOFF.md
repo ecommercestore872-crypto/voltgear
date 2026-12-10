@@ -64,6 +64,19 @@ Keyword demand (Trends, PK): `docs/seo/keyword-demand-2026-12.md`.
   skips GPC/DNT visitors. Not released. Purchase/ecommerce events NOT added yet (page views +
   enhanced measurement only). GA property was created in owner's Chrome; GTM-NXRCRT62 also exists, unused.
 
+## Checks 2026-12-04 (session 2)
+- Merchant Center (id 5851346983) and GA4 (property 567393641) are now connected to Opus Growth tools
+  (`merchant_center_read`, `google_analytics_read`). Chrome not needed for read checks.
+- GSC 28d (Nov 6 to Dec 3): 503 impressions, 61 clicks, pos 9.1. Prior 28d: 288 / 21 / 10.4.
+  Earbuds category fell pos 5.6 to 17.6; Firefly pos 3.4 with 0 clicks of 31.
+- Merchant: 61 items, 54 eligible, 7 disapproved, no account issues. Two sources: FILE "PRODUCTS SOURCE 1"
+  and AUTOFEED (Google crawl). 6 autofeed items have no price (ring lights, Pixel charger, Samsung EP-T2510).
+  ROMOSS PHC10 disapproved: feed image_link was relative. Fixed in feed route (absoluteUrl). Not live.
+- Live Merchant brand is "buy n try" on every item (branch brand fix not live).
+- Risky titles still eligible, owner to decide: "Apple Airpods Pro 3 ANC", "SR11 Apple Logo AMOLED Smartwatch",
+  "Watch Ultra 7-Strap Smartwatch - Samsung-Style", "Samsung 25W ... Original", "Official Hasbro licensed", "free delivery all over Pakistan".
+- GA4 stream URL is exactly https://buyntryy.com, ID G-6W76TGJTTG. No data yet (tag not live).
+
 ## Open items (do in this order)
 1. DONE (see decisions above).
 2. `https://buyntryy.com/$` returns 500. Not reproduced locally (no DB). Find cause.

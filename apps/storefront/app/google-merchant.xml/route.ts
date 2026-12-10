@@ -36,7 +36,7 @@ export async function GET() {
       <g:title><![CDATA[${product.name}]]></g:title>
       <g:description><![CDATA[${product.shortDescription || product.name}]]></g:description>
       <g:link>${xmlText(productUrl)}</g:link>
-      ${image ? `<g:image_link>${xmlText(image)}</g:image_link>` : ""}
+      ${image ? `<g:image_link>${xmlText(absoluteUrl(image))}</g:image_link>` : ""}
       <g:condition>new</g:condition>
       <g:availability>${availability}</g:availability>
       <g:price>${product.price} PKR</g:price>

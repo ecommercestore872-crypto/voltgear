@@ -38,6 +38,7 @@ import {
   trackTikTokInitiateCheckout,
 } from "@/lib/tiktok-browser-events";
 import { trackAcceptedTikTokPurchase } from "@/lib/tiktok-checkout-result";
+import { trackGaPurchase } from "@/lib/ga-head-script";
 import {
   GADGET_SESSION_KEY,
   product2Href,
@@ -417,6 +418,7 @@ export default function CheckoutPageClient() {
       orderNavigationRef.current = true;
       // Queue before navigation; replay recovery keeps the same deduplication ID.
       try { trackAcceptedTikTokPurchase(response.status, data); } catch {}
+      try { trackGaPurchase(response.status, data); } catch {}
       try { await trackAcceptedMetaPurchase(response.status, data, {
         email: currentCustomer.email, phone: currentCustomer.phone,
         fullName: currentCustomer.name, city: currentCustomer.city,
