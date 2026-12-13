@@ -25,3 +25,10 @@
 - aggregateRating left as is (comes from approved reviews only); owner to confirm authenticity.
 - Merchant feed brand fallback "Buy n Try" left (real brand must be set in product data; I will not guess brands).
 - 3 sitemap URLs serve noindex soft-404: needs owner check; I did not change sitemap logic without DB access.
+
+## 2026-12-13 Merge and tests
+- Unpublished 5 products (3 with price 0, 2 lookalike listings). Published 4 guides (earbuds under 2000/3000/5000, smartwatch under 5000). Held back smartwatch under 3000.
+- Deep test (Playwright, mobile and desktop, local): product pages, cart add/qty/subtotal, checkout validation, mocked order payload (COD, total correct), 15 other pages. No failures caused by our changes.
+- Known old issues (not from this PR): unknown single-word URLs return 500 instead of 404 on production (/[slug] page); home page has no H1; /api/deals/quote returns 500 locally (no DB).
+- PR 70 merged (decfb74). Production checked: bulk-order title, /products schema, sitemap bulk-order OK.
+- Manual left: submit sitemap in Search Console; Merchant Center price 0 items and brand fields; Keyword Planner needs Google Ads link.
