@@ -100,7 +100,7 @@ export function PdpExtrasForm(props: { storeOn: boolean; products: { slug: strin
       {doc ? (
         <>
           <Toggle
-            label={store ? "Show total store orders" : "Show delivered orders for this product (from 10)"}
+            label={store ? "Show total store orders" : "Show how many people bought this product (from 10)"}
             checked={doc.countEnabled}
             onChange={(countEnabled) => set({ countEnabled })}
           />
@@ -114,6 +114,13 @@ export function PdpExtrasForm(props: { storeOn: boolean; products: { slug: strin
             </div>
           ) : (
             <>
+              <div>
+                <Label htmlFor="base">Your own number: real sales outside this website (WhatsApp, Instagram)</Label>
+                <Input id="base" type="number" min={0} value={doc.baseCount || ""} placeholder="0" onChange={(e) => set({ baseCount: Number(e.target.value) })} />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Delivered website orders of this product are added to it by themselves. The page shows the total from 10.
+                </p>
+              </div>
               <Toggle label="Show picture panels" checked={doc.panelsEnabled} onChange={(panelsEnabled) => set({ panelsEnabled })} />
               {doc.panels.map((panel, i) => (
                 <div key={i} className="space-y-2 rounded-lg border p-3">

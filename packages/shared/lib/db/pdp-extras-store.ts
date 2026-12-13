@@ -23,7 +23,7 @@ const loadForStorefront = unstable_cache(
         .eq("is_demo", false)
         .eq("order_items.slug", slug);
       if (error) throw error;
-      bought = productCountToShow(count ?? 0);
+      bought = productCountToShow(product.baseCount + (count ?? 0));
     }
 
     // Counted from the orders each time, so a cancelled order drops out by itself.
