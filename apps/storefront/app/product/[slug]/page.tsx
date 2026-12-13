@@ -13,6 +13,9 @@ import { applyGadgetStudioImages } from "@/lib/gadget-product-images";
 import { products2Href } from "@/lib/gadget-preview";
 import { loadPdpProductBySlug, loadPdpProductDetailsBySlug, loadPdpReviewStats } from "@/lib/db/product-pdp";
 import { productSeoTitle } from "@/lib/onpage-seo";
+import { GadgetPdpPanels } from "@/components/gadget/gadget-pdp-panels";
+import { loadPdpExtras } from "@/lib/db/pdp-extras-store";
+import { visiblePanels } from "@/lib/pdp-extras-rules";
 import { EMPTY_APPROVED_REVIEW_STATS } from "@/lib/product-review-stats";
 import { fetchProductSlugs } from "@/lib/db/store";
 import { stripProductForPdpClient } from "@/lib/pdp-client-payload";
@@ -120,9 +123,10 @@ export default async function Product2Page(
 
   if (!product) notFound();
 
-  const [reviewStatsResult, settings] = await Promise.all([
+  const [reviewStatsResult, settings, pdpExtras] = await Promise.all([
     loadPdpReviewStats(product._id).catch(() => null),
     loadStorefrontSettings().catch(() => null),
+    loadPdpExtras(product.slug),
   ]);
   const reviewStats = reviewStatsResult ?? EMPTY_APPROVED_REVIEW_STATS;
 
@@ -240,9 +244,13 @@ export default async function Product2Page(
             product={stripProductForPdpClient(product)}
             config={config}
             reviewStats={reviewStats}
+            bought={pdpExtras.bought}
+            storeOrders={pdpExtras.storeOrders}
             lcpHero={<GadgetPdpServerHero product={product} />}
           />
         </div>
+
+        <GadgetPdpPanels panels={visiblePanels(pdpExtras.extras)} />
 
         <Suspense fallback={<PdpDeferredFallback />}>
           <GadgetPdpDeferred product={product} reviewStats={reviewStats} />

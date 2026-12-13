@@ -50,6 +50,8 @@ export function GadgetBuyBox({
   config,
   reviewStats,
   syncGalleryVariant = false,
+  bought,
+  storeOrders,
 }: {
   product: Product;
   config: PublicSiteConfig;
@@ -57,6 +59,9 @@ export function GadgetBuyBox({
   reviewStats?: ApprovedReviewStats | null;
   /** Push selected variant image to `GadgetPdpVariantProvider` gallery column. */
   syncGalleryVariant?: boolean;
+  /** Delivered orders of this product; null when off or below 10. */
+  bought?: number | null;
+  storeOrders?: number | null;
 }) {
   const galleryVariant = useOptionalGadgetPdpVariantImage();
   const router = useRouter();
@@ -296,6 +301,9 @@ export function GadgetBuyBox({
               ) : null}
             </div>
             {product.saleEndsAt ? <SaleCountdown endsAt={product.saleEndsAt} className="mt-3" /> : null}
+            {bought ? (
+              <p className="mt-3 text-sm font-semibold text-emerald-700">{bought}+ people have bought this</p>
+            ) : null}
             <p
               className={cn(
                 "mt-3 text-sm font-semibold",
@@ -519,6 +527,9 @@ export function GadgetBuyBox({
             </>
           ) : null}
           <GadgetPdpTrustRow config={config} freeShipping={Boolean(product.freeShipping)} />
+          {storeOrders ? (
+            <p className="text-center text-sm font-semibold">{storeOrders.toLocaleString("en-US")}+ orders placed with Buy n Try</p>
+          ) : null}
         </div>
   );
 
