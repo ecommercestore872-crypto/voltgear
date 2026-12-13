@@ -21,7 +21,11 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
-export function PdpExtrasForm({ products }: { products: { slug: string; name: string }[] }) {
+export function PdpExtrasForm(props: { storeOn: boolean; products: { slug: string; name: string; countOn: boolean }[] }) {
+  const [search, setSearch] = useState("");
+  const [on, setOn] = useState(
+    () => new Set([...(props.storeOn ? ["*"] : []), ...props.products.filter((p) => p.countOn).map((p) => p.slug)]),
+  );
   const [key, setKey] = useState("*");
   const [doc, setDoc] = useState<PdpExtras | null>(null);
   const [message, setMessage] = useState("");
@@ -52,6 +56,12 @@ export function PdpExtrasForm({ products }: { products: { slug: string; name: st
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key, ...doc }),
       });
+      setOn((prev) => {
+        const next = new Set(prev);
+        if (doc?.countEnabled) next.add(key);
+        else next.delete(key);
+        return next;
+      });
       setMessage("Saved. The product page updates within 10 minutes.");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Save failed");
@@ -61,22 +71,36 @@ export function PdpExtrasForm({ products }: { products: { slug: string; name: st
   }
 
   const store = key === "*";
+  const all = [{ slug: "*", name: "Whole store (total order count)" }, ...props.products];
+  const selectedName = all.find((p) => p.slug === key)?.name;
+  const options = all.filter((p) => p.slug === "*" || p.name.toLowerCase().includes(search.trim().toLowerCase()));
   return (
     <div className="max-w-2xl space-y-5">
       <h1 className="text-2xl font-semibold">Product page extras</h1>
-      <select className="h-11 w-full rounded-md border px-3 text-sm" value={key} onChange={(e) => setKey(e.target.value)}>
-        <option value="*">Whole store (total order count)</option>
-        {products.map((p) => (
-          <option key={p.slug} value={p.slug}>
-            {p.name}
-          </option>
-        ))}
-      </select>
+      <div className="space-y-2">
+        <Input type="search" aria-label="Search products" placeholder="Search product by name" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <ul className="max-h-72 overflow-y-auto rounded-md border">
+          {options.map((o) => (
+            <li key={o.slug}>
+              <button
+                type="button"
+                aria-pressed={key === o.slug}
+                onClick={() => setKey(o.slug)}
+                className={`flex min-h-11 w-full items-center justify-between gap-3 border-b px-3 py-2 text-left text-sm ${key === o.slug ? "bg-black text-white" : ""}`}
+              >
+                <span>{o.name}</span>
+                {on.has(o.slug) ? <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">Count ON</span> : null}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm font-semibold">Editing: {selectedName}</p>
+      </div>
 
       {doc ? (
         <>
           <Toggle
-            label={store ? "Show total store orders" : "Show delivered orders for this product (from 10)"}
+            label={store ? "Show total store orders" : "Show how many people bought this product (from 10)"}
             checked={doc.countEnabled}
             onChange={(countEnabled) => set({ countEnabled })}
           />
@@ -90,6 +114,13 @@ export function PdpExtrasForm({ products }: { products: { slug: string; name: st
             </div>
           ) : (
             <>
+              <div>
+                <Label htmlFor="base">Your own number: real sales outside this website (WhatsApp, Instagram)</Label>
+                <Input id="base" type="number" min={0} value={doc.baseCount || ""} placeholder="0" onChange={(e) => set({ baseCount: Number(e.target.value) })} />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Delivered website orders of this product are added to it by themselves. The page shows the total from 10.
+                </p>
+              </div>
               <Toggle label="Show picture panels" checked={doc.panelsEnabled} onChange={(panelsEnabled) => set({ panelsEnabled })} />
               {doc.panels.map((panel, i) => (
                 <div key={i} className="space-y-2 rounded-lg border p-3">

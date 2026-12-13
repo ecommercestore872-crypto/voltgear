@@ -7,5 +7,5 @@ export const metadata: Metadata = { title: "Product page extras", robots: { inde
 export const dynamic = "force-dynamic";
 
 export default async function AdminPdpExtrasPage() {
-  return <PdpExtrasForm products={await adminProductOptions()} />;
+  return <PdpExtrasForm {...await adminProductOptions()} />;
 }
