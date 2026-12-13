@@ -16,6 +16,7 @@ import {
 import { dispatchAddToCartEffect } from "@/components/effects/cart-effects";
 import { useCart } from "@/components/cart/cart-provider";
 import { gadgetImageSrc } from "@/lib/gadget-image";
+import { deliveryEstimate } from "@/lib/delivery-estimate";
 import { salePercent } from "@/components/gadget/gadget-sale";
 import { PRODUCT_IMAGE } from "@/lib/product-image";
 import { GadgetProductWatchLinks } from "@/components/gadget/gadget-product-watch-links";
@@ -72,6 +73,9 @@ export function GadgetBuyBox({
   );
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  // Filled after mount so the cached page never shows yesterday's dates.
+  const [eta, setEta] = useState<string | null>(null);
+  useEffect(() => setEta(deliveryEstimate(Date.now())), []);
   const [selectedAddonKeys, setSelectedAddonKeys] = useState<Set<number>>(
     new Set(),
   );
@@ -311,8 +315,6 @@ export function GadgetBuyBox({
             ) : null}
           </div>
 
-          <GadgetPdpTrustRow config={config} freeShipping={Boolean(product.freeShipping)} />
-
           <div id="gadget-buy-options">
             {axesOn ? (
               <VariantAxisPickers
@@ -495,17 +497,28 @@ export function GadgetBuyBox({
             </button>
           </div>
 
+          {!outOfStock && config.codEnabled && selectionReady && priceValid ? (
+            <button
+              type="button"
+              onClick={(e) => handleAdd(false, e)}
+              className="gadget-press mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--g-charcoal)] text-sm font-bold text-[var(--g-charcoal)] transition-transform active:scale-95"
+            >
+              <Plus className="h-4 w-4" aria-hidden /> Add to cart
+            </button>
+          ) : null}
+
           {!outOfStock ? (
             <>
               <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-[var(--g-charcoal)] sm:justify-start">
                 <Truck className="h-4 w-4 shrink-0 text-[var(--g-forest)]" strokeWidth={1.75} aria-hidden />
-                Delivered in {DELIVERY_TIME_TEXT}
+                Delivered in {DELIVERY_TIME_TEXT}{eta ? ` (about ${eta})` : ""}
               </p>
               <p className="mt-1 text-center text-xs text-[var(--g-taupe)] sm:text-left">
                 Opens your cart so you can review the order
               </p>
             </>
           ) : null}
+          <GadgetPdpTrustRow config={config} freeShipping={Boolean(product.freeShipping)} />
         </div>
   );
 
@@ -515,8 +528,15 @@ export function GadgetBuyBox({
 
       {/* Mobile sticky CTA — safe-area for iPhone home indicator */}
       {!outOfStock && priceValid && showStickyCta ? (
-        <div className="touch-manipulation gadget-sticky-cta fixed inset-x-0 bottom-0 z-30 border-t border-[var(--g-line)] bg-[var(--g-cream)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
+        <div className="touch-manipulation gadget-sticky-cta fixed inset-x-0 bottom-0 z-30 border-t border-[var(--g-line)] bg-[var(--g-cream)] px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3">
+            {itemImage ? (
+              <img
+                src={itemImage}
+                alt=""
+                className="h-12 w-12 shrink-0 rounded-full border border-[var(--g-line)] bg-white object-cover"
+              />
+            ) : null}
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-[var(--g-charcoal)] dark:text-foreground">
                 {formatPrice(displayPrice)}

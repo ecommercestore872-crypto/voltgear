@@ -38,14 +38,14 @@ export function GadgetPdpTrustRow({
 
   return (
     <div className="mt-4">
-    <ul className="grid grid-cols-2 gap-2">
+    <ul className="grid auto-cols-fr grid-flow-col gap-1 border-t border-[var(--g-line)] pt-3">
       {items.map(({ icon: Icon, label }) => (
         <li
           key={label}
-          className="flex items-center gap-2 rounded-[10px] border border-[var(--g-line)] bg-[var(--g-cream-deep)] px-2.5 py-2 text-[13px] font-medium leading-snug text-[var(--g-charcoal)]"
+          className="flex min-w-0 flex-col items-center gap-1.5 text-center text-[11px] font-semibold leading-tight text-[var(--g-charcoal)]"
         >
           <Icon
-            className="h-4 w-4 shrink-0 text-[var(--g-forest)]"
+            className="h-5 w-5 shrink-0 text-[var(--g-forest)]"
             strokeWidth={1.75}
             aria-hidden
           />
