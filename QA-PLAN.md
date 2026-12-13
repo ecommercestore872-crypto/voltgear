@@ -64,3 +64,23 @@ Cart (client, localStorage) -> /checkout -> POST /api/checkout -> resolveCheckou
 ## 5. Decisions needed before Phase 2
 
 See the chat message.
+
+---
+
+# Phase 2 Baseline (Node 24.22.3, npm 11.19.1, clean `npm ci`)
+
+| Step | Result | Proof |
+|---|---|---|
+| npm ci | PASS (15 s). Warnings: 6 deprecated dev packages (eslint 8, rimraf 3, glob 7, inflight, 2 humanwhocodes). 2 install scripts not covered by allowScripts (esbuild, unrs-resolver) | install log |
+| Type check storefront + admin | PASS, 0 errors | `npm run typecheck:all` exit 0 |
+| Lint storefront + admin | PASS, 0 warnings. Note: `next lint` is deprecated in Next 16 | `npm run lint:all` exit 0 |
+| Unit tests | PASS, 1075 tests, 411 suites, 0 fail, 0 skipped | `npm run test` exit 0 |
+| Inventory RPC test | PASS, 5/5 | `tsx --test inventory-rpc.test.ts` |
+| Storefront build | PASS, no warnings. Shared JS 104 kB | `npm run build:storefront` exit 0 |
+| Performance budget | PASS (product page 565 KB of 720 KB initial JS) | `check:performance-budget` |
+| Admin build | PASS, no warnings | `npm run build:admin` exit 0 |
+| npm audit (production deps) | 1 moderate: next <=15.5.28 (3 advisories: SVG bypass in image optimizer, HttpOnly cookie exposure on Edge routes, response injection in self-hosted). Fix is next 15.5.29 | `npm audit --omit=dev` |
+| npm audit (dev deps) | 1 critical (cross-spawn, Windows only), 1 high (ws DoS), 13 moderate. All dev-only, not in the shipped app | `npm audit` |
+
+Not yet run: gitleaks, Supabase advisors, Playwright, Lighthouse, k6 (Phase 3).
+Repo hygiene: about 30 stray log and diff files in the repo root (build_error.txt, lint_output.txt, ui-test-*.png, .lh-*.json 2.7 MB). Not harmful, but they are committed noise.
