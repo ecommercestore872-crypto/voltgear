@@ -20,6 +20,7 @@ const loadForStorefront = unstable_cache(
         .from("orders")
         .select("id, order_items!inner(slug)", { count: "exact", head: true })
         .eq("status", "delivered")
+        .eq("is_demo", false)
         .eq("order_items.slug", slug);
       if (error) throw error;
       bought = productCountToShow(count ?? 0);
@@ -32,6 +33,7 @@ const loadForStorefront = unstable_cache(
         .from("orders")
         .select("id", { count: "exact", head: true })
         .neq("status", "cancelled")
+        .eq("is_demo", false)
         .gt("created_at", store.countedSince);
       if (error) throw error;
       storeOrders = store.baseCount + (count ?? 0) || null;

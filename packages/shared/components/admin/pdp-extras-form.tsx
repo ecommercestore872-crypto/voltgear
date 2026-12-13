@@ -85,7 +85,7 @@ export function PdpExtrasForm({ products }: { products: { slug: string; name: st
               <Label htmlFor="base">Starting number: real past orders that are not in this website</Label>
               <Input id="base" type="number" min={0} value={doc.baseCount} onChange={(e) => set({ baseCount: Number(e.target.value) })} />
               <p className="mt-1 text-xs text-muted-foreground">
-                New website orders are added by themselves; cancelled ones drop out. Changing this number starts counting again from now.
+                New website orders are added by themselves; cancelled ones drop out, so mark returned parcels as Cancelled. Changing this number starts counting again from now.
               </p>
             </div>
           ) : (
@@ -94,7 +94,7 @@ export function PdpExtrasForm({ products }: { products: { slug: string; name: st
               {doc.panels.map((panel, i) => (
                 <div key={i} className="space-y-2 rounded-lg border p-3">
                   <Toggle label={`Panel ${i + 1} on`} checked={panel.enabled} onChange={(enabled) => setPanel(i, { enabled })} />
-                  <MediaField label="Photo" urls={panel.image ? [panel.image] : []} onChange={(urls) => setPanel(i, { image: urls[urls.length - 1] ?? "" })} />
+                  <MediaField keepFiles label="Photo" urls={panel.image ? [panel.image] : []} onChange={(urls) => setPanel(i, { image: urls[urls.length - 1] ?? "" })} />
                   <Input placeholder="Heading" maxLength={60} value={panel.heading} onChange={(e) => setPanel(i, { heading: e.target.value })} />
                   <Input placeholder="One line" maxLength={140} value={panel.line} onChange={(e) => setPanel(i, { line: e.target.value })} />
                   <Button type="button" variant="outline" onClick={() => set({ panels: doc.panels.filter((_, n) => n !== i) })}>
