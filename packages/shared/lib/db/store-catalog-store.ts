@@ -14,7 +14,6 @@ import {
   LIVE,
 } from "@/lib/db/store-query-foundation";
 import { mapPdpDetailFields, mapProduct } from "@/lib/db/map";
-import { approvedReviewStatsFromRows } from "@/lib/product-review-stats";
 import { withSale } from "@/lib/product-sale-rules";
 import { localPreviewProductBySlug, localPreviewProducts } from "@/lib/local-catalog-preview";
 import { pdpProductCacheTag } from "@/lib/gadget-pdp-lcp";
@@ -56,16 +55,7 @@ export function mapStoreProduct(
   row: Record<string, unknown>,
   opts?: { includeDemoReviews?: boolean; rawSale?: boolean },
 ): Product | null {
-  const product = mapProduct(row, { ...opts, storefront: true });
-  const submissions = row.review_submissions as { rating: number; status: string }[] | undefined;
-  if (!product || !submissions) return product;
-  // Cards count the same approved reviews as the product page, not the saved review_count column.
-  const stats = approvedReviewStatsFromRows(submissions.filter((r) => r.status === "approved"));
-  return {
-    ...product,
-    reviewCount: stats.count,
-    rating: stats.count > 0 ? stats.averageRating : undefined,
-  };
+  return mapProduct(row, { ...opts, storefront: true });
 }
 
 async function queryActiveCategorySlugs(): Promise<string[] | null> {
