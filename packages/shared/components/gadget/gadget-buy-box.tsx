@@ -6,12 +6,10 @@ import {
   Check,
   ChevronDown,
   Gift,
-  Minus,
   Plus,
   ShoppingBag,
   Star,
-  Truck,
-} from "lucide-react";
+  Truck, CirclePlus, TrendingUp } from "lucide-react";
 
 import { dispatchAddToCartEffect } from "@/components/effects/cart-effects";
 import { useCart } from "@/components/cart/cart-provider";
@@ -76,7 +74,6 @@ export function GadgetBuyBox({
   const [legacyVariant, setLegacyVariant] = useState<ProductVariant | null>(
     () => (axesOn ? null : defaultVariant(product)),
   );
-  const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   // Filled after mount so the cached page never shows yesterday's dates.
   const [eta, setEta] = useState<string | null>(null);
@@ -195,7 +192,7 @@ export function GadgetBuyBox({
             }
           : {}),
       },
-      quantity,
+      1,
     );
     // The cart drawer covers the screen, so confetti only runs when it stays closed.
     const btn = event?.currentTarget || btnRef.current;
@@ -256,28 +253,7 @@ export function GadgetBuyBox({
             </a>
           ) : null}
 
-          {product.shortDescription ? (
-            <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-[var(--g-taupe)] sm:mt-4 sm:line-clamp-none">
-              {product.shortDescription}
-            </p>
-          ) : (
-            <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-[var(--g-taupe)] sm:mt-4 sm:line-clamp-none">
-              Explore the product details, then choose the options that suit you.
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={scrollToDetails}
-            className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[var(--g-forest)] hover:underline"
-          >
-            See full specs & details
-            <ChevronDown className="h-4 w-4" aria-hidden />
-          </button>
-
-          <GadgetProductWatchLinks product={product} />
-
-          <div className="mt-5 border-y border-[var(--g-line)] py-4">
+          <div className="mt-4">
             <div className="flex flex-wrap items-end gap-3">
               <span
                 className={cn(
@@ -295,16 +271,19 @@ export function GadgetBuyBox({
                 </span>
               ) : null}
               {off ? (
-                <span className="g-sale-chip mb-1 px-3 py-1 text-sm">
-                  SALE −{off}%
+                <span className="mb-1 rounded-lg bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800">
+                  Save {formatPrice(compareAtPrice! - price)}
                 </span>
               ) : null}
             </div>
             {product.saleEndsAt ? <SaleCountdown endsAt={product.saleEndsAt} className="mt-3" /> : null}
             {bought ? (
-              <p className="mt-3 text-sm font-semibold text-emerald-700">{bought}+ people have bought this</p>
+              <p className="mt-3 flex items-center gap-2 text-sm text-emerald-700">
+                <TrendingUp className="h-4 w-4 shrink-0" aria-hidden />
+                <span><strong>{bought}+ people</strong> have bought this</span>
+              </p>
             ) : null}
-            <p
+            {outOfStock || stock.status === "low-stock" ? <p
               className={cn(
                 "mt-3 text-sm font-semibold",
                 outOfStock
@@ -315,7 +294,7 @@ export function GadgetBuyBox({
               )}
             >
               {stock.label}
-            </p>
+            </p> : null}
             {!outOfStock && stock.status === "low-stock" ? (
               <p className="g-scarcity-chip mt-2 px-3 py-1 text-xs">
                 Limited stock · Almost gone
@@ -453,36 +432,27 @@ export function GadgetBuyBox({
             </div>
           ) : null}
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            {!outOfStock ? (
-              <div className="flex h-12 w-full justify-between sm:w-fit sm:justify-center items-center gap-3 rounded-full border border-[var(--g-line)] bg-[var(--g-white)] px-5 sm:px-4">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                  className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--g-cream-deep)]"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <span className="w-8 text-center font-bold tabular-nums">
-                  {quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-                  aria-label="Increase quantity"
-                  className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[var(--g-cream-deep)]"
-                >
-                  <Plus className="h-4 w-4" />
-                </button>
+          {!outOfStock ? (
+            <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[var(--g-cream-deep)] px-4 py-3">
+              <Truck className="h-5 w-5 shrink-0 text-[var(--g-sale)]" strokeWidth={1.75} aria-hidden />
+              <div>
+                <p className="text-sm font-bold text-[var(--g-charcoal)]">
+                  {eta ? `Estimated delivery: ${eta}` : `Delivered in ${DELIVERY_TIME_TEXT}`}
+                </p>
+                <p className="text-xs text-[var(--g-taupe)]">
+                  {config.codEnabled ? "Order today · Pay when it arrives" : "Order today"}
+                </p>
               </div>
-            ) : null}
+            </div>
+          ) : null}
+
+          <div className="mt-4">
             <button
               ref={btnRef}
               type="button"
               disabled={outOfStock || !selectionReady || !priceValid}
               onClick={(e) => handleAdd(true, e)}
-              className="gadget-buy-cta gadget-press inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-[10px] px-6 text-base font-bold tracking-wide transition-transform active:scale-95 sm:w-auto sm:flex-1 disabled:cursor-not-allowed disabled:border-[var(--g-line)] disabled:bg-[var(--g-cream-deep)] disabled:text-[var(--g-taupe)] disabled:shadow-none disabled:filter-none"
+              className="gadget-buy-cta gadget-press inline-flex min-h-14 w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 text-base font-bold tracking-wide transition-transform active:scale-95 disabled:cursor-not-allowed disabled:border-[var(--g-line)] disabled:bg-[var(--g-cream-deep)] disabled:text-[var(--g-taupe)] disabled:shadow-none disabled:filter-none"
             >
               {added ? (
                 <>
@@ -509,27 +479,37 @@ export function GadgetBuyBox({
             <button
               type="button"
               onClick={(e) => handleAdd(false, e)}
-              className="gadget-press mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--g-charcoal)] text-sm font-bold text-[var(--g-charcoal)] transition-transform active:scale-95"
+              className="gadget-press mt-3 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full border border-[var(--g-charcoal)] text-sm font-bold text-[var(--g-charcoal)] transition-transform active:scale-95"
             >
-              <Plus className="h-4 w-4" aria-hidden /> Add to cart
+              <CirclePlus className="h-4 w-4" aria-hidden /> Add to cart
             </button>
           ) : null}
 
-          {!outOfStock ? (
-            <>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-[var(--g-charcoal)] sm:justify-start">
-                <Truck className="h-4 w-4 shrink-0 text-[var(--g-forest)]" strokeWidth={1.75} aria-hidden />
-                Delivered in {DELIVERY_TIME_TEXT}{eta ? ` (about ${eta})` : ""}
-              </p>
-              <p className="mt-1 text-center text-xs text-[var(--g-taupe)] sm:text-left">
-                Opens your cart so you can review the order
-              </p>
-            </>
-          ) : null}
           <GadgetPdpTrustRow config={config} freeShipping={Boolean(product.freeShipping)} />
           {storeOrders ? (
             <p className="text-center text-sm font-semibold">{storeOrders.toLocaleString("en-US")}+ orders placed with Buy n Try</p>
           ) : null}
+          {product.shortDescription ? (
+            <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-[var(--g-taupe)] sm:mt-4 sm:line-clamp-none">
+              {product.shortDescription}
+            </p>
+          ) : (
+            <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-[var(--g-taupe)] sm:mt-4 sm:line-clamp-none">
+              Explore the product details, then choose the options that suit you.
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={scrollToDetails}
+            className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[var(--g-forest)] hover:underline"
+          >
+            See full specs & details
+            <ChevronDown className="h-4 w-4" aria-hidden />
+          </button>
+
+          <GadgetProductWatchLinks product={product} />
+
         </div>
   );
 
@@ -539,7 +519,7 @@ export function GadgetBuyBox({
 
       {/* Mobile sticky CTA — safe-area for iPhone home indicator */}
       {!outOfStock && priceValid && showStickyCta ? (
-        <div className="touch-manipulation gadget-sticky-cta fixed inset-x-0 bottom-0 z-30 border-t border-[var(--g-line)] bg-[var(--g-cream)] px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden">
+        <div className="touch-manipulation gadget-sticky-cta fixed inset-x-0 bottom-0 z-30 border-t border-[var(--g-line)] bg-[var(--g-white)] px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden">
           <div className="mx-auto flex max-w-lg items-center gap-3">
             {itemImage ? (
               <img
@@ -548,15 +528,18 @@ export function GadgetBuyBox({
                 className="h-12 w-12 shrink-0 rounded-full border border-[var(--g-line)] bg-white object-cover"
               />
             ) : null}
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-[var(--g-charcoal)] dark:text-foreground">
-                {formatPrice(displayPrice)}
+                {product.name}
               </p>
-              {off ? (
-                <p className="text-[11px] font-semibold text-[var(--g-forest)] dark:text-primary">
-                  {off}% off
-                </p>
-              ) : null}
+              <p className="truncate text-sm font-bold tabular-nums text-[var(--g-sale)]">
+                {formatPrice(displayPrice)}
+                {compareAtPrice && compareAtPrice > price ? (
+                  <span className="ml-1.5 text-xs font-normal text-[var(--g-taupe)] line-through">
+                    {formatPrice(compareAtPrice)}
+                  </span>
+                ) : null}
+              </p>
             </div>
             <button
               type="button"
@@ -567,7 +550,7 @@ export function GadgetBuyBox({
                 }
                 handleAdd(true, e);
               }}
-              className="gadget-buy-cta gadget-press inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-[10px] text-base font-bold transition-transform active:scale-95"
+              className="gadget-buy-cta gadget-press inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-4 text-sm font-bold transition-transform active:scale-95"
             >
               <ShoppingBag className="h-4 w-4" />
               {selectionReady
