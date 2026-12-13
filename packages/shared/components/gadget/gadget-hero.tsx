@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/navigation/storefront-link";
 
 import { gadgetImageSrc } from "@/lib/gadget-image";
 import { salePercent } from "@/components/gadget/gadget-sale";

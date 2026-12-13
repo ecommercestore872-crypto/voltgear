@@ -1,6 +1,6 @@
 // Rebuild after on-page SEO columns were added (2026-11-24).
 import type { Metadata } from "next";
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/navigation/storefront-link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
