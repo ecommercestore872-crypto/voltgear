@@ -80,7 +80,16 @@ export async function adminSaveExtras(
 }
 
 export async function adminProductOptions() {
-  const { data, error } = await getServiceClient({ admin: true }).from("products").select("slug, name").order("name");
+  const db = getServiceClient({ admin: true });
+  const [{ data, error }, extras] = await Promise.all([
+    db.from("products").select("slug, name").order("name"),
+    db.from("pdp_extras").select("key, count_enabled"),
+  ]);
   if (error) throw error;
-  return (data ?? []) as { slug: string; name: string }[];
+  // The ON marks are a hint: the list still works if they cannot be read.
+  const on = new Set((extras.data ?? []).filter((r) => r.count_enabled).map((r) => r.key as string));
+  return {
+    storeOn: on.has(STORE_KEY),
+    products: ((data ?? []) as { slug: string; name: string }[]).map((p) => ({ ...p, countOn: on.has(p.slug) })),
+  };
 }
