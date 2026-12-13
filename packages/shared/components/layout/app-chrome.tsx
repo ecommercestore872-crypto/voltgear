@@ -26,6 +26,7 @@ const ShopWhatsAppButton = dynamic(
 );
 import { DeferredUntilIdle } from "@/components/ui/deferred-until-idle";
 import { DeferredUntilSettled } from "@/components/ui/deferred-until-settled";
+import { PRODUCT_PAGE_SDK_DELAY_MS } from "@/lib/deferred-sdk-loader";
 const Footer = dynamic(() => import("@/components/layout/footer").then((m) => m.Footer));
 const Navbar = dynamic(() => import("@/components/layout/navbar").then((m) => m.Navbar));
 import { GadgetFooter } from "@/components/gadget/gadget-footer";
@@ -136,7 +137,7 @@ export function AppChrome({
     <CartProvider>
       <WishlistProvider>
         {!pathname?.startsWith("/admin") ? (
-          <DeferredUntilSettled>
+          <DeferredUntilSettled delayMs={pathname?.startsWith("/product/") ? PRODUCT_PAGE_SDK_DELAY_MS : undefined}>
             <TikTokPixel />
           </DeferredUntilSettled>
         ) : null}

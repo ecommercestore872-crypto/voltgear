@@ -14,11 +14,12 @@
  * step with canSendMetaBrowserEvents().
  */
 /**
- * How long the server copy waits for the pixel's _fbp cookie: tries x 200 ms.
+ * How long the server copy waits for the pixel's _fbp cookie: tries x 200 ms
+ * (10 s, so it still covers the 3 s product-page delay in deferred-sdk-loader.ts).
  * Leaving the page (pagehide / tab hidden) sends at once, and every path sends
  * exactly once, so the wait can be generous without losing the event.
  */
-export const META_FBP_WAIT_TRIES = 15;
+export const META_FBP_WAIT_TRIES = 50;
 export const META_FBP_WAIT_STEP_MS = 200;
 
 /** Only used when NEXT_PUBLIC_TRACK_ALL_VISITORS=false: honour saved choices and privacy signals. */

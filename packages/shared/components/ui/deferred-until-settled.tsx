@@ -1,23 +1,27 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const EVENTS = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
 
 /**
  * Mount children once the page has loaded and gone idle, or on the visitor's
- * first touch/scroll/key press, or when they leave. Keeps third-party pixels
+ * first touch/scroll/key press, or when they leave. With delayMs, waits that
+ * long after load instead of waiting for idle. Keeps third-party pixels
  * off the critical path without losing early actions.
  */
-export function DeferredUntilSettled({ children }: { children: ReactNode }) {
+export function DeferredUntilSettled({ children, delayMs }: { children: ReactNode; delayMs?: number }) {
   const [ready, setReady] = useState(false);
+  const delay = useRef(delayMs); // read once, at first mount
 
   useEffect(() => {
     let idleId: number | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const run = () => setReady(true);
     const idle = () => {
-      if ("requestIdleCallback" in window) {
+      if (delay.current) {
+        timer = setTimeout(run, delay.current);
+      } else if ("requestIdleCallback" in window) {
         idleId = window.requestIdleCallback(run, { timeout: 1500 });
       } else {
         timer = setTimeout(run, 1000);
