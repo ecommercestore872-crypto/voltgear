@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
@@ -52,5 +52,25 @@ describe("storefront root route ownership", () => {
       ]),
       [{ slug: "brand-story" }],
     );
+  });
+});
+
+describe("unknown root address returns 404, not 500", () => {
+  // Every Supabase read is "no-store". Next.js refuses that inside a prerendered route, so a
+  // bare read in the CMS catch-all made any unknown address (for example /abc123) answer HTTP 500.
+  const page = readFileSync(join(storefrontApp, "[slug]", "page.tsx"), "utf8");
+
+  it("the catch-all page reads CMS pages only through the cached lookup", () => {
+    assert.match(page, /fetchLivePageBySlugCached/);
+    assert.doesNotMatch(page, /\bfetchPageBySlug\b/);
+  });
+
+  it("the catch-all page never lets a lookup error escape as a 500", () => {
+    assert.match(page, /catch\s*\{\s*return null;/);
+    assert.match(page, /notFound\(\)/);
+  });
+
+  it("addresses that were not built at deploy time are a real 404", () => {
+    assert.match(page, /export const dynamicParams = false;/);
   });
 });

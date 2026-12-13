@@ -3,7 +3,8 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 
 import { ContentBlocks } from "@/components/sections/content-blocks";
-import { fetchPageBySlug, fetchSitemapPages } from "@/lib/db/store";
+import { fetchSitemapPages } from "@/lib/db/store";
+import { fetchLivePageBySlugCached } from "@/lib/db/store-content-store";
 import { imageUrl } from "@/lib/sanity/image";
 import { storefrontCmsStaticParams } from "./static-params";
 import type { Page } from "@/lib/types";
@@ -19,19 +20,31 @@ export async function generateStaticParams() {
   }
 }
 
+/**
+ * Only pages that existed at deploy time are served here (see generateStaticParams). Any other
+ * address is a real HTTP 404. It used to be rendered on demand, and the uncached Supabase read
+ * made Next.js fail with HTTP 500 for every unknown address (for example /abc123).
+ * A page published later shows up after the next deploy.
+ */
+export const dynamicParams = false;
+
+/** Supabase reads are no-store; inside this prerendered route they must use the cached lookup. */
+async function loadCmsPage(slug: string): Promise<Page | null> {
+  try {
+    return await fetchLivePageBySlugCached(slug);
+  } catch {
+    return null;
+  }
+}
+
 export async function generateMetadata(
   props: {
     params: Promise<{ slug: string }>;
   }
 ): Promise<Metadata> {
   const params = await props.params;
-  let page: Page | null = null;
-  try {
-    page = await fetchPageBySlug(params.slug, false);
-  } catch {
-    page = null;
-  }
-  if (!page) return {};
+  const page = await loadCmsPage(params.slug);
+  if (!page) return { robots: { index: false, follow: false } };
   if (page.pageType === "blog") {
     return {
       alternates: { canonical: `/blog/${page.slug}` },
@@ -57,12 +70,7 @@ export default async function StaticPage(
   }
 ) {
   const params = await props.params;
-  let page: Page | null = null;
-  try {
-    page = await fetchPageBySlug(params.slug, false);
-  } catch {
-    page = null;
-  }
+  const page = await loadCmsPage(params.slug);
 
   if (!page) notFound();
   if (page.pageType === "blog") redirect(`/blog/${page.slug}`);
