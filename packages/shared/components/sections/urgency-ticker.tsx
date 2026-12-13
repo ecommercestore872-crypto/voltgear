@@ -139,16 +139,16 @@ export function SaleCountdown({ endsAt, className = "" }: { endsAt: string; clas
   if (now === null) return <div className={`h-10 ${className}`} aria-hidden />;
   if (new Date(endsAt).getTime() <= now) return null;
   const t = getTimeRemaining(endsAt);
-  const hh = String(t.days * 24 + t.hours).padStart(2, "0");
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
     <div
-      className={`flex h-10 items-center justify-between gap-3 rounded-lg bg-[var(--g-sale)] px-3.5 text-white ${className}`}
+      className={`flex h-10 items-center justify-between gap-3 rounded-lg bg-[#111] px-3.5 text-white ${className}`}
       role="timer"
     >
       <span className="text-sm font-semibold">Sale ends in</span>
       <span className="text-xl font-extrabold tabular-nums leading-none">
-        {hh}:{pad(t.minutes)}:{pad(t.seconds)}
+        {t.days > 0 ? `${t.days}d : ` : ""}
+        {pad(t.hours)}h : {pad(t.minutes)}m : {pad(t.seconds)}s
       </span>
     </div>
   );

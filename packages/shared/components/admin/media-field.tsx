@@ -17,6 +17,7 @@ export function MediaField({
   onBusyChange,
   accept = "image/*,.heic,.heif",
   hint,
+  keepFiles = false,
 }: {
   label: string;
   urls: string[];
@@ -24,6 +25,8 @@ export function MediaField({
   onBusyChange?: (busy: boolean) => void;
   accept?: string;
   hint?: string;
+  /** Removing only clears the field, for forms where the old file is live until Save. */
+  keepFiles?: boolean;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [paste, setPaste] = useState("");
@@ -78,6 +81,8 @@ export function MediaField({
 
     // Delete from state immediately
     onChange(urls.filter((_, j) => j !== index));
+
+    if (keepFiles) return;
 
     // Best effort delete from backend storage if it looks like a managed asset
     if (targetUrl.includes("/storage/v1/object/public/product-images/") || targetUrl.includes("res.cloudinary.com/")) {
