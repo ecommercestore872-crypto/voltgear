@@ -109,7 +109,9 @@ export function GadgetArrivalCard({
               quality={70}
               sizes={
                 isGrid
-                  ? "(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                  ? // Two columns on phones: measured card width is 50vw - 37px on the home page
+                    // (page padding and gap), so 50vw - 24px stays safe on other grids.
+                    "(max-width: 767px) calc(50vw - 24px), (max-width: 1023px) 33vw, 25vw"
                   : "260px"
               }
               className="object-contain object-center p-3 transition duration-500 ease-out group-hover:scale-[1.02]"
