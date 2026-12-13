@@ -54,7 +54,7 @@ export default function BulkOrderPage() {
             Company
           </p>
           <h1 className="gadget-display mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl lg:text-5xl">
-            Bulk &amp; wholesale
+            Bulk &amp; wholesale orders in Pakistan
           </h1>
           <p className="mt-3 max-w-xl text-sm text-[var(--g-taupe)] sm:text-base">
             Corporate gifts, resellers, and teams — volume pricing from 10+

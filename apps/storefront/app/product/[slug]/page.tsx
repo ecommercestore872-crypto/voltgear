@@ -53,9 +53,14 @@ export async function generateMetadata(
     seoTitle: product.seoTitle,
   });
 
+  const pricePart =
+    typeof product.price === "number" && product.price > 0
+      ? ` for Rs. ${Math.round(product.price).toLocaleString("en-PK")}`
+      : "";
+  const offerLead = `Buy ${product.name} in Pakistan${pricePart}. Cash on delivery, 4-5 day delivery.`;
   const description = product.shortDescription
-    ? `${product.shortDescription} View product details and the listed price at Buy n Try.`
-    : `View the ${product.name} product details, specifications and listed price at Buy n Try.`;
+    ? `${offerLead} ${product.shortDescription}`
+    : `${offerLead} See specs and details at Buy n Try.`;
   const siteUrl = indexSiteUrl();
   const url = `${siteUrl}/product/${product.slug}`;
   const firstImg = product.images?.[0]

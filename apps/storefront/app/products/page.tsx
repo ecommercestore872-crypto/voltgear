@@ -10,6 +10,8 @@ import {
 import { applyGadgetStudioImagesList } from "@/lib/gadget-product-images";
 import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
 import {
+  categoryStructuredData,
+  indexSiteUrl,
   shopCatalogSearchMeta,
   storeAlternatesLanguages,
 } from "@/lib/seo-rules";
@@ -50,8 +52,28 @@ export default async function Products2Page() {
   products = applyGadgetStudioImagesList(p);
   shopTypes = types.length ? types : FALLBACK_SHOP_TYPES;
 
+  const structured = categoryStructuredData({
+    siteUrl: indexSiteUrl(),
+    name: "Shop electronics in Pakistan",
+    path: "/products",
+    description: catalogDescription,
+    faqs: [],
+    items: products.slice(0, 20).map((product) => ({
+      name: product.name,
+      path: `/product/${product.slug}`,
+    })),
+  });
+
   return (
     <div className="min-h-dvh bg-[var(--g-cream)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            [structured.collection, structured.itemList, structured.breadcrumb].filter(Boolean),
+          ).replace(/</g, "\\u003c"),
+        }}
+      />
       <Suspense fallback={null}>
         <GadgetShopCatalogClient
           title="Shop electronics in Pakistan"

@@ -74,6 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry(`${baseUrl}/about`, undefined, "weekly", 0.5),
     entry(`${baseUrl}/faq`, undefined, "weekly", 0.5),
     entry(`${baseUrl}/contact`, undefined, "weekly", 0.5),
+    entry(`${baseUrl}/bulk-order`, undefined, "monthly", 0.5),
     entry(`${baseUrl}/blog`, newestUpdate(blogs), "weekly", 0.55),
     entry(`${baseUrl}/shipping-returns`, undefined, "monthly", 0.4),
     entry(`${baseUrl}/warranty`, undefined, "monthly", 0.4),
