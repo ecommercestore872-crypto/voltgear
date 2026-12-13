@@ -44,7 +44,9 @@
     "resend:backfill-suppressions": "node scripts/backfill-resend-suppressions.mjs",
     "audit:security": "tsx scripts/audit-security.ts",
     "export:dr": "tsx scripts/monthly-dr-export.ts",
-    "verify:dr": "tsx scripts/verify-dr-export.ts"
+    "verify:dr": "tsx scripts/verify-dr-export.ts",
+    "qa:e2e": "playwright test -c qa/playwright.config.ts",
+    "qa:load": "k6 run qa/load.k6.js"
   },
   "dependencies": {
     "@noble/hashes": "^2.3.0",
@@ -77,6 +79,8 @@
     "web-push": "^4.0.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.62.1",
     "@sanity/client": "^7.26.2",
     "@sanity/image-url": "^2.1.1",
     "@types/node": "^20",
