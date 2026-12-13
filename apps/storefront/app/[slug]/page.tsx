@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 
 import { ContentBlocks } from "@/components/sections/content-blocks";
-import { fetchPageBySlug, fetchSitemapPages } from "@/lib/db/store";
+import { fetchLivePageBySlugCached, fetchSitemapPages } from "@/lib/db/store";
 import { imageUrl } from "@/lib/sanity/image";
 import { storefrontCmsStaticParams } from "./static-params";
 import type { Page } from "@/lib/types";
@@ -27,7 +27,7 @@ export async function generateMetadata(
   const params = await props.params;
   let page: Page | null = null;
   try {
-    page = await fetchPageBySlug(params.slug, false);
+    page = await fetchLivePageBySlugCached(params.slug);
   } catch {
     page = null;
   }
@@ -59,7 +59,7 @@ export default async function StaticPage(
   const params = await props.params;
   let page: Page | null = null;
   try {
-    page = await fetchPageBySlug(params.slug, false);
+    page = await fetchLivePageBySlugCached(params.slug);
   } catch {
     page = null;
   }

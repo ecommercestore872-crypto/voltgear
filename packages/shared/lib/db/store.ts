@@ -66,6 +66,7 @@ export {
 
 export {
   fetchBlogPosts,
+  fetchLivePageBySlugCached,
   fetchPageBySlug,
   fetchPageSlugs,
 } from "@/lib/db/store-content-store";
