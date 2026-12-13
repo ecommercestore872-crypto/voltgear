@@ -9,6 +9,7 @@ import { imageUrl } from "@/lib/sanity/image";
 import { storefrontCmsStaticParams } from "./static-params";
 
 export const revalidate = 300;
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   try {
