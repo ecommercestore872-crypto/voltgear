@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { legacyConsentPolicy } from "./test-support/consent-required";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import vm from "node:vm";
 import { buildMetaServerEventPayload, buildMetaServerPurchasePayload, trackMetaServerEvent } from "./meta-events-api";
@@ -160,4 +162,11 @@ test("Meta needs no banner answer: unanswered runs; only an explicit reject or p
   assert.equal(parseBrowserMetaEvent({ ...ev }, "https://buyntryy.com")?.eventName, "PageView");
   assert.equal(parseBrowserMetaEvent({ ...ev, consent: "essential" }, "https://buyntryy.com"), null);
   assert.equal(parseBrowserMetaEvent({ ...ev, consent: "bogus" }, "https://buyntryy.com"), null);
+});
+
+test("the browser event route answers first and sends to Meta after the response", () => {
+  const source = readFileSync(join(import.meta.dirname, "../../../apps/storefront/app/api/meta/events/route.ts"), "utf8");
+  assert.match(source, /import \{ after \} from "next\/server"/);
+  assert.match(source, /after\(async \(\) => \{\s*await trackMetaServerEvent\(send\);\s*\}\);/);
+  assert.equal(source.split("await trackMetaServerEvent").length - 1, 1, "the only send is the one inside after()");
 });
