@@ -67,7 +67,9 @@ alter table public.crm_order_tombstones enable row level security;
 revoke all on public.crm_integration_settings, public.crm_outbox, public.crm_nonces, public.crm_commands,
   public.crm_order_tombstones
   from public, anon, authenticated;
-grant select on public.crm_integration_settings, public.crm_order_tombstones to service_role;
+grant select on public.crm_integration_settings to service_role;
+-- Insert and update for the delete trigger, which runs as the deleting role.
+grant select, insert, update on public.crm_order_tombstones to service_role;
 grant select, insert, update, delete on public.crm_outbox, public.crm_nonces to service_role;
 grant select, insert on public.crm_commands to service_role;
 
@@ -155,14 +157,16 @@ create trigger orders_crm_outbox after insert or update on public.orders
   for each row execute function public.orders_crm_outbox();
 
 -- A deleted order leaves a tombstone and an event. Never blocks the delete.
+-- The tombstone is written even while the integration is off, so reconciliation
+-- reports the deletion after it is switched back on.
 create or replace function public.orders_crm_deleted()
 returns trigger language plpgsql set search_path = public, pg_temp as $$
 begin
   if coalesce(old.is_demo, false) then return null; end if;
   begin
+    insert into public.crm_order_tombstones (order_id) values (old.order_id)
+      on conflict (order_id) do update set deleted_at = clock_timestamp();
     if (select enabled from public.crm_integration_settings where id = 1) then
-      insert into public.crm_order_tombstones (order_id) values (old.order_id)
-        on conflict (order_id) do update set deleted_at = clock_timestamp();
       insert into public.crm_outbox (order_id, event_type, origin)
         values (old.order_id, 'order.deleted', coalesce(nullif(current_setting('crm.origin', true), ''), 'admin'));
     end if;
@@ -248,13 +252,19 @@ create or replace function public.crm_orders_changed(
   )
   select jsonb_build_object(
     'orders', coalesce((select jsonb_agg(public.crm_order_snapshot(row) order by updated_at, id) from kept), '[]'::jsonb),
-    -- shortcut: not paged; deletions are rare. Page them if one window ever holds thousands.
+    -- Bounded by the cursor window, which always advances (see 'last').
     'deleted', coalesce((select jsonb_agg(t.order_id order by t.deleted_at) from public.crm_order_tombstones t
                          where (p_after is null or t.deleted_at >= p_after) and t.deleted_at <= (select at from upto)),
                         '[]'::jsonb),
     'has_more', (select count(*) from page) > p_limit,
-    'last', (select jsonb_build_object('at', to_char(updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'), 'id', id)
-             from kept order by updated_at desc, id desc limit 1)
+    -- A complete page covers everything up to the lag boundary, so the cursor moves there even
+    -- when no order changed. Otherwise the same deletions would be resent on every poll.
+    'last', case when (select count(*) from page) > p_limit then
+              (select jsonb_build_object('at', to_char(updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'), 'id', id)
+               from kept order by updated_at desc, id desc limit 1)
+            else jsonb_build_object('at', to_char((select at from upto) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+                                    'id', 'ffffffff-ffff-ffff-ffff-ffffffffffff')
+            end
   );
 $$;
 
