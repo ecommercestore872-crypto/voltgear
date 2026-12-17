@@ -11,6 +11,7 @@ export interface CheckoutCustomer {
   cityId?: string;
   postal?: string;
   note?: string;
+  whatsappConsent?: string;
 }
 
 export interface CheckoutBody {

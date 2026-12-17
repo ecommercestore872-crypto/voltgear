@@ -665,6 +665,18 @@ export default function CheckoutPageClient() {
                           {fieldErrors.phone}
                         </p>
                       ) : null}
+                      {process.env.NEXT_PUBLIC_WHATSAPP_CONSENT_ENABLED === "true" ? (
+                        <label className="flex min-h-11 items-center gap-3 text-xs text-muted-foreground sm:text-sm">
+                          <input
+                            type="checkbox"
+                            name="whatsappConsent"
+                            value="yes"
+                            defaultChecked={customer.whatsappConsent === "yes"}
+                            className="h-5 w-5 shrink-0 accent-primary"
+                          />
+                          Send me messages about this order on WhatsApp (optional)
+                        </label>
+                      ) : null}
                     </div>
                     <div className="min-w-0 space-y-1.5 sm:col-span-2">
                       <Label htmlFor="address" className="text-xs font-bold sm:text-sm">

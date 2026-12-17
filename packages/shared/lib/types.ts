@@ -247,6 +247,7 @@ export interface OrderCustomer {
   cityId?: string;
   postal?: string;
   note?: string;
+  whatsappConsent?: { granted: true; phone: string };
 }
 
 export interface OrderItem {

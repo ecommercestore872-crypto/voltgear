@@ -235,6 +235,7 @@ export async function POST(request: Request) {
         cityId: checkoutCustomer.cityId,
         postal: checkoutCustomer.postal,
         note: customerNote || undefined,
+        whatsappConsent: checkoutCustomer.whatsappConsent,
       },
       items: lines,
       payment: "cod" as const,
