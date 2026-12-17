@@ -217,9 +217,15 @@ export async function handleOrders(request: Request, deps: Deps) {
     console.error("[crm] crm_orders_changed failed:", error.code);
     return reply(503, { error: "temporarily_unavailable" });
   }
-  const page = data as { orders: unknown[]; has_more: boolean; last: { at: string; id: string } | null };
+  const page = data as {
+    orders: unknown[];
+    deleted?: string[];
+    has_more: boolean;
+    last: { at: string; id: string } | null;
+  };
   return reply(200, {
     orders: page.orders,
+    deleted: page.deleted ?? [],
     has_more: page.has_more,
     next_cursor: page.last ? Buffer.from(JSON.stringify(page.last)).toString("base64url") : raw,
   });
@@ -300,10 +306,14 @@ export async function dispatchOutbox({
     let outcome: "delivered" | "retry" | "dead" = "retry";
     let reason: string | null = null;
     try {
-      const snapshot = await db.rpc("crm_get_order", { p_order_id: row.order_id });
+      const deleted = row.event_type === "order.deleted";
+      // A deleted order has no snapshot; its event carries the id only.
+      const snapshot = deleted
+        ? { data: null, error: null }
+        : await db.rpc("crm_get_order", { p_order_id: row.order_id });
       if (snapshot.error) {
         reason = `db_${snapshot.error.code}`;
-      } else if (!snapshot.data) {
+      } else if (!deleted && !snapshot.data) {
         outcome = "dead";
         reason = "order_gone";
       } else {
@@ -313,7 +323,7 @@ export async function dispatchOutbox({
           schema_version: 1,
           occurred_at: new Date(row.created_at).toISOString(),
           origin: row.origin,
-          order: snapshot.data,
+          ...(deleted ? { order_id: row.order_id } : { order: snapshot.data }),
         });
         const response = await send(url, {
           method: "POST",

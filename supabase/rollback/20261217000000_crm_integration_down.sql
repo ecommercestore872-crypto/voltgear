@@ -3,6 +3,9 @@
 -- Stop the CRM worker and let its pending commands finish first: without the stored
 -- answers, a retry of an already applied command would be refused as stale.
 set lock_timeout = '3s';
+drop trigger if exists orders_crm_deleted on public.orders;
+drop function if exists public.orders_crm_deleted();
+drop table if exists public.crm_order_tombstones;
 drop trigger if exists orders_crm_outbox on public.orders;
 drop trigger if exists orders_crm_touch on public.orders;
 drop trigger if exists order_items_crm_image on public.order_items;

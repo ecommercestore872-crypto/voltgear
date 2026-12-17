@@ -182,4 +182,32 @@ describe("CRM outbox sender", () => {
       assert.deepEqual(updates.map((u) => u.status), [expected]);
     });
   }
+
+  it("sends a deletion with the order id only, without looking the order up", async () => {
+    const rpcs: string[] = [];
+    const bodies: Record<string, unknown>[] = [];
+    const chain = { eq: () => chain, error: null };
+    const client = {
+      rpc: async (name: string) => {
+        rpcs.push(name);
+        return {
+          data: [{ id: "e2", order_id: "A9", event_type: "order.deleted", origin: "admin", attempts: 0, created_at: new Date().toISOString() }],
+          error: null,
+        };
+      },
+      from: () => ({ update: () => chain, delete: () => ({ lt: async () => ({ error: null }) }) }),
+    } as unknown as SupabaseClient;
+    await dispatchOutbox({
+      client: () => client,
+      env: { CRM_EVENTS_KEY: eventsKey, CRM_EVENTS_URL: "https://crm.example.test/api/integration/v1/events" },
+      send: (async (_url: URL, init: RequestInit) => {
+        bodies.push(JSON.parse(String(init.body)));
+        return new Response(null, { status: 200 });
+      }) as unknown as typeof fetch,
+    });
+    assert.deepEqual(rpcs, ["crm_outbox_claim"]);
+    assert.equal(bodies[0]?.type, "order.deleted");
+    assert.equal(bodies[0]?.order_id, "A9");
+    assert.equal("order" in (bodies[0] ?? {}), false);
+  });
 });

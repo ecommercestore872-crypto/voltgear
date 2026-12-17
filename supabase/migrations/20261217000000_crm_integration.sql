@@ -28,7 +28,7 @@ insert into public.crm_integration_settings (id) values (1) on conflict do nothi
 create table if not exists public.crm_outbox (
   id uuid primary key default gen_random_uuid(),
   order_id text not null,
-  event_type text not null check (event_type in ('order.created', 'order.updated')),
+  event_type text not null check (event_type in ('order.created', 'order.updated', 'order.deleted')),
   origin text not null check (origin in ('crm', 'admin', 'customer', 'courier', 'system')),
   status text not null default 'pending' check (status in ('pending', 'delivered', 'dead')),
   attempts integer not null default 0,
@@ -37,6 +37,13 @@ create table if not exists public.crm_outbox (
   created_at timestamptz not null default now()
 );
 create index if not exists crm_outbox_due_idx on public.crm_outbox (next_attempt_at) where status = 'pending';
+
+-- Deleted orders, so reconciliation can report them. Order id only.
+create table if not exists public.crm_order_tombstones (
+  order_id text primary key,
+  deleted_at timestamptz not null default clock_timestamp()
+);
+create index if not exists crm_order_tombstones_deleted_at_idx on public.crm_order_tombstones (deleted_at);
 
 create table if not exists public.crm_nonces (
   nonce text primary key,
@@ -56,9 +63,11 @@ alter table public.crm_integration_settings enable row level security;
 alter table public.crm_outbox enable row level security;
 alter table public.crm_nonces enable row level security;
 alter table public.crm_commands enable row level security;
-revoke all on public.crm_integration_settings, public.crm_outbox, public.crm_nonces, public.crm_commands
+alter table public.crm_order_tombstones enable row level security;
+revoke all on public.crm_integration_settings, public.crm_outbox, public.crm_nonces, public.crm_commands,
+  public.crm_order_tombstones
   from public, anon, authenticated;
-grant select on public.crm_integration_settings to service_role;
+grant select on public.crm_integration_settings, public.crm_order_tombstones to service_role;
 grant select, insert, update, delete on public.crm_outbox, public.crm_nonces to service_role;
 grant select, insert on public.crm_commands to service_role;
 
@@ -127,7 +136,11 @@ begin
           nullif(current_setting('crm.origin', true), ''),
           case when tg_op = 'INSERT' and new.source = 'website' then 'customer'
                when tg_op = 'INSERT' then 'admin'
-               else 'system' end)
+               -- Only the admin, PostEx sync and the CRM (labelled above) change versioned fields.
+               when exists (select 1 from jsonb_each(to_jsonb(new)) n
+                            where n.key like 'postex\_%' and n.value is distinct from to_jsonb(old) -> n.key)
+                 then 'courier'
+               else 'admin' end)
       );
     end if;
   exception when others then
@@ -140,6 +153,29 @@ $$;
 drop trigger if exists orders_crm_outbox on public.orders;
 create trigger orders_crm_outbox after insert or update on public.orders
   for each row execute function public.orders_crm_outbox();
+
+-- A deleted order leaves a tombstone and an event. Never blocks the delete.
+create or replace function public.orders_crm_deleted()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+begin
+  if coalesce(old.is_demo, false) then return null; end if;
+  begin
+    if (select enabled from public.crm_integration_settings where id = 1) then
+      insert into public.crm_order_tombstones (order_id) values (old.order_id)
+        on conflict (order_id) do update set deleted_at = clock_timestamp();
+      insert into public.crm_outbox (order_id, event_type, origin)
+        values (old.order_id, 'order.deleted', coalesce(nullif(current_setting('crm.origin', true), ''), 'admin'));
+    end if;
+  exception when others then
+    raise warning 'crm tombstone insert failed: %', sqlstate;
+  end;
+  return null;
+end;
+$$;
+
+drop trigger if exists orders_crm_deleted on public.orders;
+create trigger orders_crm_deleted after delete on public.orders
+  for each row execute function public.orders_crm_deleted();
 
 create or replace function public.crm_phone_e164(p_raw text)
 returns text language sql immutable set search_path = public, pg_temp as $$
@@ -205,9 +241,17 @@ create or replace function public.crm_orders_changed(
     limit p_limit + 1
   ), kept as (
     select * from page order by updated_at, id limit p_limit
+  ), upto as (
+    -- Deletions in the same time window as this page. Repeats are harmless: deleting twice is a no-op.
+    select case when (select count(*) from page) > p_limit then (select max(updated_at) from kept)
+                else now() - make_interval(secs => p_lag_seconds) end as at
   )
   select jsonb_build_object(
     'orders', coalesce((select jsonb_agg(public.crm_order_snapshot(row) order by updated_at, id) from kept), '[]'::jsonb),
+    -- shortcut: not paged; deletions are rare. Page them if one window ever holds thousands.
+    'deleted', coalesce((select jsonb_agg(t.order_id order by t.deleted_at) from public.crm_order_tombstones t
+                         where (p_after is null or t.deleted_at >= p_after) and t.deleted_at <= (select at from upto)),
+                        '[]'::jsonb),
     'has_more', (select count(*) from page) > p_limit,
     'last', (select jsonb_build_object('at', to_char(updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'), 'id', id)
              from kept order by updated_at desc, id desc limit 1)
@@ -301,7 +345,7 @@ end;
 $$;
 
 revoke all on function
-  public.orders_crm_touch(), public.order_items_crm_image(), public.orders_crm_outbox(),
+  public.orders_crm_touch(), public.order_items_crm_image(), public.orders_crm_outbox(), public.orders_crm_deleted(),
   public.crm_phone_e164(text), public.crm_order_snapshot(public.orders), public.crm_get_order(text),
   public.crm_orders_changed(timestamptz, uuid, integer, integer),
   public.crm_outbox_claim(integer, integer), public.crm_apply_decision(text, text, integer, uuid)
