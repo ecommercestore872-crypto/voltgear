@@ -22,7 +22,7 @@
     },
     {
       "path": "/api/cron/crm-outbox",
-      "schedule": "*/5 * * * *"
+      "schedule": "* * * * *"
     }
   ]
 }

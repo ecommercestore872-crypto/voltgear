@@ -294,6 +294,15 @@ type OutboxRow = {
  * seconds. The outbox row is written in the order's own transaction, so if this never runs,
  * the five-minute cron and the CRM's reconciliation still deliver it.
  */
+/** The database kick (crm_outbox_kick trigger) proves itself with CRM_DISPATCH_SECRET. */
+export function isDispatchAuthorized(provided: string | null, env: Env = process.env): boolean {
+  const secret = (env.CRM_DISPATCH_SECRET ?? "").trim();
+  if (secret.length < 32 || !provided) return false;
+  const a = createHash("sha256").update(provided).digest();
+  const b = createHash("sha256").update(secret).digest();
+  return timingSafeEqual(a, b);
+}
+
 export function sendOutboxSoon(client: Deps["client"]) {
   deferAfterResponse(() => dispatchOutbox({ client }));
 }

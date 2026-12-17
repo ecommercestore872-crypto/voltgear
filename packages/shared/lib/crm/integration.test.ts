@@ -7,6 +7,7 @@ import {
   dispatchOutbox,
   handleDecision,
   handleOrders,
+  isDispatchAuthorized,
   parseKeys,
   signHeaders,
   verifySignature,
@@ -209,5 +210,18 @@ describe("CRM outbox sender", () => {
     assert.equal(bodies[0]?.type, "order.deleted");
     assert.equal(bodies[0]?.order_id, "A9");
     assert.equal("order" in (bodies[0] ?? {}), false);
+  });
+});
+
+describe("isDispatchAuthorized", () => {
+  const env = { CRM_DISPATCH_SECRET: "d".repeat(40) };
+  it("accepts only the configured secret", () => {
+    assert.equal(isDispatchAuthorized("d".repeat(40), env), true);
+    assert.equal(isDispatchAuthorized("d".repeat(39), env), false);
+    assert.equal(isDispatchAuthorized(null, env), false);
+  });
+  it("refuses everything while the secret is unset or short", () => {
+    assert.equal(isDispatchAuthorized("", {}), false);
+    assert.equal(isDispatchAuthorized("short", { CRM_DISPATCH_SECRET: "short" }), false);
   });
 });
