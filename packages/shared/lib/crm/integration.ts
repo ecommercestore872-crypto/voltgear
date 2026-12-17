@@ -264,7 +264,7 @@ export const handleProducts = (request: Request, deps: Deps) =>
   handleProductList(
     request,
     "catalog:read",
-    "id, slug, name, brand, sku, category, price, compare_at_price, sale_price, sale_ends_at, short_description, description, features, specifications, compatibility, in_the_box, badge, stock_status, cloudinary_images, updated_at, product_images ( url, sort_order ), product_variants ( key, name, sku, price, compare_at_price, stock_status, image_url, is_default )",
+    "id, slug, name, brand, sku, category, price, compare_at_price, sale_price, sale_ends_at, short_description, description, features, specifications, compatibility, in_the_box, badge, stock_status, cloudinary_images, updated_at, product_images ( url, sort_order ), product_variants ( id, key, name, sku, price, compare_at_price, stock_status, image_url, is_default )",
     deps,
   );
 
@@ -272,7 +272,7 @@ export const handleInventory = (request: Request, deps: Deps) =>
   handleProductList(
     request,
     "inventory:read",
-    "id, slug, quantity, stock_status, product_variants ( key, quantity, stock_status )",
+    "id, slug, quantity, stock_status, product_variants ( id, quantity, stock_status )",
     deps,
   );
 
