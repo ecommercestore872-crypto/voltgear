@@ -8,7 +8,9 @@ import {
 import { isDemoRequest } from "@/lib/demo";
 import { orderIsDemo } from "@/lib/db/demo-rules";
 import { listProductDeals } from "@/lib/db/deal-store";
+import { sendOutboxSoon } from "@/lib/crm/integration";
 import { deferAfterResponse } from "@/lib/defer-after-response";
+import { getServiceClient } from "@/lib/supabase/server";
 import { runCheckoutPostPersist } from "@/lib/checkout-post-persist";
 import type { CheckoutBody } from "@/lib/checkout-contract";
 import { resolveCheckoutPricing } from "@/lib/checkout-pricing";
@@ -306,6 +308,7 @@ export async function POST(request: Request) {
     }
 
     const acceptedAt = Math.floor(Date.now() / 1000);
+    sendOutboxSoon(() => getServiceClient({ admin: true }));
     deferAfterResponse(() =>
       runCheckoutPostPersist({
         orderId,

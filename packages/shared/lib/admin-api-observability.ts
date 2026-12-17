@@ -1,5 +1,8 @@
 /** Structured logs for slow admin API handlers (Vercel → Observability / Log Drains). */
 
+import { sendOutboxSoon } from "@/lib/crm/integration";
+import { getServiceClient } from "@/lib/supabase/server";
+
 export const DEFAULT_ADMIN_API_SLOW_MS = 800;
 
 export type AdminApiLogEvent = {
@@ -54,6 +57,10 @@ export function withAdminApiObservability<
     try {
       const response = await handler(request, ...args);
       status = response.status;
+      // An order or courier change queued a CRM event in its own transaction: send it now.
+      if (request.method !== "GET" && status < 400 && /order|postex/i.test(routeName)) {
+        sendOutboxSoon(() => getServiceClient({ admin: true }));
+      }
       return response;
     } finally {
       const ms = Math.round(performance.now() - t0);

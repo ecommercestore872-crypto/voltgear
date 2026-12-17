@@ -130,6 +130,8 @@ describe("actual checkout route → post-persist tracking → Events API", () =>
         "@/lib/db/demo-rules": { orderIsDemo: (value: boolean) => value },
         "@/lib/db/deal-store": { listProductDeals: async () => [] },
         "@/lib/defer-after-response": { deferAfterResponse: (task: () => Promise<void>) => tasks.push(task) },
+        "@/lib/crm/integration": { sendOutboxSoon: () => {} },
+        "@/lib/supabase/server": { getServiceClient: () => ({}) },
         "@/lib/checkout-post-persist": { runCheckoutPostPersist: tracking.runCheckoutTracking },
         "@/lib/checkout-pricing": { resolveCheckoutPricing: async () => ({ ok: true, pricing: { finalShipping: 200, finalTotal: 6200, discount: 0, appliedPromo: null } }) },
         "@/lib/checkout-persistence": { persistCheckoutOrder: async () => {

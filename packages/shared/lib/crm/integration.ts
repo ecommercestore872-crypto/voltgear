@@ -7,6 +7,8 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { deferAfterResponse } from "@/lib/defer-after-response";
+
 export const MAX_SKEW_SECONDS = 300;
 const MAX_BODY_BYTES = 4 * 1024;
 const PAGE_SIZE = 100;
@@ -286,6 +288,15 @@ type OutboxRow = {
   attempts: number;
   created_at: string;
 };
+
+/**
+ * Fast path: send queued order events right after the response, so the CRM sees a change in
+ * seconds. The outbox row is written in the order's own transaction, so if this never runs,
+ * the five-minute cron and the CRM's reconciliation still deliver it.
+ */
+export function sendOutboxSoon(client: Deps["client"]) {
+  deferAfterResponse(() => dispatchOutbox({ client }));
+}
 
 /** Sends due outbox events to the CRM. Safe to run concurrently; each row is leased. */
 export async function dispatchOutbox({
