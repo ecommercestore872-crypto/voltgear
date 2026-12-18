@@ -1,0 +1,3 @@
+-- Back to a single kick: re-run supabase/migrations/20261218010000_crm_outbox_kick.sql,
+-- whose create or replace restores the one-URL function, then drop the optional secret:
+-- delete from vault.secrets where name = 'crm_dispatch_url_backup';
