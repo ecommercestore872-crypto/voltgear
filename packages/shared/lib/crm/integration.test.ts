@@ -211,6 +211,55 @@ describe("CRM outbox sender", () => {
     assert.equal(bodies[0]?.order_id, "A9");
     assert.equal("order" in (bodies[0] ?? {}), false);
   });
+
+  it("delivers a burst a few at a time, and one failed status write does not stop the rest", async () => {
+    const rows = Array.from({ length: 10 }, (_, i) => ({
+      id: `e${i}`, order_id: `B${i}`, event_type: "order.updated", origin: "admin", attempts: 0,
+      created_at: new Date().toISOString(),
+    }));
+    const written: string[] = [];
+    const guards: [string, unknown][][] = [];
+    let inFlight = 0;
+    let most = 0;
+    const client = {
+      rpc: async (name: string) =>
+        name === "crm_outbox_claim" ? { data: rows, error: null } : { data: { order_id: "x" }, error: null },
+      from: () => ({
+        update: () => {
+          const seen: [string, unknown][] = [];
+          guards.push(seen);
+          const chain = {
+            eq: (k: string, v: unknown) => {
+              seen.push([k, v]);
+              if (k === "attempts") {
+                const id = String(seen.find(([key]) => key === "id")?.[1]);
+                if (id === "e3") throw new Error("network");
+                written.push(id);
+              }
+              return chain;
+            },
+            error: null,
+          };
+          return chain;
+        },
+        delete: () => ({ lt: async () => ({ error: null }) }),
+      }),
+    } as unknown as SupabaseClient;
+    const counts = await dispatchOutbox({
+      client: () => client,
+      env: { CRM_EVENTS_KEY: eventsKey, CRM_EVENTS_URL: "https://crm.example.test/api/integration/v1/events" },
+      send: (async () => {
+        most = Math.max(most, ++inFlight);
+        await new Promise((r) => setTimeout(r, 20));
+        inFlight--;
+        return new Response(null, { status: 200 });
+      }) as unknown as typeof fetch,
+    });
+    assert.equal(counts.delivered, 10);
+    assert.ok(most > 1 && most <= 6, `concurrency ${most}`);
+    assert.equal(written.length, 9);
+    assert.ok(guards.filter((g) => g.length).every((g) => g.some(([k, v]) => k === "attempts" && v === 0)));
+  });
 });
 
 describe("isDispatchAuthorized", () => {

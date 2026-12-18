@@ -308,6 +308,8 @@ export function sendOutboxSoon(client: Deps["client"]) {
 }
 
 /** Sends due outbox events to the CRM. Safe to run concurrently; each row is leased. */
+const DISPATCH_CONCURRENCY = 6;
+
 export async function dispatchOutbox({
   client,
   env = process.env,
@@ -327,7 +329,15 @@ export async function dispatchOutbox({
   if (error) throw new Error(`crm_outbox_claim failed: ${error.code}`);
 
   const counts = { delivered: 0, retry: 0, dead: 0 };
-  for (const row of (data ?? []) as OutboxRow[]) {
+  // Claimed rows are leased to this run, so they are delivered a few at a time instead of one
+  // after another: a burst of orders no longer queues behind itself. Order between events does
+  // not matter: each send carries the latest snapshot and the CRM applies only newer versions.
+  const rows = (data ?? []) as OutboxRow[];
+  let next = 0;
+  const worker = async () => {
+    while (next < rows.length) await deliverOne(rows[next++]!);
+  };
+  async function deliverOne(row: OutboxRow) {
     let outcome: "delivered" | "retry" | "dead" = "retry";
     let reason: string | null = null;
     try {
@@ -372,18 +382,27 @@ export async function dispatchOutbox({
     if (outcome === "retry" && delay === undefined) outcome = "dead";
     if (outcome === "dead") console.error("[crm] outbox event dead:", row.id, reason);
     counts[outcome]++;
-    const update = await db
-      .from("crm_outbox")
-      .update({
-        status: outcome === "retry" ? "pending" : outcome,
-        attempts,
-        last_error: reason,
-        next_attempt_at: new Date(now() + (outcome === "retry" ? delay * 1000 : 0)).toISOString(),
-      })
-      .eq("id", row.id)
-      .eq("status", "pending");
-    if (update.error) console.error("[crm] outbox update failed:", update.error.code);
+    try {
+      // Only this claim's result lands: a run whose lease ran out and was re-claimed by
+      // another run sees a different attempts count and changes nothing.
+      const update = await db
+        .from("crm_outbox")
+        .update({
+          status: outcome === "retry" ? "pending" : outcome,
+          attempts,
+          last_error: reason,
+          next_attempt_at: new Date(now() + (outcome === "retry" ? delay * 1000 : 0)).toISOString(),
+        })
+        .eq("id", row.id)
+        .eq("status", "pending")
+        .eq("attempts", row.attempts);
+      if (update.error) console.error("[crm] outbox update failed:", update.error.code);
+    } catch (e) {
+      // One failed write must not stop the other rows; this row is retried when its lease ends.
+      console.error("[crm] outbox update failed:", e instanceof Error ? e.name : "UnknownError");
+    }
   }
+  await Promise.all(Array.from({ length: Math.min(DISPATCH_CONCURRENCY, rows.length) }, worker));
 
   const cleanup = await db.from("crm_nonces").delete().lt("expires_at", new Date(now()).toISOString());
   if (cleanup.error) console.error("[crm] nonce cleanup failed:", cleanup.error.code);
