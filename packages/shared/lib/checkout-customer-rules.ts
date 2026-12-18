@@ -11,6 +11,8 @@ export type CheckoutCustomerInput = {
   cityId?: string;
   postal?: string;
   note?: string;
+  /** "yes" when the customer ticked the WhatsApp checkbox. */
+  whatsappConsent?: string;
 };
 
 export type NormalizedCheckoutCustomer = {
@@ -23,6 +25,11 @@ export type NormalizedCheckoutCustomer = {
   cityId: string;
   postal?: string;
   note?: string;
+  /**
+   * Bound to the number that consented, so a later phone correction does not carry it over.
+   * No timestamp on purpose: it would change the checkout fingerprint between retries.
+   */
+  whatsappConsent?: { granted: true; phone: string };
 };
 
 /** COD-friendly: phone + address + delivery location required. */
@@ -108,6 +115,10 @@ export function normalizeCheckoutCustomer(
       cityId: location.cityId,
       postal,
       note,
+      ...(process.env.NEXT_PUBLIC_WHATSAPP_CONSENT_ENABLED === "true" &&
+      raw?.whatsappConsent === "yes"
+        ? { whatsappConsent: { granted: true as const, phone } }
+        : {}),
     },
   };
 }

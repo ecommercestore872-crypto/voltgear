@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 
 import { isCronAuthorized } from "@/lib/deploy-rules";
 import { getOrderByPublicId, updateOrderStatusRow } from "@/lib/db/store";
+import { sendOutboxSoon } from "@/lib/crm/integration";
 import { scheduleOrderSheetSync } from "@/lib/order-sheet-sync";
+import { getServiceClient } from "@/lib/supabase/server";
 import { runPostExStatusSyncForOrderId } from "@/lib/postex-status-sync";
 import { recordPostExTrackingSnapshot } from "@/lib/postex-tracking-ledger";
 
@@ -50,5 +52,6 @@ export async function POST(
     },
   });
 
+  sendOutboxSoon(() => getServiceClient({ admin: true }));
   return NextResponse.json(result.body, { status: result.status });
 }

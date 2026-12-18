@@ -5,6 +5,14 @@ entry on top. Keep each entry short: decisions, state, open items, where to look
 Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
+## Current state (2026-12-17) AI CRM integration
+- Branch `feature/ai-crm-integration`. Not merged, not deployed, migration NOT applied to production.
+- Signed endpoints in the admin app (`/api/integration/v1/*`), outbox cron `/api/cron/crm-outbox`, logic in `packages/shared/lib/crm/integration.ts`, migration `20261217000000_crm_integration.sql` (rollback in `supabase/rollback/`).
+- Off by default three ways: no env keys, `crm_integration_settings.enabled = false`, checkout consent box behind `NEXT_PUBLIC_WHATSAPP_CONSENT_ENABLED`.
+- Both `vercel.json` files disable automatic deployments for this branch, because previews may use the production database. Remove those two lines when the branch is merged.
+- Open: deleted orders are not reported to the CRM; updates from admin and PostEx are all labelled `origin: system`.
+- End-to-end test lives in the private CRM repository (`scripts/e2e/phase3.mjs`).
+
 ## Current state (2026-12-10) admin order management
 - Branch `claude/admiring-lovelace-u8yoqr`: edit order, manual orders, audit history, order list filters. Local commits only, not pushed, migration NOT applied to production.
 - Spec/plan/runbook: `docs/superpowers/specs|plans/2026-12-10-admin-order-management*`.

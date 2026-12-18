@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 
 import { isCronAuthorized } from "@/lib/deploy-rules";
+import { sendOutboxSoon } from "@/lib/crm/integration";
 import { listOrderIdsForPostExSync } from "@/lib/db/store";
+import { getServiceClient } from "@/lib/supabase/server";
 import { syncPostExOrdersBatch } from "@/lib/postex-shopper-sync";
 
 export const runtime = "nodejs";
@@ -26,6 +28,7 @@ export async function GET(request: Request) {
 
   const orderIds = await listOrderIdsForPostExSync(50);
   const { synced, failed } = await syncPostExOrdersBatch(orderIds);
+  if (synced > 0) sendOutboxSoon(() => getServiceClient({ admin: true }));
 
   return NextResponse.json({
     ok: true,
