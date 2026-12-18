@@ -307,8 +307,10 @@ export function sendOutboxSoon(client: Deps["client"]) {
   deferAfterResponse(() => dispatchOutbox({ client }));
 }
 
-/** Sends due outbox events to the CRM. Safe to run concurrently; each row is leased. */
+/** Rows of one claimed batch delivered at the same time. */
 const DISPATCH_CONCURRENCY = 6;
+
+/** Sends due outbox events to the CRM. Safe to run concurrently; each row is leased. */
 
 export async function dispatchOutbox({
   client,
@@ -383,8 +385,8 @@ export async function dispatchOutbox({
     if (outcome === "dead") console.error("[crm] outbox event dead:", row.id, reason);
     counts[outcome]++;
     try {
-      // Only this claim's result lands: a run whose lease ran out and was re-claimed by
-      // another run sees a different attempts count and changes nothing.
+      // The first status write for this attempt wins: if the lease ran out and another run
+      // already recorded this attempt, attempts no longer matches and this write changes nothing.
       const update = await db
         .from("crm_outbox")
         .update({
