@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 import {
   isExplicitStorefrontRootSlug,
   storefrontCmsStaticParams,
+  cmsStaticParamsOrFail,
 } from "./[slug]/static-params";
 
 const storefrontApp = dirname(fileURLToPath(import.meta.url));
@@ -52,5 +53,60 @@ describe("storefront root route ownership", () => {
       ]),
       [{ slug: "brand-story" }],
     );
+  });
+});
+
+describe("unknown root address returns 404, not 500", () => {
+  // Every Supabase read is "no-store". Next.js refuses that inside a prerendered route, so a
+  // bare read in the CMS catch-all made any unknown address (for example /abc123) answer HTTP 500.
+  const page = readFileSync(join(storefrontApp, "[slug]", "page.tsx"), "utf8");
+
+  it("the catch-all page reads CMS pages only through the cached lookup", () => {
+    assert.match(page, /fetchLivePageBySlugCached/);
+    assert.doesNotMatch(page, /\bfetchPageBySlug\b/);
+  });
+
+  it("the catch-all page never lets a lookup error escape as a 500", () => {
+    assert.match(page, /catch\s*\{\s*return null;/);
+    assert.match(page, /notFound\(\)/);
+  });
+
+  it("addresses that were not built at deploy time are a real 404", () => {
+    assert.match(page, /export const dynamicParams = false;/);
+  });
+});
+
+describe("CMS page list at build time", () => {
+  it("fails the build when the database is configured but the page list cannot be fetched", async () => {
+    await assert.rejects(
+      cmsStaticParamsOrFail(true, async () => {
+        throw new Error("supabase down");
+      }),
+      /supabase down/,
+    );
+  });
+
+  it("returns the published pages when the fetch works", async () => {
+    const params = await cmsStaticParamsOrFail(true, async () => [
+      { slug: "our-story", pageType: "page" },
+      { slug: "about", pageType: "page" },
+      { slug: "news", pageType: "blog" },
+    ]);
+    assert.deepEqual(params, [{ slug: "our-story" }]);
+  });
+
+  it("returns no pages without calling the database when none is configured (CI build)", async () => {
+    let called = false;
+    const params = await cmsStaticParamsOrFail(false, async () => {
+      called = true;
+      return [];
+    });
+    assert.deepEqual(params, []);
+    assert.equal(called, false);
+  });
+
+  it("the page passes the real database setting and does not swallow fetch errors", () => {
+    const source = readFileSync(join(storefrontApp, "[slug]", "page.tsx"), "utf8");
+    assert.match(source, /cmsStaticParamsOrFail\(Boolean\(process\.env\.NEXT_PUBLIC_SUPABASE_URL\), fetchSitemapPages\)/);
   });
 });

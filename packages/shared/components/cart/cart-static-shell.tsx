@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/navigation/storefront-link";
 
 import { products2Href } from "@/lib/gadget-preview";
 

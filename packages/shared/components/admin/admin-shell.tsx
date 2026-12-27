@@ -60,6 +60,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Content",
     items: [
       { href: "/admin/reviews", label: "Reviews" },
+      { href: "/admin/pdp-extras", label: "Product page extras" },
       { href: "/admin/blog", label: "Blog" },
       { href: "/admin/pages", label: "Pages" },
     ],

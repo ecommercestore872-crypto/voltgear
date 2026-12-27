@@ -31,12 +31,13 @@ export const PRODUCT_EMBED = `
   *,
   product_images ( url, sort_order, source ),
   product_variants ( id, key, name, sku, price, compare_at_price, stock_status, image_url, is_default ),
-  product_reviews ( name, rating, review_date, comment, verified, image, is_demo )
+  product_reviews ( name, rating, review_date, comment, verified, image, is_demo ),
+  review_submissions ( rating, status )
 `;
 
 /** Card/rail fields only — keeps catalog HTML and RSC payloads small for conversion speed. */
 export const CATALOG_PRODUCT_EMBED =
-  "id, name, slug, category, price, compare_at_price, sale_price, sale_ends_at, cloudinary_images, short_description, sku, brand, stock_status, quantity, rating, review_count, featured, badge, is_demo, status, created_at, product_images ( url, sort_order, source ), product_variants ( id, key, name, sku, price, compare_at_price, stock_status, image_url, is_default )";
+  "id, name, slug, category, price, compare_at_price, sale_price, sale_ends_at, cloudinary_images, short_description, sku, brand, stock_status, quantity, rating, review_count, featured, badge, is_demo, status, created_at, product_images ( url, sort_order, source ), product_variants ( id, key, name, sku, price, compare_at_price, stock_status, image_url, is_default ), review_submissions ( rating, status )";
 
 /** PDP above-the-fold: buy box + gallery — excludes long JSON copy (loaded in deferred chunk). */
 const PDP_SHELL_EMBED = `
@@ -137,7 +138,7 @@ async function loadCatalogProducts(): Promise<Product[]> {
 /** Cached slim catalog for shop grids — safe for ISR (no demo cookie / no fat PDP fields). */
 export const fetchCatalogProducts = unstable_cache(
   loadCatalogProducts,
-  ["catalog-products-slim"],
+  ["catalog-products-slim-v2"],
   { revalidate: STOREFRONT_CATALOG_REVALIDATE, tags: [STOREFRONT_CATALOG_GRID_CACHE_TAG] },
 );
 
@@ -188,7 +189,7 @@ export function fetchCatalogProductsShopOverview(
   if (preview) return Promise.resolve(preview);
   return unstable_cache(
     () => loadCatalogProductsShopOverview(cap),
-    ["fetchCatalogProductsShopOverview-v2", String(cap)],
+    ["fetchCatalogProductsShopOverview-v3", String(cap)],
     { revalidate: STOREFRONT_CATALOG_REVALIDATE, tags: [STOREFRONT_CATALOG_GRID_CACHE_TAG] },
   )();
 }
@@ -222,7 +223,7 @@ export const fetchHomepageProducts = unstable_cache(
       await loadActiveCategorySlugSet(),
     );
   },
-  ["fetchHomepageProducts"],
+  ["fetchHomepageProducts-v2"],
   { revalidate: STOREFRONT_CATALOG_REVALIDATE, tags: [STOREFRONT_HOMEPAGE_CATALOG_CACHE_TAG] },
 );
 
@@ -381,7 +382,7 @@ export function fetchCatalogProductsByCategory(category: string): Promise<Produc
   if (preview) return Promise.resolve(preview.filter((product) => product.category === cat));
   return unstable_cache(
     async () => loadCatalogProductsByCategory(cat),
-    ["fetchCatalogProductsByCategory", cat],
+    ["fetchCatalogProductsByCategory-v2", cat],
     { revalidate: STOREFRONT_CATALOG_REVALIDATE, tags: [STOREFRONT_CATALOG_GRID_CACHE_TAG] },
   )();
 }
@@ -399,7 +400,7 @@ export async function fetchRelatedProducts(
   if (preview) return preview.filter((product) => product._id !== id && product.category === cat).slice(0, lim);
   return unstable_cache(
     async () => loadRelatedCatalogProducts(id, cat, lim),
-    ["fetchRelatedProducts-v2", id, cat, String(lim)],
+    ["fetchRelatedProducts-v3", id, cat, String(lim)],
     { revalidate: STOREFRONT_CATALOG_REVALIDATE, tags: [STOREFRONT_CATALOG_GRID_CACHE_TAG] },
   )();
 }
@@ -437,7 +438,7 @@ export async function fetchCachedCatalogProductsBySlugs(
   const sorted = [...unique].sort();
   const rows = await unstable_cache(
     async () => loadCatalogProductsBySlugs(sorted),
-    ["fetchCachedCatalogProductsBySlugs-v1", ...sorted],
+    ["fetchCachedCatalogProductsBySlugs-v2", ...sorted],
     { revalidate: STOREFRONT_CATALOG_REVALIDATE, tags: [STOREFRONT_CATALOG_GRID_CACHE_TAG] },
   )();
   const bySlug = new Map(rows.map((p) => [p.slug, p]));

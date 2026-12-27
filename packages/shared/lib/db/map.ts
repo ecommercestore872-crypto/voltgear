@@ -1,3 +1,4 @@
+import { approvedReviewStatsFromRows } from "@/lib/product-review-stats";
 import type {
   HeroSection,
   HeroSlide,
@@ -42,6 +43,19 @@ function socialVideoUrlFromRow(
   if (typeof raw !== "string") return undefined;
   const trimmed = raw.trim();
   return trimmed || undefined;
+}
+
+/** Count the same approved reviews as the product page; the saved columns can be stale. */
+function reviewNumbers(row: Record<string, unknown>) {
+  const submissions = row.review_submissions as { rating: number; status: string }[] | undefined;
+  if (!submissions) {
+    return {
+      rating: row.rating != null ? num(row.rating) : undefined,
+      reviewCount: row.review_count != null ? num(row.review_count) : undefined,
+    };
+  }
+  const stats = approvedReviewStatsFromRows(submissions.filter((r) => r.status === "approved"));
+  return { rating: stats.count > 0 ? stats.averageRating : undefined, reviewCount: stats.count };
 }
 
 export function mapProduct(
@@ -140,8 +154,7 @@ export function mapProduct(
     brand: row.brand ? String(row.brand) : undefined,
     stockStatus: syncStockStatusWithQuantity(stock(row.stock_status), quantity),
     quantity,
-    rating: row.rating != null ? num(row.rating) : undefined,
-    reviewCount: row.review_count != null ? num(row.review_count) : undefined,
+    ...reviewNumbers(row),
     reviews,
     featured: Boolean(row.featured),
     badge: row.badge ? String(row.badge) : undefined,

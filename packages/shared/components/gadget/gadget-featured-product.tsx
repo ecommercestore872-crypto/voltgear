@@ -115,8 +115,10 @@ export function GadgetFeaturedProduct({
                   src={image}
                   alt={product.name}
                   fill
-                  quality={90}
-                  sizes="(max-width: 1024px) 90vw, 520px"
+                  quality={80}
+                  // The picture sits in a box (page padding 4rem on phones) and is drawn at 80% of it
+                  // (p-[10%]). The old 90vw made phones download the 828 px file at q90.
+                  sizes="(max-width: 639px) calc((100vw - 4rem) * 0.8), (max-width: 1023px) 333px, 416px"
                   className="object-contain p-[10%] drop-shadow-[0_24px_28px_rgba(0,0,0,0.25)] transition duration-500 hover:scale-[1.04]"
                 />
               ) : (
