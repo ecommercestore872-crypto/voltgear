@@ -2343,3 +2343,8 @@
 
 /* Tracking notice already dismissed: hidden before first paint (see lib/cookie-notice.ts). */
 .bnt-notice-ok #cookie-notice{display:none}
+
+/* Admin > Discounts switch: hide old prices and "% off" without touching product data. */
+html[data-hide-sale] [data-sale-label] {
+  display: none !important;
+}

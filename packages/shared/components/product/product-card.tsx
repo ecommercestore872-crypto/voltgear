@@ -127,7 +127,7 @@ export function ProductCard({
           <div className="flex flex-col text-left">
             <span className="gadget-price-accent font-semibold">{formatPrice(product.price)}</span>
             {product.compareAtPrice && (
-              <span className="gadget-price-sale text-xs line-through opacity-90">
+              <span data-sale-label className="gadget-price-sale text-xs line-through opacity-90">
                 {formatPrice(product.compareAtPrice)}
               </span>
             )}

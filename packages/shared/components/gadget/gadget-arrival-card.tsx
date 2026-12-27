@@ -160,7 +160,7 @@ export function GadgetArrivalCard({
           {!stock.soldOut && (off || stock.status === "low-stock") ? (
             <div className="mb-1 flex flex-wrap items-center gap-1">
               {off ? (
-                <span className="g-sale-chip px-2 py-0.5 text-[11px]">
+                <span data-sale-label className="g-sale-chip px-2 py-0.5 text-[11px]">
                   SALE {off}% OFF
                 </span>
               ) : null}
@@ -182,7 +182,7 @@ export function GadgetArrivalCard({
               {priceNow}
             </span>
             {priceWas ? (
-              <span className="text-[11px] font-medium text-[var(--g-charcoal)]/70 dark:text-gray-400 line-through sm:text-[12px]">
+              <span data-sale-label className="text-[11px] font-medium text-[var(--g-charcoal)]/70 dark:text-gray-400 line-through sm:text-[12px]">
                 {priceWas}
               </span>
             ) : null}

@@ -195,7 +195,7 @@ export function GadgetFeaturedProduct({
                   {formatPrice(product.price)}
                 </span>
                 {product.compareAtPrice && product.compareAtPrice > product.price ? (
-                  <span className="pb-1.5 text-lg text-white/55 line-through">
+                  <span data-sale-label className="pb-1.5 text-lg text-white/55 line-through">
                     {formatPrice(product.compareAtPrice)}
                   </span>
                 ) : null}

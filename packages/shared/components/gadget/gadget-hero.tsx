@@ -80,21 +80,16 @@ export function GadgetHero({
             <div className="mt-6">
               <p
                 className="flex flex-wrap items-baseline gap-x-3 gap-y-1"
-                aria-label={
-                  off
-                    ? `${priceNow}, was ${priceWas}, ${off} percent off`
-                    : priceNow
-                }
               >
                 <span className="text-3xl font-black sm:text-4xl">
                   {priceNow}
                 </span>
                 {off && product.compareAtPrice ? (
                   <>
-                    <span className="text-lg text-zinc-500 line-through">
+                    <span data-sale-label className="text-lg text-zinc-500 line-through">
                       {priceWas}
                     </span>
-                    <span className="text-sm font-black text-golden-400">
+                    <span data-sale-label className="text-sm font-black text-golden-400">
                       –{off}%
                     </span>
                   </>

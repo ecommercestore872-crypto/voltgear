@@ -189,10 +189,10 @@ export function PurchaseSection({ product }: { product: Product }) {
             </span>
             {discount > 0 && compareAtPrice ? (
               <>
-                <span className="text-sm font-medium text-muted-foreground line-through mb-1">
+                <span data-sale-label className="text-sm font-medium text-muted-foreground line-through mb-1">
                   {formatPrice(compareAtPrice)}
                 </span>
-                <span className="text-[13px] font-bold text-red-500 mb-1">
+                <span data-sale-label className="text-[13px] font-bold text-red-500 mb-1">
                   {discount}% Off
                 </span>
               </>

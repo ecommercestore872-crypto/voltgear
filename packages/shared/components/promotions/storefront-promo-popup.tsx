@@ -1,27 +1,29 @@
 import { PromoPopupModal } from "@/components/promotions/promo-popup-modal";
 import { listPromoCodesForStorefront } from "@/lib/db/promo-store";
-import { formatPrice } from "@/lib/utils";
-import { pickWelcomeCoupon } from "@/lib/welcome-coupon-rules";
+import { popupPromos } from "@/lib/welcome-coupon-rules";
 
-export async function StorefrontPromoPopup({
-  minOrder,
-}: {
-  minOrder?: number;
-}) {
-  let code: string | null = null;
+export async function StorefrontPromoPopup() {
+  let offers: ReturnType<typeof popupPromos> = [];
   try {
-    const promos = await listPromoCodesForStorefront();
-    code = pickWelcomeCoupon(promos)?.code ?? null;
+    offers = popupPromos(await listPromoCodesForStorefront());
   } catch {
-    code = null;
+    offers = [];
   }
 
   return (
     <PromoPopupModal
-      code={code}
-      minOrderLabel={
-        minOrder && minOrder > 0 ? formatPrice(minOrder) : "Rs. 3,000"
-      }
+      // Only what the popup prints; usage numbers stay on the server.
+      offers={offers.map((p) => ({
+        code: p.code,
+        type: p.type,
+        value: p.value,
+        firstOrderOnly: p.firstOrderOnly,
+        oncePerCustomer: p.oncePerCustomer,
+        startsAt: p.startsAt,
+        endsAt: p.endsAt,
+        title: p.popupTitle,
+        imageUrl: p.popupImageUrl,
+      }))}
     />
   );
 }

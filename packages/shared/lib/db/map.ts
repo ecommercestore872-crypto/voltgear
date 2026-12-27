@@ -243,6 +243,7 @@ export function mapSettings(row: Record<string, unknown> | null): SiteSettings |
     invoiceTemplate: mergeInvoiceTemplate(row.invoice_template),
     announcement: row.announcement as SiteSettings["announcement"],
     seo: row.seo as SiteSettings["seo"],
+    hideSaleLabels: row.hide_sale_labels === true,
     homeBestsellersTitle: row.home_bestsellers_title ? String(row.home_bestsellers_title) : undefined,
     homeOffersTitle: row.home_offers_title ? String(row.home_offers_title) : undefined,
     homeCategoriesTitle: row.home_categories_title ? String(row.home_categories_title) : undefined,

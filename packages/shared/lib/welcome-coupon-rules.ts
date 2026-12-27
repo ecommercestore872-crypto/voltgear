@@ -1,4 +1,3 @@
-import { SHOPPER_BRAND } from "./brand";
 import {
   isPromoCurrentlyValid,
   type PromoCodeRecord,
@@ -8,18 +7,18 @@ export const WELCOME_POPUP_STORAGE_KEY = "bnt_welcome_seen";
 export const WELCOME_POPUP_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const WELCOME_POPUP_DELAY_MS = 20_000;
 
-export function pickWelcomeCoupon(
+/** Codes the popup may show (newest first). Start time is re-checked in the browser. */
+export function popupPromos(
   promos: PromoCodeRecord[],
   now = new Date()
-): PromoCodeRecord | null {
-  const live = promos.filter((p) => isPromoCurrentlyValid(p, now).ok);
-  const preferred = live.find(
-    (p) => p.code === SHOPPER_BRAND.preferredWelcomeCode
-  );
-  if (preferred) return preferred;
-  return (
-    live.find((p) => p.firstOrderOnly && p.type === "percent") ?? null
-  );
+): PromoCodeRecord[] {
+  return promos.filter((p) => {
+    if (!p.showPopup) return false;
+    if (p.maxUsage != null && (p.usageCount ?? 0) >= p.maxUsage) return false;
+    // Keep not-yet-started codes so a cached page can show them on time.
+    const startsAt = p.startsAt && Date.parse(p.startsAt) > now.getTime() ? null : p.startsAt;
+    return isPromoCurrentlyValid({ ...p, startsAt }, now).ok;
+  });
 }
 
 export function welcomePopupStillHidden(

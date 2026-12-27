@@ -238,13 +238,35 @@ export default function CheckoutPageClient() {
   // Advance Payment Risk Mitigation
   const requiresAdvance = config.maxCodAmount && total > config.maxCodAmount;
 
-  async function handleApplyPromo() {
-    if (!promoInput.trim()) {
+  // Only the newest check may write its answer.
+  const promoSeq = useRef(0);
+
+  function removePromo() {
+    promoSeq.current++;
+    setActivePromo(null);
+  }
+
+  /** The form is uncontrolled until submit, so read what is typed right now. */
+  function typedValue(name: "phone" | "email") {
+    const inputs = document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`);
+    const typed = Array.from(inputs, (el) => el.value.trim()).find(Boolean);
+    return typed || customer[name]?.trim() || undefined;
+  }
+
+  function recheckPromo() {
+    if (activePromo) void handleApplyPromo(activePromo.code);
+  }
+
+  async function handleApplyPromo(appliedCode?: unknown) {
+    // Called with a code to re-check an applied promo; buttons pass an event.
+    const code = typeof appliedCode === "string" ? appliedCode : promoInput.trim();
+    const seq = ++promoSeq.current;
+    if (!code) {
       setActivePromo(null);
       return;
     }
     setActivePromo({
-      code: promoInput.trim(),
+      code,
       discount: 0,
       shipping: baseShipping,
       loading: true,
@@ -252,14 +274,16 @@ export default function CheckoutPageClient() {
 
     try {
       const { response, data } = await requestCheckoutPromo({
-        code: promoInput.trim(),
+        code,
         subtotal: merchandise,
         shipping: baseShipping,
-        email: customer.email?.trim().toLowerCase() || undefined,
+        email: typedValue("email")?.toLowerCase(),
+        phone: typedValue("phone"),
       });
+      if (seq !== promoSeq.current) return;
       if (!response.ok || data.ok !== true) {
         setActivePromo({
-          code: promoInput.trim(),
+          code,
           discount: 0,
           shipping: baseShipping,
           error:
@@ -270,7 +294,7 @@ export default function CheckoutPageClient() {
         (data.type === "percent" || data.type === "fixed")
       ) {
         setActivePromo({
-          code: promoInput.trim(),
+          code,
           discount: 0,
           shipping: baseShipping,
           error:
@@ -285,14 +309,21 @@ export default function CheckoutPageClient() {
         setPromoInput("");
       }
     } catch {
+      if (seq !== promoSeq.current) return;
       setActivePromo({
-        code: promoInput.trim(),
+        code,
         discount: 0,
         shipping: baseShipping,
         error: "Network error",
       });
     }
   }
+
+  // Cart or delivery fee changed: the saved discount is stale, so check the code again.
+  useEffect(() => {
+    if (activePromo && !activePromo.error) void handleApplyPromo(activePromo.code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [merchandise, baseShipping]);
 
   const shippingLabel = useMemo(() => {
     if (merchandise === 0) return null;
@@ -653,7 +684,10 @@ export default function CheckoutPageClient() {
                         aria-describedby={
                           fieldErrors.phone ? "checkout-phone-error" : undefined
                         }
-                        onBlur={(e) => touchField("phone", e.target.value)}
+                        onBlur={(e) => {
+                          touchField("phone", e.target.value);
+                          recheckPromo();
+                        }}
                         onChange={() => clearFieldError("phone")}
                       />
                       {fieldErrors.phone ? (
@@ -727,7 +761,10 @@ export default function CheckoutPageClient() {
                         autoComplete="email"
                         placeholder="Order updates"
                         className="h-11"
-                        onBlur={(e) => rememberTyped("email", e.target.value)}
+                        onBlur={(e) => {
+                          rememberTyped("email", e.target.value);
+                          recheckPromo();
+                        }}
                         defaultValue={customer.email}
                       />
                     </div>
@@ -777,7 +814,10 @@ export default function CheckoutPageClient() {
                         autoComplete="email"
                         placeholder="For order confirmation"
                         className="h-11"
-                        onBlur={(e) => rememberTyped("email", e.target.value)}
+                        onBlur={(e) => {
+                          rememberTyped("email", e.target.value);
+                          recheckPromo();
+                        }}
                         defaultValue={customer.email}
                       />
                     </div>
@@ -862,7 +902,7 @@ export default function CheckoutPageClient() {
                   promoCode={
                     activePromo && !activePromo.error ? activePromo.code : undefined
                   }
-                  onRemovePromo={() => setActivePromo(null)}
+                  onRemovePromo={removePromo}
                 />
               </section>
             )}
@@ -888,7 +928,7 @@ export default function CheckoutPageClient() {
             returnWindowDays={config.returnWindowDays}
             onPromoInputChange={setPromoInput}
             onApplyPromo={handleApplyPromo}
-            onRemovePromo={() => setActivePromo(null)}
+            onRemovePromo={removePromo}
             onContinueShopping={() => router.push(shopHref)}
           />
         </div>

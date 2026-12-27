@@ -1,6 +1,10 @@
 import { withShopApiObservability } from "@/lib/shop-api-observability";
 import { NextResponse } from "next/server";
-import { getPromoByCode, countPriorOrdersForEmail } from "@/lib/db/promo-store";
+import {
+  countPriorOrdersForEmail,
+  getPromoByCode,
+  hasCustomerUsedPromo,
+} from "@/lib/db/promo-store";
 import { applyPromoToTotals } from "@/lib/db/promo-rules";
 import { takePublicPostLimit } from "@/lib/public-api-guard";
 
@@ -18,6 +22,8 @@ async function POSTHandler(request: Request) {
     const { code, subtotal, shipping } = body;
     const email =
       typeof body?.email === "string" ? body.email.toLowerCase().trim() : "";
+
+    const phone = typeof body?.phone === "string" ? body.phone : "";
 
     if (!code) {
       return NextResponse.json(
@@ -61,6 +67,15 @@ async function POSTHandler(request: Request) {
       }
       const prior = await countPriorOrdersForEmail(email);
       isFirstOrder = prior === 0;
+    }
+
+    // Preview only: checkout_place_order enforces the same rule when the order is placed.
+    if (
+      promo.oncePerCustomer &&
+      (email || phone) &&
+      (await hasCustomerUsedPromo(promo.code, email, phone))
+    ) {
+      return NextResponse.json({ ok: false, error: "You have already used this code." });
     }
 
     const result = applyPromoToTotals(promo, {

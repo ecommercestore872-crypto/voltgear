@@ -11,6 +11,10 @@ export type PromoCodeRecord = {
   /** Optional cap; null/undefined = unlimited. */
   maxUsage?: number | null;
   usageCount?: number;
+  showPopup?: boolean;
+  popupTitle?: string | null;
+  popupImageUrl?: string | null;
+  oncePerCustomer?: boolean;
 };
 
 export type PromoApplyResult =
@@ -45,6 +49,10 @@ export function validatePromoAdminInput(input: {
   startsAt?: unknown;
   endsAt?: unknown;
   maxUsage?: unknown;
+  showPopup?: unknown;
+  popupTitle?: unknown;
+  popupImageUrl?: unknown;
+  oncePerCustomer?: unknown;
 }):
   | {
       ok: true;
@@ -57,6 +65,10 @@ export function validatePromoAdminInput(input: {
         startsAt: string | null;
         endsAt: string | null;
         maxUsage: number | null;
+        showPopup: boolean;
+        popupTitle: string | null;
+        popupImageUrl: string | null;
+        oncePerCustomer: boolean;
       };
     }
   | { ok: false; error: string } {
@@ -99,6 +111,11 @@ export function validatePromoAdminInput(input: {
   ) {
     return { ok: false, error: "Usage limit must be a whole number from 1 to 1,000,000." };
   }
+  const popupTitle = String(input.popupTitle ?? "").trim().slice(0, 40) || null;
+  const popupImageUrl = String(input.popupImageUrl ?? "").trim() || null;
+  if (popupImageUrl && !/^(https:\/\/|\/(?!\/))/.test(popupImageUrl)) {
+    return { ok: false, error: "Popup photo must be an https link." };
+  }
   return {
     ok: true,
     data: {
@@ -110,6 +127,10 @@ export function validatePromoAdminInput(input: {
       startsAt,
       endsAt,
       maxUsage,
+      showPopup: Boolean(input.showPopup),
+      popupTitle,
+      popupImageUrl,
+      oncePerCustomer: Boolean(input.oncePerCustomer),
     },
   };
 }
