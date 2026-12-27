@@ -257,7 +257,7 @@ export function Hero({
                               {formatPrice(featured.price)}
                             </span>
                             {discount > 0 && (
-                              <span className="text-xs text-muted-foreground line-through">
+                              <span data-sale-label className="text-xs text-muted-foreground line-through">
                                 {formatPrice(featured.compareAtPrice!)}
                               </span>
                             )}

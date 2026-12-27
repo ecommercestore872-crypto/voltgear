@@ -168,6 +168,8 @@ export interface SiteSettings {
     endsAt?: string;
   };
   seo?: { title?: string; description?: string };
+  /** Hides old prices and "% off" on the storefront. Display only. */
+  hideSaleLabels?: boolean;
   homeBestsellersTitle?: string;
   homeOffersTitle?: string;
   homeCategoriesTitle?: string;

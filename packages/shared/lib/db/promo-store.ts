@@ -37,6 +37,10 @@ function mapRow(row: Record<string, unknown>): PromoCodeRow {
       row.max_usage != null && Number.isFinite(Number(row.max_usage))
         ? Number(row.max_usage)
         : null,
+    showPopup: Boolean(row.show_popup),
+    popupTitle: row.popup_title ? String(row.popup_title) : null,
+    popupImageUrl: row.popup_image_url ? String(row.popup_image_url) : null,
+    oncePerCustomer: Boolean(row.once_per_customer),
   };
 }
 
@@ -94,6 +98,10 @@ export async function createPromoCode(input: Record<string, unknown>): Promise<
       starts_at: parsed.data.startsAt,
       ends_at: parsed.data.endsAt,
       max_usage: parsed.data.maxUsage,
+      show_popup: parsed.data.showPopup,
+      popup_title: parsed.data.popupTitle,
+      popup_image_url: parsed.data.popupImageUrl,
+      once_per_customer: parsed.data.oncePerCustomer,
       updated_at: new Date().toISOString(),
     })
     .select("*")
@@ -129,6 +137,10 @@ export async function updatePromoCode(
       starts_at: parsed.data.startsAt,
       ends_at: parsed.data.endsAt,
       max_usage: parsed.data.maxUsage,
+      show_popup: parsed.data.showPopup,
+      popup_title: parsed.data.popupTitle,
+      popup_image_url: parsed.data.popupImageUrl,
+      once_per_customer: parsed.data.oncePerCustomer,
       updated_at: new Date().toISOString(),
     })
     .eq("id", id)
@@ -159,6 +171,32 @@ export async function countPriorOrdersForEmail(email: string): Promise<number> {
     .neq("status", "cancelled");
   if (error) throw error;
   return count ?? 0;
+}
+
+/** Same rule as checkout_place_order: match email or the last 10 phone digits. */
+export async function hasCustomerUsedPromo(
+  code: string,
+  email: string,
+  phone: string,
+): Promise<boolean> {
+  const mail = email.trim().toLowerCase();
+  const digits = phone.replace(/\D/g, "").slice(-10);
+  const { data, error } = await db()
+    .from("orders")
+    .select("customer")
+    .eq("promo_code", normalizePromoCode(code))
+    .eq("is_demo", false)
+    .neq("status", "cancelled")
+    .limit(1000);
+  if (error) throw error;
+  return (data ?? []).some((row) => {
+    const c = (row.customer ?? {}) as { email?: string; phone?: string };
+    return (
+      (mail !== "" && String(c.email ?? "").trim().toLowerCase() === mail) ||
+      (digits.length === 10 &&
+        String(c.phone ?? "").replace(/\D/g, "").slice(-10) === digits)
+    );
+  });
 }
 
 export async function deletePromoCode(

@@ -266,12 +266,12 @@ export function GadgetBuyBox({
                 {formatPrice(displayPrice)}
               </span>
               {compareAtPrice && compareAtPrice > price ? (
-                <span className="pb-1 text-lg text-[var(--g-taupe)] dark:text-muted-foreground line-through">
+                <span data-sale-label className="pb-1 text-lg text-[var(--g-taupe)] dark:text-muted-foreground line-through">
                   {formatPrice(compareAtPrice)}
                 </span>
               ) : null}
               {off ? (
-                <span className="mb-1 rounded-lg bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800">
+                <span data-sale-label className="mb-1 rounded-lg bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800">
                   Save {formatPrice(compareAtPrice! - price)}
                 </span>
               ) : null}
@@ -535,7 +535,7 @@ export function GadgetBuyBox({
               <p className="truncate text-sm font-bold tabular-nums text-[var(--g-sale)]">
                 {formatPrice(displayPrice)}
                 {compareAtPrice && compareAtPrice > price ? (
-                  <span className="ml-1.5 text-xs font-normal text-[var(--g-taupe)] line-through">
+                  <span data-sale-label className="ml-1.5 text-xs font-normal text-[var(--g-taupe)] line-through">
                     {formatPrice(compareAtPrice)}
                   </span>
                 ) : null}

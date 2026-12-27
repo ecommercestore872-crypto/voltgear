@@ -199,7 +199,11 @@ export default async function RootLayout({
   ];
 
   return (
-    <html lang="en-PK" className={gadgetFontClass}>
+    <html
+      lang="en-PK"
+      className={gadgetFontClass}
+      data-hide-sale={settings?.hideSaleLabels ? "" : undefined}
+    >
       <head>
         {/* No crossOrigin: <img> fetches are anonymous no-CORS, so a CORS preconnect would not be reused. */}
         <link rel="preconnect" href="https://res.cloudinary.com" />
