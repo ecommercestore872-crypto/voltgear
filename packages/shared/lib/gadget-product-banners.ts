@@ -27,10 +27,12 @@ export const GADGET_PRODUCT_BANNERS: GadgetProductBanner[] = [
     title: "Buds Pro 3",
     subtitle: "Noise control for music and calls",
     image: "/gadget/products/earbuds-buds-pro-3.webp",
-    imageAlt: "Buds Pro 3 ANC + ENC earbuds in their charging case",
-    href: product2Href("buds-pro-3"),
+    imageAlt: "Buds Pro 3 ANC + ENC wireless earbuds",
+    href: product2Href(
+      "buds-pro-3-wireless-earbuds-anc-enc-noise-reduction-touch-controls-transparent-charging-case-black",
+    ),
     ctaLabel: "Shop Buds Pro 3",
-    features: ["ANC + ENC", "Up to 36H battery", "Bluetooth 5.3", "Touch controls"],
+    features: ["ANC + ENC", "Touch controls", "Transparent case", "Silicone ear tips"],
     gradient:
       "linear-gradient(135deg, #062c40 0%, #0b6f8a 52%, #34b6c4 100%)",
   },
