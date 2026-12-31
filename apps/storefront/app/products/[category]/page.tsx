@@ -26,12 +26,7 @@ import {
   storeAlternatesLanguages,
   CATEGORY_FAQS,
 } from "@/lib/seo-rules";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { ChevronDown } from "lucide-react";
 
 export const revalidate = 300;
 
@@ -51,6 +46,12 @@ export async function generateMetadata(
     types.length ? types : FALLBACK_SHOP_TYPES,
     params.category,
   );
+  // Same check as the page below. Failing here too means bots that get blocking
+  // metadata see a real 404, and no "charger Price in Pakistan" title is built
+  // for a category the store no longer has.
+  if (!shop) {
+    notFound();
+  }
   const name = shop?.name || params.category.replace(/-/g, " ");
   const meta = categorySearchMeta({
     slug: params.category,
@@ -267,18 +268,30 @@ export default async function Products2CategoryPage(
               Expert answers to help you choose the right {title.toLowerCase()} in Pakistan.
             </p>
           </div>
-          <Accordion type="single" collapsible className="w-full space-y-4">
+          {/* Native details/summary keeps every answer in the server HTML,
+              so search engines and AI answer engines can read it (the Radix
+              accordion only rendered the open item). */}
+          <div className="w-full space-y-4">
             {faqs.map((faq, i) => (
-              <AccordionItem key={i} value={`faq-${i}`} className="border border-slate-200 bg-white px-6 rounded-xl shadow-sm data-[state=open]:ring-2 data-[state=open]:ring-primary/20 transition-all">
-                <AccordionTrigger className="text-left text-[17px] font-bold text-slate-800 hover:text-primary hover:no-underline py-5">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-slate-600 text-base leading-relaxed pb-6">
+              <details
+                key={i}
+                className="group border border-slate-200 bg-white px-6 rounded-xl shadow-sm open:ring-2 open:ring-primary/20 transition-all [&_summary::-webkit-details-marker]:hidden"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left">
+                  <h3 className="text-[17px] font-bold text-slate-800 group-hover:text-primary">
+                    {faq.question}
+                  </h3>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180"
+                  />
+                </summary>
+                <div className="pb-6 text-base leading-relaxed text-slate-600">
                   {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
+                </div>
+              </details>
             ))}
-          </Accordion>
+          </div>
         </section>
       )}
     </>
