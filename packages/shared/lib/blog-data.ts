@@ -120,7 +120,7 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
         "Power banks under Rs 5,000 in Pakistan picked by need: built-in cable, magnetic for iPhone, digital display. Real store prices, COD and 1-year warranty.",
     },
     sections: [
-      p("Short answer: for most phones, a 10000mAh, 22.5W power bank with a built-in cable is the best value under Rs 5,000. At Buy n Try that means the ROMOSS PEA10A or the Optimus Prime model. Pick a magnetic one only if you use a recent iPhone and value convenience over speed."),
+      p("Short answer: for most phones, a 10000mAh, 22.5W power bank with a built-in cable is the safest pick under Rs 5,000. At Buy n Try that means the ROMOSS PEA10A or the Optimus Prime model. Pick a magnetic one only if you use a recent iPhone and value convenience over speed."),
       h2("Picks by need (prices on 31 Dec 2026)"),
       bullets(
         "Lowest price with a display: Animal Forest 10000mAh, Rs 2,999.",
