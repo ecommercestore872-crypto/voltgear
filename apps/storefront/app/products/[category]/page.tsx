@@ -275,10 +275,10 @@ export default async function Products2CategoryPage(
             {faqs.map((faq, i) => (
               <details
                 key={i}
-                className="group border border-slate-200 bg-white px-6 rounded-xl shadow-sm open:ring-2 open:ring-primary/20 transition-all [&_summary::-webkit-details-marker]:hidden"
+                className="group border border-slate-200 [&>summary:hover_h3]:text-primary bg-white px-6 rounded-xl shadow-sm open:ring-2 open:ring-primary/20 transition-all [&_summary::-webkit-details-marker]:hidden"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left">
-                  <h3 className="text-[17px] font-bold text-slate-800 group-hover:text-primary">
+                  <h3 className="text-[17px] font-bold text-slate-800">
                     {faq.question}
                   </h3>
                   <ChevronDown
