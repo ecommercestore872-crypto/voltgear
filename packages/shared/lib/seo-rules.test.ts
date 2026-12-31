@@ -22,6 +22,8 @@ import {
   storeAlternatesLanguages,
   websiteStructuredData,
   faqTopic,
+  productOfferLead,
+  productShippingFee,
   mergeFaqsByTopic,
 } from "./seo-rules";
 
@@ -322,5 +324,50 @@ describe("category price wording", () => {
     const facts = { count: 2, min: 1500, max: 4499 };
     assert.match(categoryPriceSentence("Earbuds & Handsfree", facts) ?? "", /^Prices of earbuds and handsfree in Pakistan/);
     assert.equal(categoryPriceFaqs("Earbuds & Handsfree", facts)[0].question, "What is the price of earbuds and handsfree in Pakistan?");
+  });
+});
+
+describe("faqTopic does not mistake other questions for price", () => {
+  it("keeps battery, capacity and delivery-cost questions off the price topic", () => {
+    assert.equal(faqTopic("How much battery life do these earbuds have?"), null);
+    assert.equal(faqTopic("How much mAh do I need?"), null);
+    assert.equal(faqTopic("Does delivery cost extra?"), null);
+    assert.equal(faqTopic("What are the shipping prices?"), null);
+    assert.equal(faqTopic("How much does a power bank cost?"), "price");
+    assert.equal(faqTopic("Earbuds price list"), "price");
+    assert.equal(faqTopic("Can I pay on delivery?"), "cod");
+  });
+  it("keeps the live price FAQ when an admin FAQ asks about battery", () => {
+    const admin = [{ question: "How much battery life do these earbuds have?", answer: "x" }];
+    const gen = [{ question: "What is the price of earbuds in Pakistan?", answer: "y" }];
+    assert.equal(mergeFaqsByTopic(admin, gen).length, 2);
+  });
+});
+
+describe("COD wording follows the COD cap", () => {
+  const facts = { count: 3, min: 2000, max: 18000 };
+  it("names the cap when the top price is above it", () => {
+    assert.match(categoryPriceSentence("Smartwatches", facts, { enabled: true, maxAmount: 15000 })!, /cash on delivery up to Rs 15,000\.$/);
+  });
+  it("says plain cash on delivery when every price is under the cap", () => {
+    assert.match(categoryPriceSentence("Smartwatches", { ...facts, max: 9000 }, { enabled: true, maxAmount: 15000 })!, /in stock and cash on delivery\.$/);
+  });
+  it("product offer line drops COD above the cap or when COD is off", () => {
+    assert.equal(productOfferLead("Watch", 4499, { enabled: true, maxAmount: 15000 }), "Buy Watch in Pakistan for Rs. 4,499. Cash on delivery, 4-5 day delivery.");
+    assert.equal(productOfferLead("Watch", 16999, { enabled: true, maxAmount: 15000 }), "Buy Watch in Pakistan for Rs. 16,999. 4-5 working day delivery.");
+    assert.equal(productOfferLead("Watch", 4499, { enabled: false }), "Buy Watch in Pakistan for Rs. 4,499. 4-5 working day delivery.");
+  });
+});
+
+describe("productShippingFee", () => {
+  const config = { shippingFee: 250, freeShippingThreshold: 5000 };
+  it("is free for free-shipping products and for one item at or above the threshold", () => {
+    assert.equal(productShippingFee(3000, true, config), 0);
+    assert.equal(productShippingFee(5000, false, config), 0);
+    assert.equal(productShippingFee(9499, undefined, config), 0);
+  });
+  it("charges the normal fee below the threshold", () => {
+    assert.equal(productShippingFee(4499, false, config), 250);
+    assert.equal(productShippingFee(4999, false, config), 250);
   });
 });

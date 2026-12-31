@@ -23,7 +23,12 @@ import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
 import { normalizeSettings } from "@/lib/site-config";
 import { imageUrl } from "@/lib/sanity/image";
 import type { Product } from "@/lib/types";
-import { indexSiteUrl, productStructuredData } from "@/lib/seo-rules";
+import {
+  indexSiteUrl,
+  productOfferLead,
+  productShippingFee,
+  productStructuredData,
+} from "@/lib/seo-rules";
 import { SHOPPER_BRAND } from "@/lib/brand";
 import { isPurchasable } from "@/lib/stock";
 import { FALLBACK_SHOP_TYPES, findShopType } from "@/lib/categories";
@@ -65,11 +70,11 @@ export async function generateMetadata(
     seoTitle: product.seoTitle,
   });
 
-  const pricePart =
-    typeof product.price === "number" && product.price > 0
-      ? ` for Rs. ${Math.round(product.price).toLocaleString("en-PK")}`
-      : "";
-  const offerLead = `Buy ${product.name} in Pakistan${pricePart}. Cash on delivery, 4-5 day delivery.`;
+  const metaConfig = normalizeSettings(await loadStorefrontSettings().catch(() => null));
+  const offerLead = productOfferLead(product.name, product.price, {
+    enabled: metaConfig.codEnabled,
+    maxAmount: metaConfig.maxCodAmount,
+  });
   const description = pdpMetaDescription(
     product.shortDescription
       ? `${offerLead} ${product.shortDescription}`
@@ -183,7 +188,7 @@ export default async function Product2Page(
     rating:
       reviewStats.count > 0 ? reviewStats.averageRating : undefined,
     reviewCount: reviewStats.count > 0 ? reviewStats.count : undefined,
-    shippingFee: product.freeShipping ? 0 : config.shippingFee,
+    shippingFee: productShippingFee(product.price, product.freeShipping, config),
     // Order to door is 4 to 5 working days (DELIVERY_TIME_TEXT): 0-1 day handling + 4 days transit.
     transitDays: { min: 4, max: 4 },
   });

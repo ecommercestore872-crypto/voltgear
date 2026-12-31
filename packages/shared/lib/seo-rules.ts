@@ -641,21 +641,56 @@ function rs(n: number): string {
   return `Rs ${n.toLocaleString("en-PK")}`;
 }
 
-/** One answer-first sentence for the hub intro and meta description. */
 /** "Earbuds & Handsfree" -> "earbuds and handsfree", for use inside a sentence. */
 function spokenCategory(name: string): string {
   return name.toLowerCase().replace(/\s*&\s*/g, " and ").trim();
 }
 
+type CodSetting = boolean | { enabled: boolean; maxAmount?: number | null };
+
+function codParts(cod: CodSetting): { enabled: boolean; cap: number | null } {
+  if (typeof cod === "boolean") return { enabled: cod, cap: null };
+  const cap = typeof cod.maxAmount === "number" && cod.maxAmount > 0 ? cod.maxAmount : null;
+  return { enabled: cod.enabled, cap };
+}
+
+/** One answer-first sentence for the hub intro and meta description. */
 export function categoryPriceSentence(
   name: string,
   facts: { count: number; min: number; max: number } | null,
-  codEnabled = true,
+  cod: CodSetting = true,
 ): string | null {
   if (!facts) return null;
   const range = facts.min === facts.max ? `are ${rs(facts.min)}` : `start from ${rs(facts.min)} and go up to ${rs(facts.max)}`;
-  const cod = codEnabled ? " and cash on delivery" : "";
-  return `Prices of ${spokenCategory(name)} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock${cod}.`;
+  const { enabled, cap } = codParts(cod);
+  // Above the COD cap checkout asks for an advance, so say where cash on delivery stops.
+  const codText = !enabled ? "" : cap !== null && facts.max > cap ? ` and cash on delivery up to ${rs(cap)}` : " and cash on delivery";
+  return `Prices of ${spokenCategory(name)} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock${codText}.`;
+}
+
+/** Product page offer line: says cash on delivery only when checkout will offer it for this price. */
+export function productOfferLead(
+  name: string,
+  price: number | null | undefined,
+  cod: { enabled: boolean; maxAmount?: number | null },
+): string {
+  const hasPrice = typeof price === "number" && price > 0;
+  const pricePart = hasPrice ? ` for Rs. ${Math.round(price).toLocaleString("en-PK")}` : "";
+  const { enabled, cap } = codParts(cod);
+  const codOk = enabled && (cap === null || !hasPrice || price <= cap);
+  return `Buy ${name} in Pakistan${pricePart}. ${codOk ? "Cash on delivery, 4-5 day delivery." : "4-5 working day delivery."}`;
+}
+
+/** Delivery fee a one-item order of this product pays at checkout. */
+export function productShippingFee(
+  price: number,
+  freeShipping: boolean | undefined,
+  config: { shippingFee: number; freeShippingThreshold: number },
+): number {
+  if (freeShipping) return 0;
+  // Same rule as checkout: merchandise at or above the threshold ships free.
+  if (price >= config.freeShippingThreshold) return 0;
+  return config.shippingFee;
 }
 
 /** Price and buying questions people ask about a category, answered from live catalog data. */
@@ -669,7 +704,7 @@ export function categoryPriceFaqs(
   const faqs = [
     {
       question: `What is the price of ${lower} in Pakistan?`,
-      answer: `${categoryPriceSentence(name, facts, cod.enabled)} Each product page shows the current price in PKR before you order.`,
+      answer: `${categoryPriceSentence(name, facts, cod)} Each product page shows the current price in PKR before you order.`,
     },
   ];
   // Only claim COD when the store setting says it is on.
@@ -686,8 +721,10 @@ export function categoryPriceFaqs(
 /** Which shared topic a FAQ question covers, so two FAQs never answer the same thing. */
 export function faqTopic(question: string): "cod" | "price" | null {
   const q = question.toLowerCase();
-  if (/cash on delivery|\bcod\b/.test(q)) return "cod";
-  if (/\b(price|prices|cost|how much)\b/.test(q)) return "price";
+  if (/cash on delivery|\bcod\b|pay on delivery|cash payment|pay (the rider )?in cash/.test(q)) return "cod";
+  // Only questions about the product price; "how much battery" or "delivery cost" are other topics.
+  if (/\b(delivery|shipping)\b/.test(q)) return null;
+  if (/\bprices?\b|\bprice list\b/.test(q) || /\bhow much (is|are|does|do)\b[^?]*\bcosts?\b/.test(q)) return "price";
   return null;
 }
 

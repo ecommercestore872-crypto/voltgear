@@ -64,7 +64,10 @@ export async function generateMetadata(
   const priceSentence = categoryPriceSentence(
     name,
     categoryPriceFacts(listed.filter((p) => p.category === params.category)),
-    normalizeSettings(metaSettings).codEnabled,
+    (() => {
+      const c = normalizeSettings(metaSettings);
+      return { enabled: c.codEnabled, maxAmount: c.maxCodAmount };
+    })(),
   );
   const seo = resolveCategorySeo(shop, {
     title: meta.title,
@@ -130,7 +133,10 @@ export default async function Products2CategoryPage(
     faq: CATEGORY_FAQS[params.category] || [],
   });
   const priceFacts = categoryPriceFacts(categoryProducts);
-  const priceSentence = categoryPriceSentence(title, priceFacts, config.codEnabled);
+  const priceSentence = categoryPriceSentence(title, priceFacts, {
+    enabled: config.codEnabled,
+    maxAmount: config.maxCodAmount,
+  });
   const faqs = mergeFaqsByTopic(
     seo.faq,
     categoryPriceFaqs(title, priceFacts, {
@@ -209,7 +215,7 @@ export default async function Products2CategoryPage(
             {title} price list in Pakistan ({checkedOn})
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            Current Buy n Try prices in PKR, lowest first. Tap a product for specs, photos and reviews.
+            Current Buy n Try prices in PKR, lowest first. Tap a product for specs and photos.
           </p>
           <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
             <table className="w-full text-left text-sm">
