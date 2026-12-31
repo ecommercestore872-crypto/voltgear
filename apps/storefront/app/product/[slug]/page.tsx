@@ -184,8 +184,8 @@ export default async function Product2Page(
       reviewStats.count > 0 ? reviewStats.averageRating : undefined,
     reviewCount: reviewStats.count > 0 ? reviewStats.count : undefined,
     shippingFee: product.freeShipping ? 0 : config.shippingFee,
-    // Same window the page shows (DELIVERY_TIME_TEXT): 4 to 5 working days.
-    transitDays: { min: 4, max: 5 },
+    // Order to door is 4 to 5 working days (DELIVERY_TIME_TEXT): 0-1 day handling + 4 days transit.
+    transitDays: { min: 4, max: 4 },
   });
 
   const breadcrumbJsonLd = {

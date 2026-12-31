@@ -286,5 +286,9 @@ describe("category price facts", () => {
     assert.equal(faqs[0].question, "What is the price of power banks in Pakistan?");
     assert.match(faqs[1].answer, /cash/);
     assert.deepEqual(categoryPriceFaqs("Power Banks", null), []);
+    const noCod = categoryPriceFaqs("Power Banks", facts, { enabled: false });
+    assert.equal(noCod.length, 1);
+    assert.doesNotMatch(noCod[0].answer, /cash on delivery/);
+    assert.match(categoryPriceFaqs("Power Banks", facts, { enabled: true, maxAmount: 50000 })[1].answer, /up to Rs 50,000/);
   });
 });

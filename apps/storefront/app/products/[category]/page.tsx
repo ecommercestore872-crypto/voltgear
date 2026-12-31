@@ -56,10 +56,14 @@ export async function generateMetadata(
     name,
     description: shop?.description,
   });
-  const listed = await fetchCatalogProductsByCategory(params.category).catch(() => [] as Product[]);
+  const [listed, metaSettings] = await Promise.all([
+    fetchCatalogProductsByCategory(params.category).catch(() => [] as Product[]),
+    loadStorefrontSettings().catch(() => null),
+  ]);
   const priceSentence = categoryPriceSentence(
     name,
     categoryPriceFacts(listed.filter((p) => p.category === params.category)),
+    normalizeSettings(metaSettings).codEnabled,
   );
   const seo = resolveCategorySeo(shop, {
     title: meta.title,
@@ -125,11 +129,14 @@ export default async function Products2CategoryPage(
     faq: CATEGORY_FAQS[params.category] || [],
   });
   const priceFacts = categoryPriceFacts(categoryProducts);
-  const priceSentence = categoryPriceSentence(title, priceFacts);
+  const priceSentence = categoryPriceSentence(title, priceFacts, config.codEnabled);
   const seenQuestions = new Set(seo.faq.map((f) => f.question.trim().toLowerCase()));
   const faqs = [
     ...seo.faq,
-    ...categoryPriceFaqs(title, priceFacts).filter(
+    ...categoryPriceFaqs(title, priceFacts, {
+      enabled: config.codEnabled,
+      maxAmount: config.maxCodAmount ?? undefined,
+    }).filter(
       (f) => !seenQuestions.has(f.question.toLowerCase()),
     ),
   ];

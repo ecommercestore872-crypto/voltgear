@@ -40,7 +40,7 @@ function guide(
 
 export const FALLBACK_BLOG_POSTS: Page[] = [
   guide({
-    title: "Transformers power bank in Pakistan: Optimus Prime vs Bumblebee",
+    title: "Transformers power bank in Pakistan (2027): Optimus Prime vs Bumblebee",
     slug: "transformers-power-bank-pakistan-optimus-prime-vs-bumblebee",
     publishedAt: "2026-12-31T08:00:00Z",
     author: "Buy n Try editors",
@@ -64,19 +64,19 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
       bullets(
         "Capacity: both 10000mAh, about one to two full charges for most phones.",
         "Fast charging: both up to 22.5W when the phone and cable support it.",
-        "Cables: Optimus Prime has built-in Type-C and iPhone (Lightning) cables. Bumblebee uses a Type-C port.",
+        "Cables: Optimus Prime has built-in Type-C and iPhone cables. Bumblebee uses a Type-C port.",
         "Price at Buy n Try on 31 Dec 2026: Rs 4,499 each, free delivery, cash on delivery.",
-        "Warranty: the store's 1-year warranty and 7-day replacement for faulty items apply to both."
+        "Warranty: the store's 1-year warranty applies to both, and faulty items are replaced as the replacement policy describes."
       ),
       shop("Optimus Prime power bank", "/product/transformers-optimus-prime-power-bank-10000mah-22-5w-built-in-type-c-iphone-cable"),
       shop("Bumblebee power bank", "/product/bumblebee-n-b-e-2-b-127-10000mah-power-bank-22-5w-fast-charging-type-c-unique-robot-design"),
       h2("Which one for iPhone users"),
-      p("Optimus Prime is the easier pick for iPhone owners on Lightning, because the cable is already attached. For an iPhone 15 or newer with USB-C, either works, and the choice comes down to looks."),
+      p("Optimus Prime is the easier pick for iPhone owners, because the iPhone cable is already attached. For an iPhone 15 or newer with USB-C, either works, and the choice comes down to looks."),
       h2("What to check when the rider arrives"),
       bullets(
-        "Press the button and check the power indicator lights up.",
+        "Check that the power bank turns on.",
         "Plug in your phone with the built-in or your own cable and confirm it starts charging.",
-        "Keep the box: a functionality fault can be reported within 7 days for a replacement."
+        "Keep the box and accessories: a wrong or damaged item should be reported within 24 hours, and a functionality fault within 7 days, for a replacement."
       ),
       h2("Prices change"),
       p("The prices above were checked on the store on 31 December 2026. The product page always shows the current price, and the power bank price list on the category page is updated automatically."),
@@ -90,7 +90,7 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
         {
           question: "Does the Optimus Prime power bank work with iPhone?",
           answer:
-            "Yes. It has a built-in iPhone (Lightning) cable and a built-in Type-C cable, so it charges older and newer iPhones and Android phones.",
+            "Yes. It has a built-in iPhone cable and a built-in Type-C cable, so it can charge iPhones and Type-C Android phones.",
         },
         {
           question: "Can I order a Transformers power bank with cash on delivery?",
@@ -154,7 +154,7 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
         {
           question: "Do these power banks come with a warranty?",
           answer:
-            "Yes. Buy n Try gives a 1-year warranty and replaces faulty items reported within 7 days of delivery. There are no returns for a change of mind.",
+            "Yes. Buy n Try gives a 1-year warranty. Report a wrong or damaged item within 24 hours and a functionality fault within 7 days for a replacement. There are no returns for a change of mind.",
         }
       ),
     ],
@@ -166,7 +166,7 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
     author: "Buy n Try editors",
     coverImage: "/blog/cover-smartwatch.webp",
     excerpt:
-      "Ladies smartwatches at Buy n Try cost Rs 3,199 to Rs 5,300 (31 Dec 2026). How the Langsfit M10 Pro, Mi Ni ZW10 and Kalobee SK6 differ on size, screen and straps.",
+      "Ladies smartwatches at Buy n Try cost Rs 3,199 to Rs 5,300 (31 Dec 2026). How the Langsfit M10 Pro, Mi Ni ZW10 and Kalobee SK6 differ on design, screen and straps.",
     keywords: [
       "ladies smart watch price in pakistan",
       "smart watch for girls pakistan",
@@ -176,13 +176,13 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
     seo: {
       title: "Ladies Smart Watch Price in Pakistan: Best Picks (2027)",
       description:
-        "Ladies smartwatch price in Pakistan from Rs 3,199. Compare Langsfit M10 Pro, Mi Ni ZW10 and Kalobee SK6 on size, screen and straps. COD and 1-year warranty.",
+        "Ladies smartwatch price in Pakistan from Rs 3,199. Compare Langsfit M10 Pro, Mi Ni ZW10 and Kalobee SK6 on design, screen and straps. COD and 1-year warranty.",
     },
     sections: [
-      p("Short answer: the Langsfit M10 Pro is the best value ladies smartwatch at Buy n Try at Rs 3,199, with metal and silicone straps in the box. Choose the Kalobee Watch4 Mini SK6 at Rs 5,300 if you want a Super AMOLED screen and three straps. Prices were checked on 31 December 2026."),
+      p("Short answer: the Langsfit M10 Pro is the lowest priced ladies smartwatch at Buy n Try at Rs 3,199, with metal and silicone straps in the box. Choose the Kalobee Watch4 Mini SK6 at Rs 5,300 if you want a Super AMOLED screen and three straps. Prices were checked on 31 December 2026."),
       h2("The three picks"),
       bullets(
-        "Langsfit M10 Pro, Rs 3,199: metal and silicone straps, the most reviewed ladies watch in the store.",
+        "Langsfit M10 Pro, Rs 3,199: metal and silicone straps in the box.",
         "Mi Ni ZW10 DO Diamond Series, Rs 4,999: compact Diamond Series design.",
         "Kalobee Watch4 Mini SK6, Rs 5,300: Super AMOLED display and three interchangeable straps."
       ),
@@ -205,7 +205,7 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
         {
           question: "Which ladies smartwatch is best for daily use?",
           answer:
-            "The Langsfit M10 Pro is a good daily pick for its price and two strap types. The Kalobee SK6 suits people who want a brighter AMOLED screen.",
+            "The Langsfit M10 Pro suits daily use for its price and two strap types. The Kalobee SK6 suits people who want a brighter AMOLED screen.",
         },
         {
           question: "Is cash on delivery available on smartwatches?",

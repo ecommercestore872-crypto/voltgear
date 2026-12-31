@@ -154,7 +154,7 @@ export async function GadgetPdpDeferred({
         <div className="flex flex-wrap gap-3">
           {exploreLinks.map((link) => (
             <Link
-              key={link.name}
+              key={link.path}
               href={link.path}
               className="rounded-full border border-[var(--g-line)] bg-[var(--g-white)] px-4 py-2 text-sm font-medium text-[var(--g-charcoal)] transition-colors hover:border-[var(--g-forest)] hover:bg-[var(--g-forest)] hover:text-white"
             >

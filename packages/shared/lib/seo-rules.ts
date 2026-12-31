@@ -645,27 +645,35 @@ function rs(n: number): string {
 export function categoryPriceSentence(
   name: string,
   facts: { count: number; min: number; max: number } | null,
+  codEnabled = true,
 ): string | null {
   if (!facts) return null;
   const range = facts.min === facts.max ? `are ${rs(facts.min)}` : `start from ${rs(facts.min)} and go up to ${rs(facts.max)}`;
-  return `Prices of ${name.toLowerCase()} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock and cash on delivery.`;
+  const cod = codEnabled ? " and cash on delivery" : "";
+  return `Prices of ${name.toLowerCase()} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock${cod}.`;
 }
 
 /** Price and buying questions people ask about a category, answered from live catalog data. */
 export function categoryPriceFaqs(
   name: string,
   facts: { count: number; min: number; max: number } | null,
+  cod: { enabled: boolean; maxAmount?: number } = { enabled: true },
 ): { question: string; answer: string }[] {
   if (!facts) return [];
   const lower = name.toLowerCase();
-  return [
+  const faqs = [
     {
       question: `What is the price of ${lower} in Pakistan?`,
-      answer: `${categoryPriceSentence(name, facts)} Each product page shows the current price in PKR before you order.`,
-    },
-    {
-      question: `Can I order ${lower} with cash on delivery?`,
-      answer: `Yes. Every order at ${SHOPPER_BRAND.spokenName} can be paid in cash to the rider. Delivery takes ${DELIVERY_TIME_TEXT}, and the delivery charge, if any, is shown at checkout.`,
+      answer: `${categoryPriceSentence(name, facts, cod.enabled)} Each product page shows the current price in PKR before you order.`,
     },
   ];
+  // Only claim COD when the store setting says it is on.
+  if (cod.enabled) {
+    const cap = cod.maxAmount && cod.maxAmount > 0 ? ` on orders up to ${rs(cod.maxAmount)}` : "";
+    faqs.push({
+      question: `Can I order ${lower} with cash on delivery?`,
+      answer: `Yes. You can pay the rider in cash${cap}. Delivery takes ${DELIVERY_TIME_TEXT}, and the delivery charge, if any, is shown at checkout.`,
+    });
+  }
+  return faqs;
 }
