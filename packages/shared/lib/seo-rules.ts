@@ -642,6 +642,11 @@ function rs(n: number): string {
 }
 
 /** One answer-first sentence for the hub intro and meta description. */
+/** "Earbuds & Handsfree" -> "earbuds and handsfree", for use inside a sentence. */
+function spokenCategory(name: string): string {
+  return name.toLowerCase().replace(/\s*&\s*/g, " and ").trim();
+}
+
 export function categoryPriceSentence(
   name: string,
   facts: { count: number; min: number; max: number } | null,
@@ -650,7 +655,7 @@ export function categoryPriceSentence(
   if (!facts) return null;
   const range = facts.min === facts.max ? `are ${rs(facts.min)}` : `start from ${rs(facts.min)} and go up to ${rs(facts.max)}`;
   const cod = codEnabled ? " and cash on delivery" : "";
-  return `Prices of ${name.toLowerCase()} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock${cod}.`;
+  return `Prices of ${spokenCategory(name)} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock${cod}.`;
 }
 
 /** Price and buying questions people ask about a category, answered from live catalog data. */
@@ -660,7 +665,7 @@ export function categoryPriceFaqs(
   cod: { enabled: boolean; maxAmount?: number } = { enabled: true },
 ): { question: string; answer: string }[] {
   if (!facts) return [];
-  const lower = name.toLowerCase();
+  const lower = spokenCategory(name);
   const faqs = [
     {
       question: `What is the price of ${lower} in Pakistan?`,

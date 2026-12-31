@@ -316,3 +316,11 @@ describe("mergeFaqsByTopic", () => {
     assert.equal(mergeFaqsByTopic(admin, gen).length, 3);
   });
 });
+
+describe("category price wording", () => {
+  it("reads '&' as 'and' inside sentences and questions", () => {
+    const facts = { count: 2, min: 1500, max: 4499 };
+    assert.match(categoryPriceSentence("Earbuds & Handsfree", facts) ?? "", /^Prices of earbuds and handsfree in Pakistan/);
+    assert.equal(categoryPriceFaqs("Earbuds & Handsfree", facts)[0].question, "What is the price of earbuds and handsfree in Pakistan?");
+  });
+});
