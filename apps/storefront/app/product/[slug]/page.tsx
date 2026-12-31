@@ -23,9 +23,23 @@ import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
 import { normalizeSettings } from "@/lib/site-config";
 import { imageUrl } from "@/lib/sanity/image";
 import type { Product } from "@/lib/types";
-import { indexSiteUrl, productStructuredData } from "@/lib/seo-rules";
+import {
+  indexSiteUrl,
+  productOfferLead,
+  productShippingFee,
+  productStructuredData,
+} from "@/lib/seo-rules";
 import { SHOPPER_BRAND } from "@/lib/brand";
 import { isPurchasable } from "@/lib/stock";
+import { FALLBACK_SHOP_TYPES, findShopType } from "@/lib/categories";
+
+/** Search snippets cut near 160 characters; end on a word, not mid-word. */
+function pdpMetaDescription(text: string): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= 160) return clean;
+  const cut = clean.slice(0, 157);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,.;:\s]+$/, "")}...`;
+}
 
 export const revalidate = 300;
 
@@ -56,14 +70,16 @@ export async function generateMetadata(
     seoTitle: product.seoTitle,
   });
 
-  const pricePart =
-    typeof product.price === "number" && product.price > 0
-      ? ` for Rs. ${Math.round(product.price).toLocaleString("en-PK")}`
-      : "";
-  const offerLead = `Buy ${product.name} in Pakistan${pricePart}. Cash on delivery, 4-5 day delivery.`;
-  const description = product.shortDescription
-    ? `${offerLead} ${product.shortDescription}`
-    : `${offerLead} See specs and details at Buy n Try.`;
+  const metaConfig = normalizeSettings(await loadStorefrontSettings().catch(() => null));
+  const offerLead = productOfferLead(product.name, product.price, {
+    enabled: metaConfig.codEnabled,
+    maxAmount: metaConfig.maxCodAmount,
+  });
+  const description = pdpMetaDescription(
+    product.shortDescription
+      ? `${offerLead} ${product.shortDescription}`
+      : `${offerLead} See specs and details at Buy n Try.`,
+  );
   const siteUrl = indexSiteUrl();
   const url = `${siteUrl}/product/${product.slug}`;
   const firstImg = product.images?.[0]
@@ -88,6 +104,13 @@ export async function generateMetadata(
       description,
       url,
       images: firstImg ? [{ url: firstImg }] : undefined,
+    },
+    // Without this the layout's store-wide card text shows on shared product links.
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: firstImg ? [firstImg] : undefined,
     },
     alternates: {
       canonical: url,
@@ -138,6 +161,13 @@ export default async function Product2Page(
   const productImg = product.images?.[0]
     ? imageUrl(product.images[0], { w: 800 })
     : undefined;
+  const productImgs = (product.images ?? [])
+    .slice(0, 6)
+    .map((img) => imageUrl(img, { w: 800 }))
+    .filter((src): src is string => Boolean(src));
+  const categoryName =
+    findShopType(FALLBACK_SHOP_TYPES, product.category)?.name ??
+    product.category.replace(/-/g, " ");
 
   const prodDesc =
     product.shortDescription || `Buy ${product.name} in Pakistan at Buy n Try.`;
@@ -147,7 +177,8 @@ export default async function Product2Page(
     description: prodDesc,
     url: `${siteUrl}/product/${product.slug}`,
     image: productImg,
-    category: product.category,
+    images: productImgs,
+    category: categoryName,
     price: product.price,
     currency: config.currency || "PKR",
     inStock: product.stockStatus !== "out-of-stock",
@@ -157,7 +188,9 @@ export default async function Product2Page(
     rating:
       reviewStats.count > 0 ? reviewStats.averageRating : undefined,
     reviewCount: reviewStats.count > 0 ? reviewStats.count : undefined,
-    shippingFee: product.freeShipping ? 0 : config.shippingFee,
+    shippingFee: productShippingFee(product.price, product.freeShipping, config),
+    // Order to door is 4 to 5 working days (DELIVERY_TIME_TEXT): 0-1 day handling + 4 days transit.
+    transitDays: { min: 4, max: 4 },
   });
 
   const breadcrumbJsonLd = {
@@ -173,7 +206,7 @@ export default async function Product2Page(
       {
         "@type": "ListItem",
         position: 2,
-        name: product.category,
+        name: categoryName,
         item: `${siteUrl}${products2Href(product.category)}`,
       },
       {

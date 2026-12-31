@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { StorefrontLink as Link } from "@/components/navigation/storefront-link";
 import { Suspense } from "react";
 
 import { GadgetShopCatalogClient } from "@/components/gadget/gadget-shop-catalog-client";
@@ -14,6 +15,10 @@ import type { Product } from "@/lib/types";
 import { resolveCategorySeo } from "@/lib/onpage-seo";
 import {
   categoryHubCopy,
+  categoryPriceFacts,
+  categoryPriceFaqs,
+  mergeFaqsByTopic,
+  categoryPriceSentence,
   categoryRelatedGuide,
   categorySearchMeta,
   categoryStructuredData,
@@ -52,9 +57,20 @@ export async function generateMetadata(
     name,
     description: shop?.description,
   });
+  const [listed, metaSettings] = await Promise.all([
+    fetchCatalogProductsByCategory(params.category).catch(() => [] as Product[]),
+    loadStorefrontSettings().catch(() => null),
+  ]);
+  const metaConfig = normalizeSettings(metaSettings);
+  const priceSentence = categoryPriceSentence(
+    name,
+    categoryPriceFacts(listed.filter((p) => p.category === params.category)),
+    { enabled: metaConfig.codEnabled, maxAmount: metaConfig.maxCodAmount },
+  );
   const seo = resolveCategorySeo(shop, {
     title: meta.title,
-    description: meta.description,
+    // A real "from Rs N" line is what wins clicks on price searches; admin text still overrides.
+    description: priceSentence && priceSentence.length <= 160 ? priceSentence : meta.description,
     intro: "",
     faq: [],
   });
@@ -71,6 +87,11 @@ export async function generateMetadata(
       title: seo.title,
       description: seo.description,
       type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.title,
+      description: seo.description,
     },
   };
 }
@@ -109,14 +130,35 @@ export default async function Products2CategoryPage(
     intro: hubCopy,
     faq: CATEGORY_FAQS[params.category] || [],
   });
-  const faqs = seo.faq;
+  const priceFacts = categoryPriceFacts(categoryProducts);
+  const priceSentence = categoryPriceSentence(title, priceFacts, {
+    enabled: config.codEnabled,
+    maxAmount: config.maxCodAmount,
+  });
+  const faqs = mergeFaqsByTopic(
+    seo.faq,
+    categoryPriceFaqs(title, priceFacts, {
+      enabled: config.codEnabled,
+      maxAmount: config.maxCodAmount,
+    }),
+  );
+  const intro = priceSentence ? `${priceSentence} ${seo.intro}`.trim() : seo.intro;
+  const priceList = categoryProducts
+    .filter((p) => Number(p.price) > 0)
+    .slice()
+    .sort((a, b) => Number(a.price) - Number(b.price));
+  const checkedOn = new Date().toLocaleDateString("en-PK", {
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Karachi",
+  });
   const structured = categoryStructuredData({
     faqs,
     siteUrl: indexSiteUrl(),
     name: title,
     path: `/products/${params.category}`,
     slug: params.category,
-    description: seo.intro,
+    description: intro,
     items: categoryProducts.slice(0, 20).map((product) => ({
       name: product.name,
       path: `/product/${product.slug}`,
@@ -143,7 +185,7 @@ export default async function Products2CategoryPage(
         <Suspense fallback={null}>
           <GadgetShopCatalogClient
             title={seo.h1 ?? title}
-            description={seo.intro}
+            description={intro}
             products={products}
             shopTypes={shopTypes}
             activeCategory={params.category}
@@ -158,6 +200,54 @@ export default async function Products2CategoryPage(
           />
         </Suspense>
       </div>
+
+      {priceList.length > 0 && (
+        <section
+          className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 lg:px-8"
+          aria-labelledby="price-list-heading"
+        >
+          <h2
+            id="price-list-heading"
+            className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"
+          >
+            {title} price list in Pakistan ({checkedOn})
+          </h2>
+          <p className="mt-2 text-sm text-slate-600">
+            Current Buy n Try prices in PKR, lowest first. Tap a product for specs and photos.
+          </p>
+          <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-slate-700">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">Product</th>
+                  <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">Price</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Availability</th>
+                </tr>
+              </thead>
+              <tbody>
+                {priceList.map((p) => (
+                  <tr key={p._id} className="border-t border-slate-100">
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/product/${p.slug}`}
+                        className="font-medium text-slate-900 underline-offset-2 hover:underline"
+                      >
+                        {p.name}
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-slate-900">
+                      Rs {Math.round(Number(p.price)).toLocaleString("en-PK")}
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {p.stockStatus === "out-of-stock" ? "Out of stock" : "In stock"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {seo.guide.length > 0 && (
         <section className="mx-auto max-w-4xl space-y-4 px-4 py-12 text-base leading-relaxed text-slate-600 sm:px-6 lg:px-8">

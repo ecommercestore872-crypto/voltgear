@@ -40,6 +40,182 @@ function guide(
 
 export const FALLBACK_BLOG_POSTS: Page[] = [
   guide({
+    title: "Transformers power bank in Pakistan (2027): Optimus Prime vs Bumblebee",
+    slug: "transformers-power-bank-pakistan-optimus-prime-vs-bumblebee",
+    publishedAt: "2026-12-31T08:00:00Z",
+    author: "Buy n Try editors",
+    coverImage: "/blog/cover-power-bank.webp",
+    excerpt:
+      "Both Transformers power banks at Buy n Try are 10000mAh and 22.5W and cost Rs 4,499 (31 Dec 2026). The real difference is cables: Optimus Prime has built-in Type-C and iPhone cables.",
+    keywords: [
+      "transformers power bank price in pakistan",
+      "optimus prime power bank",
+      "bumblebee power bank",
+      "transformers power bank 10000mah",
+    ],
+    seo: {
+      title: "Transformers Power Bank in Pakistan: Optimus vs Bumblebee",
+      description:
+        "Optimus Prime vs Bumblebee power bank in Pakistan: both 10000mAh, 22.5W, Rs 4,499 with free delivery and COD. Which one to pick for iPhone or Android.",
+    },
+    sections: [
+      p("Short answer: pick the Optimus Prime power bank if you want built-in cables, and the Bumblebee N.B.E.2 B-127 if you prefer its design and already carry your own cable. Both hold 10000mAh, charge at up to 22.5W and were Rs 4,499 with free delivery at Buy n Try on 31 December 2026."),
+      h2("Side by side"),
+      bullets(
+        "Capacity: both 10000mAh, about one to two full charges for most phones.",
+        "Fast charging: both up to 22.5W when the phone and cable support it.",
+        "Cables: Optimus Prime has built-in Type-C and iPhone cables. Bumblebee uses a Type-C port.",
+        "Price at Buy n Try on 31 Dec 2026: Rs 4,499 each, free delivery, cash on delivery.",
+        "Warranty: the store's 1-year warranty applies to both, and faulty items are replaced as the replacement policy describes."
+      ),
+      shop("Optimus Prime power bank", "/product/transformers-optimus-prime-power-bank-10000mah-22-5w-built-in-type-c-iphone-cable"),
+      shop("Bumblebee power bank", "/product/bumblebee-n-b-e-2-b-127-10000mah-power-bank-22-5w-fast-charging-type-c-unique-robot-design"),
+      h2("Which one for iPhone users"),
+      p("Optimus Prime is the easier pick for iPhone owners, because the iPhone cable is already attached. For an iPhone 15 or newer with USB-C, either works, and the choice comes down to looks."),
+      h2("What to check when the rider arrives"),
+      bullets(
+        "Check that the power bank turns on.",
+        "Plug in your phone with the built-in or your own cable and confirm it starts charging.",
+        "Keep the box and accessories: a wrong or damaged item should be reported within 24 hours, and a functionality fault within 7 days, for a replacement."
+      ),
+      h2("Prices change"),
+      p("The prices above were checked on the store on 31 December 2026. The product page always shows the current price, and the power bank price list on the category page is updated automatically."),
+      shop("All power banks and prices", "/products/power-bank"),
+      faq(
+        {
+          question: "What is the price of the Transformers power bank in Pakistan?",
+          answer:
+            "At Buy n Try, the Optimus Prime and Bumblebee 10000mAh power banks were Rs 4,499 each with free delivery on 31 December 2026. Check the product page for the current price.",
+        },
+        {
+          question: "Does the Optimus Prime power bank work with iPhone?",
+          answer:
+            "Yes. It has a built-in iPhone cable and a built-in Type-C cable, so it can charge iPhones and Type-C Android phones.",
+        },
+        {
+          question: "Can I order a Transformers power bank with cash on delivery?",
+          answer:
+            "Yes. Both are available with cash on delivery across Pakistan, and delivery takes 4 to 5 working days.",
+        }
+      ),
+    ],
+  }),
+  guide({
+    title: "Best power bank under Rs 5,000 in Pakistan (2027)",
+    slug: "best-power-bank-under-5000-pakistan",
+    publishedAt: "2026-12-31T09:00:00Z",
+    author: "Buy n Try editors",
+    coverImage: "/blog/cover-power-bank.webp",
+    excerpt:
+      "Most power banks at Buy n Try cost under Rs 5,000. Here is which one fits a cable, magnetic or display need, with prices checked on 31 December 2026.",
+    keywords: [
+      "best power bank under 5000 in pakistan",
+      "power bank price in pakistan",
+      "10000mah power bank price in pakistan",
+      "magnetic power bank pakistan",
+    ],
+    seo: {
+      title: "Best Power Bank Under Rs 5,000 in Pakistan (2027)",
+      description:
+        "Power banks under Rs 5,000 in Pakistan picked by need: built-in cable, magnetic for iPhone, digital display. Real store prices, COD and 1-year warranty.",
+    },
+    sections: [
+      p("Short answer: for most phones, a 10000mAh, 22.5W power bank with a built-in cable is the safest pick under Rs 5,000. At Buy n Try that means the ROMOSS PEA10A or the Optimus Prime model. Pick a magnetic one only if you use a recent iPhone and value convenience over speed."),
+      h2("Picks by need (prices on 31 Dec 2026)"),
+      bullets(
+        "Lowest price with a display: Animal Forest 10000mAh, Rs 2,999.",
+        "Built-in cables, everyday use: ROMOSS PHC10 10000mAh, Rs 3,499, and ROMOSS PEA10A 22.5W, Rs 3,999.",
+        "22.5W fast charging: NOHON 10000mAh 22.5W, Rs 3,999.",
+        "Magnetic for iPhone: KINYO Series 9 5000mAh, Rs 3,000, and ROMOSS WMS10 10000mAh magnetic, Rs 4,999.",
+        "More capacity: ROMOSS 20000mAh 22.5W, Rs 4,199.",
+        "Character design: Optimus Prime and Bumblebee 10000mAh, Rs 4,499 each with free delivery."
+      ),
+      shop("See the live power bank price list", "/products/power-bank"),
+      h2("How to choose in 30 seconds"),
+      bullets(
+        "One phone, one day away from a socket: 10000mAh is enough.",
+        "Travel or two devices: 20000mAh.",
+        "Fast charging only works when the power bank, the cable and the phone all support it.",
+        "Magnetic power banks charge slower and run warmer than a cable."
+      ),
+      h2("Why the real capacity is lower than the label"),
+      p("The mAh on the box is measured at the battery cell's own voltage. After conversion to your phone's charging voltage, you usually get around 60 to 70 percent of the label as real charge. That is normal and applies to every brand."),
+      faq(
+        {
+          question: "Which is the best power bank under Rs 5,000 in Pakistan?",
+          answer:
+            "For most people, a 10000mAh 22.5W power bank with a built-in cable, such as the ROMOSS PEA10A (Rs 3,999 at Buy n Try on 31 Dec 2026). Choose a magnetic model only for convenience on a recent iPhone.",
+        },
+        {
+          question: "How many times does a 10000mAh power bank charge a phone?",
+          answer:
+            "Usually one to two full charges for a phone with a 4000 to 5000mAh battery, because some energy is lost in conversion.",
+        },
+        {
+          question: "Do these power banks come with a warranty?",
+          answer:
+            "Yes. Buy n Try gives a 1-year warranty. Report a wrong or damaged item within 24 hours and a functionality fault within 7 days for a replacement. There are no returns for a change of mind.",
+        }
+      ),
+    ],
+  }),
+  guide({
+    title: "Best ladies smartwatch in Pakistan (2027): price and picks",
+    slug: "best-ladies-smartwatch-pakistan",
+    publishedAt: "2026-12-31T10:00:00Z",
+    author: "Buy n Try editors",
+    coverImage: "/blog/cover-smartwatch.webp",
+    excerpt:
+      "Ladies smartwatches at Buy n Try cost Rs 3,199 to Rs 5,300 (31 Dec 2026). How the Langsfit M10 Pro, Mi Ni ZW10 and Kalobee SK6 differ on design, screen and straps.",
+    keywords: [
+      "ladies smart watch price in pakistan",
+      "smart watch for girls pakistan",
+      "best ladies smartwatch",
+      "m10 pro ladies smartwatch",
+    ],
+    seo: {
+      title: "Ladies Smart Watch Price in Pakistan: Best Picks (2027)",
+      description:
+        "Ladies smartwatch price in Pakistan from Rs 3,199. Compare Langsfit M10 Pro, Mi Ni ZW10 and Kalobee SK6 on design, screen and straps. COD and 1-year warranty.",
+    },
+    sections: [
+      p("Short answer: the Langsfit M10 Pro is the lowest priced ladies smartwatch at Buy n Try at Rs 3,199, with metal and silicone straps in the box. Choose the Kalobee Watch4 Mini SK6 at Rs 5,300 if you want a Super AMOLED screen and three straps. Prices were checked on 31 December 2026."),
+      h2("The three picks"),
+      bullets(
+        "Langsfit M10 Pro, Rs 3,199: metal and silicone straps in the box.",
+        "Mi Ni ZW10 DO Diamond Series, Rs 4,999: compact Diamond Series design.",
+        "Kalobee Watch4 Mini SK6, Rs 5,300: Super AMOLED display and three interchangeable straps."
+      ),
+      shop("See all smartwatches and prices", "/products/smartwatch"),
+      h2("What matters on a smaller wrist"),
+      bullets(
+        "Case size: smaller cases sit better on thin wrists and under sleeves.",
+        "Screen: AMOLED is brighter and sharper outdoors but uses more battery than LCD.",
+        "Straps: a metal strap for events and a silicone strap for daily wear saves buying a second one.",
+        "Health readings are estimates for fitness tracking, not medical measurements."
+      ),
+      h2("Gifting"),
+      p("For a gift, check the phone the watch will pair with. Most watches work with Android and iPhone through a companion app, but message replies can be limited on iPhone."),
+      faq(
+        {
+          question: "What is the price of a ladies smartwatch in Pakistan?",
+          answer:
+            "At Buy n Try, ladies smartwatches were Rs 3,199 to Rs 5,300 on 31 December 2026. The smartwatch category page lists every current price.",
+        },
+        {
+          question: "Which ladies smartwatch is best for daily use?",
+          answer:
+            "The Langsfit M10 Pro suits daily use for its price and two strap types. The Kalobee SK6 suits people who want a brighter AMOLED screen.",
+        },
+        {
+          question: "Is cash on delivery available on smartwatches?",
+          answer:
+            "Yes. You can pay the rider in cash, and delivery takes 4 to 5 working days across Pakistan.",
+        }
+      ),
+    ],
+  }),
+  guide({
     title: "Best TWS earbuds in Pakistan 2026: what is actually worth Rs 5,000",
     slug: "best-tws-earbuds-pakistan-2026",
     publishedAt: "2026-09-06T08:00:00Z",
