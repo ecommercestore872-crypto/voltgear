@@ -648,7 +648,7 @@ export function categoryPriceSentence(
 ): string | null {
   if (!facts) return null;
   const range = facts.min === facts.max ? `are ${rs(facts.min)}` : `start from ${rs(facts.min)} and go up to ${rs(facts.max)}`;
-  return `${name} prices in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock and cash on delivery.`;
+  return `Prices of ${name.toLowerCase()} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock and cash on delivery.`;
 }
 
 /** Price and buying questions people ask about a category, answered from live catalog data. */
