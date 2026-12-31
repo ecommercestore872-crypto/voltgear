@@ -353,7 +353,7 @@ describe("COD wording follows the COD cap", () => {
     assert.match(categoryPriceSentence("Smartwatches", { ...facts, max: 9000 }, { enabled: true, maxAmount: 15000 })!, /in stock and cash on delivery\.$/);
   });
   it("product offer line drops COD above the cap or when COD is off", () => {
-    assert.equal(productOfferLead("Watch", 4499, { enabled: true, maxAmount: 15000 }), "Buy Watch in Pakistan for Rs. 4,499. Cash on delivery, 4-5 day delivery.");
+    assert.equal(productOfferLead("Watch", 4499, { enabled: true, maxAmount: 15000 }), "Buy Watch in Pakistan for Rs. 4,499. Cash on delivery, 4-5 working day delivery.");
     assert.equal(productOfferLead("Watch", 16999, { enabled: true, maxAmount: 15000 }), "Buy Watch in Pakistan for Rs. 16,999. 4-5 working day delivery.");
     assert.equal(productOfferLead("Watch", 4499, { enabled: false }), "Buy Watch in Pakistan for Rs. 4,499. 4-5 working day delivery.");
   });
@@ -369,5 +369,40 @@ describe("productShippingFee", () => {
   it("charges the normal fee below the threshold", () => {
     assert.equal(productShippingFee(4499, false, config), 250);
     assert.equal(productShippingFee(4999, false, config), 250);
+  });
+});
+
+describe("faqTopic leans away from false price matches", () => {
+  it("keeps delivery, warranty, battery and bargaining questions off the price topic", () => {
+    for (const q of [
+      "How much does it cost to ship to Karachi?",
+      "How much does it cost to deliver to Lahore?",
+      "How much do the courier charges cost?",
+      "Is the price negotiable?",
+      "Kya price kam ho sakti hai?",
+      "Do you offer warranty at this price?",
+      "How much does battery replacement cost?",
+    ]) assert.equal(faqTopic(q), null, q);
+  });
+  it("still recognises real price questions", () => {
+    for (const q of ["What is the price of earbuds in Pakistan?", "What are the prices?", "Smartwatch price kya hai?", "Power bank kitne ka hai?", "How much is a 20000mAh power bank cost?"])
+      assert.equal(faqTopic(q), "price", q);
+  });
+});
+
+describe("COD cap edge cases", () => {
+  it("says nothing about COD in the sentence when every model is above the cap", () => {
+    const s = categoryPriceSentence("Laptops", { count: 2, min: 20000, max: 30000 }, { enabled: true, maxAmount: 15000 })!;
+    assert.match(s, /with 2 models in stock\.$/);
+    const cod = categoryPriceFaqs("Laptops", { count: 2, min: 20000, max: 30000 }, { enabled: true, maxAmount: 15000 })[1];
+    assert.match(cod.answer, /advance payment/);
+  });
+  it("treats a price equal to the cap as COD", () => {
+    assert.match(productOfferLead("Watch", 15000, { enabled: true, maxAmount: 15000 }), /Cash on delivery/);
+    assert.match(categoryPriceSentence("Watches", { count: 1, min: 15000, max: 15000 }, { enabled: true, maxAmount: 15000 })!, /in stock and cash on delivery\.$/);
+  });
+  it("accepts a null cap and the old boolean form", () => {
+    assert.match(categoryPriceSentence("Watches", { count: 1, min: 3000, max: 3000 }, { enabled: true, maxAmount: null })!, /and cash on delivery\.$/);
+    assert.match(categoryPriceSentence("Watches", { count: 1, min: 3000, max: 3000 }, false)!, /in stock\.$/);
   });
 });

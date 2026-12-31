@@ -61,13 +61,11 @@ export async function generateMetadata(
     fetchCatalogProductsByCategory(params.category).catch(() => [] as Product[]),
     loadStorefrontSettings().catch(() => null),
   ]);
+  const metaConfig = normalizeSettings(metaSettings);
   const priceSentence = categoryPriceSentence(
     name,
     categoryPriceFacts(listed.filter((p) => p.category === params.category)),
-    (() => {
-      const c = normalizeSettings(metaSettings);
-      return { enabled: c.codEnabled, maxAmount: c.maxCodAmount };
-    })(),
+    { enabled: metaConfig.codEnabled, maxAmount: metaConfig.maxCodAmount },
   );
   const seo = resolveCategorySeo(shop, {
     title: meta.title,
@@ -141,7 +139,7 @@ export default async function Products2CategoryPage(
     seo.faq,
     categoryPriceFaqs(title, priceFacts, {
       enabled: config.codEnabled,
-      maxAmount: config.maxCodAmount ?? undefined,
+      maxAmount: config.maxCodAmount,
     }),
   );
   const intro = priceSentence ? `${priceSentence} ${seo.intro}`.trim() : seo.intro;

@@ -664,7 +664,7 @@ export function categoryPriceSentence(
   const range = facts.min === facts.max ? `are ${rs(facts.min)}` : `start from ${rs(facts.min)} and go up to ${rs(facts.max)}`;
   const { enabled, cap } = codParts(cod);
   // Above the COD cap checkout asks for an advance, so say where cash on delivery stops.
-  const codText = !enabled ? "" : cap !== null && facts.max > cap ? ` and cash on delivery up to ${rs(cap)}` : " and cash on delivery";
+  const codText = !enabled || (cap !== null && facts.min > cap) ? "" : cap !== null && facts.max > cap ? ` and cash on delivery up to ${rs(cap)}` : " and cash on delivery";
   return `Prices of ${spokenCategory(name)} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock${codText}.`;
 }
 
@@ -678,7 +678,7 @@ export function productOfferLead(
   const pricePart = hasPrice ? ` for Rs. ${Math.round(price).toLocaleString("en-PK")}` : "";
   const { enabled, cap } = codParts(cod);
   const codOk = enabled && (cap === null || !hasPrice || price <= cap);
-  return `Buy ${name} in Pakistan${pricePart}. ${codOk ? "Cash on delivery, 4-5 day delivery." : "4-5 working day delivery."}`;
+  return `Buy ${name} in Pakistan${pricePart}. ${codOk ? "Cash on delivery, 4-5 working day delivery." : "4-5 working day delivery."}`;
 }
 
 /** Delivery fee a one-item order of this product pays at checkout. */
@@ -697,7 +697,7 @@ export function productShippingFee(
 export function categoryPriceFaqs(
   name: string,
   facts: { count: number; min: number; max: number } | null,
-  cod: { enabled: boolean; maxAmount?: number } = { enabled: true },
+  cod: Exclude<CodSetting, boolean> = { enabled: true },
 ): { question: string; answer: string }[] {
   if (!facts) return [];
   const lower = spokenCategory(name);
@@ -708,12 +708,14 @@ export function categoryPriceFaqs(
     },
   ];
   // Only claim COD when the store setting says it is on.
-  if (cod.enabled) {
-    const cap = cod.maxAmount && cod.maxAmount > 0 ? ` on orders up to ${rs(cod.maxAmount)}` : "";
-    faqs.push({
-      question: `Can I order ${lower} with cash on delivery?`,
-      answer: `Yes. You can pay the rider in cash${cap}. Delivery takes ${DELIVERY_TIME_TEXT}, and the delivery charge, if any, is shown at checkout.`,
-    });
+  const { enabled, cap } = codParts(cod);
+  if (enabled) {
+    const capText = cap !== null ? ` on orders up to ${rs(cap)}` : "";
+    const answer =
+      cap !== null && facts.min > cap
+        ? `Cash on delivery is for orders up to ${rs(cap)}. Every model here costs more, so checkout asks for an advance payment first. Delivery takes ${DELIVERY_TIME_TEXT}.`
+        : `Yes. You can pay the rider in cash${capText}. Delivery takes ${DELIVERY_TIME_TEXT}, and the delivery charge, if any, is shown at checkout.`;
+    faqs.push({ question: `Can I order ${lower} with cash on delivery?`, answer });
   }
   return faqs;
 }
@@ -722,9 +724,14 @@ export function categoryPriceFaqs(
 export function faqTopic(question: string): "cod" | "price" | null {
   const q = question.toLowerCase();
   if (/cash on delivery|\bcod\b|pay on delivery|cash payment|pay (the rider )?in cash/.test(q)) return "cod";
-  // Only questions about the product price; "how much battery" or "delivery cost" are other topics.
-  if (/\b(delivery|shipping)\b/.test(q)) return null;
-  if (/\bprices?\b|\bprice list\b/.test(q) || /\bhow much (is|are|does|do)\b[^?]*\bcosts?\b/.test(q)) return "price";
+  // Only questions that ask the product price itself. A wrong "price" match would drop the
+  // live price answer, so anything about delivery, warranty, battery or bargaining is not price.
+  if (/\b(deliver\w*|ship\w*|courier|postage|rider|warranty|battery|negotiab\w*|discount|kam)\b/.test(q)) return null;
+  if (
+    /\bprice of\b|\bprice list\b|^(what is|what's|what are) the prices?\b|\bprice kya\b|\bkitne (ka|ki|ke)\b|\bqeemat\b/.test(q) ||
+    /\bhow much (is|are|does|do)\b[^?]*\bcosts?\b/.test(q)
+  )
+    return "price";
   return null;
 }
 
