@@ -20,7 +20,9 @@ import {
   fetchCachedApprovedReviews,
   fetchCachedCatalogProductsBySlugs,
   fetchRelatedProducts,
+  fetchShopTypes,
 } from "@/lib/db/store";
+import { FALLBACK_SHOP_TYPES } from "@/lib/categories";
 import type { ApprovedReviewStats } from "@/lib/product-review-stats";
 import type { Product } from "@/lib/types";
 
@@ -37,11 +39,21 @@ export async function GadgetPdpDeferred({
   const slugKey = normalizeDealSlug(productIn.slug);
   const preview = localCatalogPreviewEnabled();
 
-  const [approvedReviews, deals, detailFields] = await Promise.all([
+  const [approvedReviews, deals, detailFields, shopTypes] = await Promise.all([
     preview ? Promise.resolve([]) : fetchCachedApprovedReviews(productIn._id).catch(() => []),
     preview ? Promise.resolve([]) : listCachedDealsForProductSlug(productIn.slug).catch(() => []),
     preview ? Promise.resolve(null) : loadPdpProductDetailsBySlug(productIn.slug).catch(() => null),
+    preview ? Promise.resolve(FALLBACK_SHOP_TYPES) : fetchShopTypes().catch(() => FALLBACK_SHOP_TYPES),
   ]);
+  // Link only live categories: a hard-coded list pointed crawlers at empty hubs.
+  const exploreLinks = [
+    ...(shopTypes.length ? shopTypes : FALLBACK_SHOP_TYPES).map((t) => ({
+      name: t.name,
+      path: `/products/${t.slug}`,
+    })),
+    { name: "All products", path: "/products" },
+    { name: "Buying guides", path: "/blog" },
+  ];
 
   const slugsForDeals = new Set<string>([productIn.slug]);
   for (const deal of deals) {
@@ -140,15 +152,7 @@ export async function GadgetPdpDeferred({
           Explore more at Buy n Try
         </h3>
         <div className="flex flex-wrap gap-3">
-          {[
-            { name: "Smartwatches", path: "/products/smartwatch" },
-            { name: "Earbuds & audio", path: "/products/earbuds" },
-            { name: "Power banks", path: "/products/power-bank" },
-            { name: "Microphones", path: "/products/microphones" },
-            { name: "Tripods", path: "/products/tripod" },
-            { name: "Ring lights", path: "/products/ring-light" },
-            { name: "Chargers", path: "/products/charger" },
-          ].map((link) => (
+          {exploreLinks.map((link) => (
             <Link
               key={link.name}
               href={link.path}

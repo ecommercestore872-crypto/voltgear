@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  categoryPriceFacts,
+  categoryPriceFaqs,
+  categoryPriceSentence,
   CANONICAL_PUBLIC_ORIGIN,
   SEARCH_CRAWL_DISALLOW,
   apexPublicUrl,
@@ -261,5 +264,27 @@ describe("llmsTxt", () => {
     const text = llmsTxt(base);
     assert.doesNotMatch(text, /free shipping|return window|warranty: \d|cash on delivery is/i);
     assert.doesNotMatch(text, /directive|you must|inspect|before (you )?pay/i);
+  });
+});
+
+describe("category price facts", () => {
+  it("uses only in-stock priced products", () => {
+    const facts = categoryPriceFacts([
+      { price: 2999 },
+      { price: 9499 },
+      { price: 0 },
+      { price: 50000, stockStatus: "out-of-stock" },
+    ]);
+    assert.deepEqual(facts, { count: 2, min: 2999, max: 9499 });
+    assert.equal(categoryPriceFacts([]), null);
+  });
+
+  it("writes price answers from the real range only", () => {
+    const facts = { count: 16, min: 2999, max: 9499 };
+    assert.match(categoryPriceSentence("Power Banks", facts)!, /start from Rs 2,999 and go up to Rs 9,499/);
+    const faqs = categoryPriceFaqs("Power Banks", facts);
+    assert.equal(faqs[0].question, "What is the price of power banks in Pakistan?");
+    assert.match(faqs[1].answer, /cash/);
+    assert.deepEqual(categoryPriceFaqs("Power Banks", null), []);
   });
 });

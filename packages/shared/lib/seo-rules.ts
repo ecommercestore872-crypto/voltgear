@@ -242,15 +242,13 @@ export function shopCatalogSearchMeta(): {
   return {
     title: `Shop Electronics Accessories in Pakistan | ${SHOPPER_BRAND.spokenName}`,
     description:
-      "Shop earbuds, chargers & adapters, power banks, smartwatches, selfie sticks, tripods, ring lights, mics and accessories at Buy n Try (buyntryy.com). Cash on delivery nationwide.",
+      "Shop wireless earbuds, power banks, smartwatches and phone accessories at Buy n Try (buyntryy.com). Prices in PKR, cash on delivery across Pakistan.",
     keywords: [
       "electronics accessories Pakistan",
-      "buy earbuds Pakistan",
-      "adapters Pakistan",
-      "tripod Pakistan",
-      "selfie stick Pakistan",
-      "power bank Pakistan",
-      "charger Pakistan",
+      "earbuds price in Pakistan",
+      "power bank price in Pakistan",
+      "smart watch price in Pakistan",
+      "phone accessories Pakistan",
       ...brandSearchAliases().slice(0, 6),
       "cash on delivery",
     ],
@@ -332,6 +330,8 @@ export function productStructuredData(input: {
   rating?: number;
   reviewCount?: number;
   shippingFee?: number;
+  /** Working days from dispatch to door, as the store states it. */
+  transitDays?: { min: number; max: number };
   returnDays?: number;
 }) {
   const sellerName = input.sellerName || SHOPPER_BRAND.spokenName;
@@ -361,6 +361,20 @@ export function productStructuredData(input: {
         "@type": "DefinedRegion",
         addressCountry: "PK",
       },
+      ...(input.transitDays && input.transitDays.max > 0
+        ? {
+            deliveryTime: {
+              "@type": "ShippingDeliveryTime",
+              handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+              transitTime: {
+                "@type": "QuantitativeValue",
+                minValue: input.transitDays.min,
+                maxValue: input.transitDays.max,
+                unitCode: "DAY",
+              },
+            },
+          }
+        : {}),
     };
   }
   if (input.returnDays && input.returnDays > 0) {
@@ -374,6 +388,7 @@ export function productStructuredData(input: {
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${input.url}#product`,
     name: input.name,
     description: input.description,
     url: input.url,
@@ -481,7 +496,9 @@ export function organizationStructuredData(input: {
 }) {
   const data: Record<string, unknown> = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    // OnlineStore is a schema.org Organization subtype for web-only retailers.
+    "@type": "OnlineStore",
+    "@id": `${input.siteUrl.replace(/\/+$/, "")}/#organization`,
     name: input.brandName,
     alternateName: brandSearchAliases(),
     url: input.siteUrl,
@@ -494,12 +511,10 @@ export function organizationStructuredData(input: {
     ],
     knowsAbout: [
       "wireless earbuds",
-      "chargers and adapters",
       "power banks",
       "smartwatches",
-      "selfie sticks and tripods",
-      "ring lights",
-      "wireless microphones",
+      "phone accessories",
+      "fast charging cables",
       "cash on delivery electronics Pakistan",
     ],
   };
@@ -608,4 +623,49 @@ export function llmsTxt(input: {
     "",
   ];
   return lines.join("\n");
+}
+
+/** Real price spread of a category, from the products the page lists. */
+export function categoryPriceFacts(
+  products: { price?: number; stockStatus?: string }[],
+): { count: number; min: number; max: number } | null {
+  const prices = products
+    .filter((p) => p.stockStatus !== "out-of-stock")
+    .map((p) => Math.round(Number(p.price)))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  if (!prices.length) return null;
+  return { count: prices.length, min: Math.min(...prices), max: Math.max(...prices) };
+}
+
+function rs(n: number): string {
+  return `Rs ${n.toLocaleString("en-PK")}`;
+}
+
+/** One answer-first sentence for the hub intro and meta description. */
+export function categoryPriceSentence(
+  name: string,
+  facts: { count: number; min: number; max: number } | null,
+): string | null {
+  if (!facts) return null;
+  const range = facts.min === facts.max ? `are ${rs(facts.min)}` : `start from ${rs(facts.min)} and go up to ${rs(facts.max)}`;
+  return `${name} prices in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock and cash on delivery.`;
+}
+
+/** Price and buying questions people ask about a category, answered from live catalog data. */
+export function categoryPriceFaqs(
+  name: string,
+  facts: { count: number; min: number; max: number } | null,
+): { question: string; answer: string }[] {
+  if (!facts) return [];
+  const lower = name.toLowerCase();
+  return [
+    {
+      question: `What is the price of ${lower} in Pakistan?`,
+      answer: `${categoryPriceSentence(name, facts)} Each product page shows the current price in PKR before you order.`,
+    },
+    {
+      question: `Can I order ${lower} with cash on delivery?`,
+      answer: `Yes. Every order at ${SHOPPER_BRAND.spokenName} can be paid in cash to the rider. Delivery takes ${DELIVERY_TIME_TEXT}, and the delivery charge, if any, is shown at checkout.`,
+    },
+  ];
 }

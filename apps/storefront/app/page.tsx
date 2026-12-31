@@ -16,10 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
   }
   const title =
     settings?.seo?.title ||
-    "Buy n Try — Earbuds, Airbuds, Smartwatches & Chargers in Pakistan";
+    "Buy n Try: Earbuds, Power Banks & Smartwatches in Pakistan";
   const description =
     settings?.seo?.description ||
-    "Explore earbuds, smartwatches, power banks and chargers at Buy n Try. View product details and current listed prices.";
+    "Shop wireless earbuds, power banks, smartwatches and phone accessories at Buy n Try. Prices in PKR, cash on delivery across Pakistan.";
   return {
     title: { absolute: title },
     description,
