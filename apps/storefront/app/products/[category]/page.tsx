@@ -17,6 +17,7 @@ import {
   categoryHubCopy,
   categoryPriceFacts,
   categoryPriceFaqs,
+  mergeFaqsByTopic,
   categoryPriceSentence,
   categoryRelatedGuide,
   categorySearchMeta,
@@ -130,16 +131,13 @@ export default async function Products2CategoryPage(
   });
   const priceFacts = categoryPriceFacts(categoryProducts);
   const priceSentence = categoryPriceSentence(title, priceFacts, config.codEnabled);
-  const seenQuestions = new Set(seo.faq.map((f) => f.question.trim().toLowerCase()));
-  const faqs = [
-    ...seo.faq,
-    ...categoryPriceFaqs(title, priceFacts, {
+  const faqs = mergeFaqsByTopic(
+    seo.faq,
+    categoryPriceFaqs(title, priceFacts, {
       enabled: config.codEnabled,
       maxAmount: config.maxCodAmount ?? undefined,
-    }).filter(
-      (f) => !seenQuestions.has(f.question.toLowerCase()),
-    ),
-  ];
+    }),
+  );
   const intro = priceSentence ? `${priceSentence} ${seo.intro}`.trim() : seo.intro;
   const priceList = categoryProducts
     .filter((p) => Number(p.price) > 0)

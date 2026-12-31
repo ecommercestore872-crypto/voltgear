@@ -677,3 +677,25 @@ export function categoryPriceFaqs(
   }
   return faqs;
 }
+
+/** Which shared topic a FAQ question covers, so two FAQs never answer the same thing. */
+export function faqTopic(question: string): "cod" | "price" | null {
+  const q = question.toLowerCase();
+  if (/cash on delivery|\bcod\b/.test(q)) return "cod";
+  if (/\b(price|prices|cost|how much)\b/.test(q)) return "price";
+  return null;
+}
+
+/**
+ * Adds generated FAQs after the existing ones, skipping any whose question or
+ * topic (cash on delivery, price) an existing FAQ already covers.
+ */
+export function mergeFaqsByTopic<T extends { question: string }>(existing: T[], extra: T[]): T[] {
+  const questions = new Set(existing.map((f) => f.question.trim().toLowerCase()));
+  const topics = new Set(existing.map((f) => faqTopic(f.question)).filter(Boolean));
+  const added = extra.filter((f) => {
+    const topic = faqTopic(f.question);
+    return !questions.has(f.question.trim().toLowerCase()) && !(topic && topics.has(topic));
+  });
+  return [...existing, ...added];
+}

@@ -21,6 +21,8 @@ import {
   shouldRedirectWwwHost,
   storeAlternatesLanguages,
   websiteStructuredData,
+  faqTopic,
+  mergeFaqsByTopic,
 } from "./seo-rules";
 
 describe("indexSiteUrl", () => {
@@ -290,5 +292,27 @@ describe("category price facts", () => {
     assert.equal(noCod.length, 1);
     assert.doesNotMatch(noCod[0].answer, /cash on delivery/);
     assert.match(categoryPriceFaqs("Power Banks", facts, { enabled: true, maxAmount: 50000 })[1].answer, /up to Rs 50,000/);
+  });
+});
+
+describe("mergeFaqsByTopic", () => {
+  const gen = [
+    { question: "What is the price of power banks in Pakistan?", answer: "a" },
+    { question: "Can I order power banks with cash on delivery?", answer: "b" },
+  ];
+  it("tags price and COD questions", () => {
+    assert.equal(faqTopic("Is cash on delivery available on power banks?"), "cod");
+    assert.equal(faqTopic("Is COD available?"), "cod");
+    assert.equal(faqTopic("What is the price of earbuds?"), "price");
+    assert.equal(faqTopic("How many mAh do I need?"), null);
+  });
+  it("skips a generated FAQ whose topic the admin FAQs already cover", () => {
+    const admin = [{ question: "Is cash on delivery available on power banks?", answer: "x" }];
+    const out = mergeFaqsByTopic(admin, gen);
+    assert.deepEqual(out.map((f) => f.question), [admin[0].question, gen[0].question]);
+  });
+  it("keeps both generated FAQs when nothing overlaps", () => {
+    const admin = [{ question: "How many mAh do I need?", answer: "x" }];
+    assert.equal(mergeFaqsByTopic(admin, gen).length, 3);
   });
 });
