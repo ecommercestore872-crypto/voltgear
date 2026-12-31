@@ -83,6 +83,12 @@ export async function generateMetadata(
       authors: post.author ? [post.author] : undefined,
       images: cover ? [cover] : undefined,
     },
+    twitter: {
+      card: "summary_large_image",
+      title: post.seo?.title || post.title,
+      description: post.seo?.description || post.excerpt,
+      images: cover ? [cover] : undefined,
+    },
   };
 }
 
