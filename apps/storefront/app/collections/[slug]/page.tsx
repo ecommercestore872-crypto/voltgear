@@ -48,7 +48,9 @@ async function loadSeoCollection(
   // Development-only snapshot mode (BNT_LOCAL_CATALOG_PREVIEW=1), same as the other catalog pages.
   const category = localCatalogPreviewEnabled()
     ? (localPreviewProducts() ?? []).filter((p) => p.category === def.category)
-    : await fetchCatalogProductsByCategory(def.category).catch(() => [] as Product[]);
+    : // No catch: a database error must not become a cached 404 on an indexed page.
+      // Next keeps serving the last good page when a revalidation throws.
+      await fetchCatalogProductsByCategory(def.category);
   const matched = filterSeoCollectionProducts(def, category);
   return seoCollectionIsLive(def, category) ? { matched, category } : null;
 }

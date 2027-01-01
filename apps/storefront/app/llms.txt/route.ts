@@ -1,7 +1,7 @@
 import { FALLBACK_SHOP_TYPES } from "@/lib/categories";
 import { fetchBlogPosts, fetchHomeBestsellers, fetchShopTypes, fetchSiteSettings } from "@/lib/db/store";
 import { FALLBACK_BLOG_POSTS } from "@/lib/blog-data";
-import { mergeBlogCatalog } from "@/lib/blog-desk-rules";
+import { isRetiredTopicBlog, mergeBlogCatalog } from "@/lib/blog-desk-rules";
 import { SHOPPER_BRAND } from "@/lib/brand";
 import { indexSiteUrl, llmsTxt } from "@/lib/seo-rules";
 import { normalizeSettings } from "@/lib/site-config";
@@ -16,7 +16,7 @@ export async function GET() {
     fetchHomeBestsellers().catch(() => []),
     fetchBlogPosts().catch(() => []),
   ]);
-  const posts = mergeBlogCatalog(blog, FALLBACK_BLOG_POSTS);
+  const posts = mergeBlogCatalog(blog, FALLBACK_BLOG_POSTS).filter((p) => !isRetiredTopicBlog(p.slug));
   const body = llmsTxt({
     guides: posts.map((p) => ({ title: p.title, slug: p.slug })),
     siteUrl: indexSiteUrl(),
