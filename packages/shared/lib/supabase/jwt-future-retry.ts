@@ -6,7 +6,12 @@
  * can be sent again. A second attempt a moment later gets a fresh token.
  */
 
-export const JWT_FUTURE_RETRY_DELAY_MS = 400;
+/**
+ * Two retries, 300 ms then 900 ms. Supabase's open issue #50651 shows the skew
+ * usually clears within about a second but can last longer, so a single short
+ * retry misses some cases. Worst case this adds about 1.2 s to ~0.2% of reads.
+ */
+export const JWT_FUTURE_RETRY_DELAYS_MS: readonly number[] = [300, 900];
 
 type FetchImpl = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
@@ -33,11 +38,15 @@ export async function fetchWithJwtFutureRetry(
   fetchImpl: FetchImpl,
   input: RequestInfo | URL,
   init?: RequestInit,
-  delayMs: number = JWT_FUTURE_RETRY_DELAY_MS,
+  delaysMs: readonly number[] = JWT_FUTURE_RETRY_DELAYS_MS,
 ): Promise<Response> {
-  const res = await fetchImpl(input, init);
-  if (!bodyIsReplayable(input, init) || !(await isJwtIssuedAtFuture(res))) return res;
-  console.warn(JSON.stringify({ v: 1, kind: "supabase_jwt_future_retry" }));
-  if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
-  return fetchImpl(input, init);
+  let res = await fetchImpl(input, init);
+  if (!bodyIsReplayable(input, init)) return res;
+  for (const [attempt, delayMs] of delaysMs.entries()) {
+    if (!(await isJwtIssuedAtFuture(res))) return res;
+    console.warn(JSON.stringify({ v: 1, kind: "supabase_jwt_future_retry", attempt: attempt + 1 }));
+    if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
+    res = await fetchImpl(input, init);
+  }
+  return res;
 }

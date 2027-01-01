@@ -21,18 +21,25 @@ function sequence(responses: Array<() => Response>) {
   return { impl, calls };
 }
 
-test("PGRST303 'JWT issued at future' is retried once and the retry result is returned", async () => {
+test("PGRST303 'JWT issued at future' is retried and the retry result is returned", async () => {
   const { impl, calls } = sequence([jwtFuture, ok]);
-  const res = await fetchWithJwtFutureRetry(impl, "https://x.supabase.co/rest/v1/site_settings", { method: "GET" }, 0);
+  const res = await fetchWithJwtFutureRetry(impl, "https://x.supabase.co/rest/v1/site_settings", { method: "GET" }, [0, 0]);
   assert.equal(res.status, 200);
   assert.equal(calls.length, 2);
 });
 
-test("a second PGRST303 is returned to the caller, not retried again", async () => {
-  const { impl, calls } = sequence([jwtFuture, jwtFuture]);
-  const res = await fetchWithJwtFutureRetry(impl, "https://x.supabase.co/rest/v1/products", undefined, 0);
+test("a second PGRST303 gets one more try", async () => {
+  const { impl, calls } = sequence([jwtFuture, jwtFuture, ok]);
+  const res = await fetchWithJwtFutureRetry(impl, "https://x.supabase.co/rest/v1/products", undefined, [0, 0]);
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 3);
+});
+
+test("after two retries the PGRST303 is returned to the caller", async () => {
+  const { impl, calls } = sequence([jwtFuture, jwtFuture, jwtFuture]);
+  const res = await fetchWithJwtFutureRetry(impl, "https://x.supabase.co/rest/v1/products", undefined, [0, 0]);
   assert.equal(res.status, 401);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
 });
 
 test("other 401s and successes are not retried", async () => {
@@ -40,7 +47,7 @@ test("other 401s and successes are not retried", async () => {
     new Response(JSON.stringify({ code: "PGRST301", message: "JWT expired" }), { status: 401 });
   for (const response of [other401, ok]) {
     const { impl, calls } = sequence([response]);
-    await fetchWithJwtFutureRetry(impl, "https://x.supabase.co/rest/v1/products", undefined, 0);
+    await fetchWithJwtFutureRetry(impl, "https://x.supabase.co/rest/v1/products", undefined, [0, 0]);
     assert.equal(calls.length, 1);
   }
 });
@@ -51,7 +58,7 @@ test("string bodies are replayed; stream bodies are not", async () => {
     withString.impl,
     "https://x.supabase.co/rest/v1/rpc/place_order",
     { method: "POST", body: "{\"a\":1}" },
-    0,
+    [0, 0],
   );
   assert.equal(res.status, 200);
   assert.equal(withString.calls[1]?.body, "{\"a\":1}");
@@ -62,7 +69,7 @@ test("string bodies are replayed; stream bodies are not", async () => {
     withStream.impl,
     "https://x.supabase.co/rest/v1/rpc/place_order",
     { method: "POST", body: stream, duplex: "half" } as RequestInit,
-    0,
+    [0, 0],
   );
   assert.equal(res2.status, 401);
   assert.equal(withStream.calls.length, 1);
