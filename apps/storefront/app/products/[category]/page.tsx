@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { StorefrontLink as Link } from "@/components/navigation/storefront-link";
 import { Suspense } from "react";
 
 import { GadgetShopCatalogClient } from "@/components/gadget/gadget-shop-catalog-client";
@@ -26,7 +25,10 @@ import {
   storeAlternatesLanguages,
   CATEGORY_FAQS,
 } from "@/lib/seo-rules";
-import { ChevronDown } from "lucide-react";
+import { CollectionLinks } from "@/components/seo/collection-links";
+import { FaqDetailsSection } from "@/components/seo/faq-details-section";
+import { PriceListSection } from "@/components/seo/price-list-section";
+import { liveSeoCollections } from "@/lib/seo-collections";
 
 export const revalidate = 300;
 
@@ -148,6 +150,10 @@ export default async function Products2CategoryPage(
     .filter((p) => Number(p.price) > 0)
     .slice()
     .sort((a, b) => Number(a.price) - Number(b.price));
+  const collectionLinks = liveSeoCollections(categoryProducts, params.category).map((c) => ({
+    href: `/collections/${c.slug}`,
+    label: c.name,
+  }));
   const checkedOn = new Date().toLocaleDateString("en-PK", {
     month: "long",
     year: "numeric",
@@ -202,53 +208,15 @@ export default async function Products2CategoryPage(
         </Suspense>
       </div>
 
-      {priceList.length > 0 && (
-        <section
-          className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 lg:px-8"
-          aria-labelledby="price-list-heading"
-        >
-          <h2
-            id="price-list-heading"
-            className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"
-          >
-            {title} price list in Pakistan ({checkedOn})
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Current Buy n Try prices in PKR, lowest first. Tap a product for specs and photos.
-          </p>
-          <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-slate-700">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Product</th>
-                  <th scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">Price</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Availability</th>
-                </tr>
-              </thead>
-              <tbody>
-                {priceList.map((p) => (
-                  <tr key={p._id} className="border-t border-slate-100">
-                    <td className="px-4 py-3">
-                      <Link
-                        href={`/product/${p.slug}`}
-                        className="font-medium text-slate-900 underline-offset-2 hover:underline"
-                      >
-                        {p.name}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-slate-900">
-                      Rs {Math.round(Number(p.price)).toLocaleString("en-PK")}
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">
-                      {p.stockStatus === "out-of-stock" ? "Out of stock" : "In stock"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
+      <CollectionLinks
+        heading={`Shop ${title.toLowerCase()} by need`}
+        links={collectionLinks}
+      />
+
+      <PriceListSection
+        heading={`${title} price list in Pakistan (${checkedOn})`}
+        products={priceList}
+      />
 
       {seo.guide.length > 0 && (
         <section className="mx-auto max-w-4xl space-y-4 px-4 py-12 text-base leading-relaxed text-slate-600 sm:px-6 lg:px-8">
@@ -258,42 +226,11 @@ export default async function Products2CategoryPage(
         </section>
       )}
 
-      {faqs.length > 0 && (
-        <section className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-              Common Questions About {title}
-            </h2>
-            <p className="mt-4 text-lg text-slate-600">
-              Expert answers to help you choose the right {title.toLowerCase()} in Pakistan.
-            </p>
-          </div>
-          {/* Native details/summary keeps every answer in the server HTML,
-              so search engines and AI answer engines can read it (the Radix
-              accordion only rendered the open item). */}
-          <div className="w-full space-y-4">
-            {faqs.map((faq, i) => (
-              <details
-                key={i}
-                className="group border border-slate-200 [&>summary:hover_h3]:text-primary bg-white px-6 rounded-xl shadow-sm open:ring-2 open:ring-primary/20 transition-all [&_summary::-webkit-details-marker]:hidden"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-left">
-                  <h3 className="text-[17px] font-bold text-slate-800">
-                    {faq.question}
-                  </h3>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 group-open:rotate-180"
-                  />
-                </summary>
-                <div className="pb-6 text-base leading-relaxed text-slate-600">
-                  {faq.answer}
-                </div>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
+      <FaqDetailsSection
+        heading={`Common Questions About ${title}`}
+        intro={`Expert answers to help you choose the right ${title.toLowerCase()} in Pakistan.`}
+        faqs={faqs}
+      />
     </>
   );
 }

@@ -31,6 +31,7 @@ import {
   type HomeSectionId,
 } from "@/lib/db/home-section-rules";
 import { normalizeSettings } from "@/lib/site-config";
+import { isRetiredTopicBlog } from "@/lib/blog-desk-rules";
 import { localCatalogPreviewEnabled } from "@/lib/local-catalog-preview";
 import { getStockState } from "@/lib/stock";
 import type { Page, Product, Testimonial } from "@/lib/types";
@@ -102,7 +103,9 @@ export async function GadgetHomeSections() {
     const colOffers = homeSlots?.offers ?? null;
     products = applyGadgetStudioImagesList(p);
     testimonials = t.map((m) => ({ ...m, product: undefined }));
-    blogPosts = blogs.map((b) => ({ ...b, sections: [] }));
+    blogPosts = blogs
+      .filter((b) => !isRetiredTopicBlog(b.slug))
+      .map((b) => ({ ...b, sections: [] }));
     slotBestsellers = colBest
       ? applyGadgetStudioImagesList(colBest).map((prod) => ({
           ...prod,

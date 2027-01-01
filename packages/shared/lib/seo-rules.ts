@@ -660,12 +660,21 @@ export function categoryPriceSentence(
   facts: { count: number; min: number; max: number } | null,
   cod: CodSetting = true,
 ): string | null {
+  return spokenPriceSentence(spokenCategory(name), facts, cod);
+}
+
+/** Same sentence for a phrase already written as it should read ("magnetic power banks for iPhone"). */
+export function spokenPriceSentence(
+  spoken: string,
+  facts: { count: number; min: number; max: number } | null,
+  cod: CodSetting = true,
+): string | null {
   if (!facts) return null;
   const range = facts.min === facts.max ? `are ${rs(facts.min)}` : `start from ${rs(facts.min)} and go up to ${rs(facts.max)}`;
   const { enabled, cap } = codParts(cod);
   // Above the COD cap checkout asks for an advance, so say where cash on delivery stops.
   const codText = !enabled || (cap !== null && facts.min > cap) ? "" : cap !== null && facts.max > cap ? ` and cash on delivery up to ${rs(cap)}` : " and cash on delivery";
-  return `Prices of ${spokenCategory(name)} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock${codText}.`;
+  return `Prices of ${spoken} in Pakistan at ${SHOPPER_BRAND.spokenName} ${range}, with ${facts.count} ${facts.count === 1 ? "model" : "models"} in stock${codText}.`;
 }
 
 /** Product page offer line: says cash on delivery only when checkout will offer it for this price. */
@@ -699,12 +708,20 @@ export function categoryPriceFaqs(
   facts: { count: number; min: number; max: number } | null,
   cod: Exclude<CodSetting, boolean> = { enabled: true },
 ): { question: string; answer: string }[] {
+  return spokenPriceFaqs(spokenCategory(name), facts, cod);
+}
+
+/** categoryPriceFaqs for a phrase already written as it should read. */
+export function spokenPriceFaqs(
+  lower: string,
+  facts: { count: number; min: number; max: number } | null,
+  cod: Exclude<CodSetting, boolean> = { enabled: true },
+): { question: string; answer: string }[] {
   if (!facts) return [];
-  const lower = spokenCategory(name);
   const faqs = [
     {
       question: `What is the price of ${lower} in Pakistan?`,
-      answer: `${categoryPriceSentence(name, facts, cod)} Each product page shows the current price in PKR before you order.`,
+      answer: `${spokenPriceSentence(lower, facts, cod)} Each product page shows the current price in PKR before you order.`,
     },
   ];
   // Only claim COD when the store setting says it is on.

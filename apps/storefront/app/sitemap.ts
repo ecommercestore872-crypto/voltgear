@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
 
 import { FALLBACK_BLOG_POSTS } from "@/lib/blog-data";
+import { isRetiredTopicBlog } from "@/lib/blog-desk-rules";
 import { fetchSitemapCollections } from "@/lib/db/collection-store";
 import {
+  fetchCatalogProductsByCategory,
   fetchShopTypes,
   fetchSitemapPages,
   fetchSitemapProducts,
 } from "@/lib/db/store";
+import { SEO_COLLECTIONS, liveSeoCollections } from "@/lib/seo-collections";
 import { citySeoHubSlugs } from "@/lib/city-seo";
 import { indexSiteUrl } from "@/lib/seo-rules";
 
@@ -96,6 +99,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
   );
 
+  // Rule-based collections go in only while they have enough products for a page.
+  const seoCategories = [...new Set(SEO_COLLECTIONS.map((c) => c.category))];
+  const seoCategoryProducts = (
+    await Promise.all(seoCategories.map((slug) => fetchCatalogProductsByCategory(slug).catch(() => [])))
+  ).flat();
+  const adminCollectionSlugs = new Set(collections.map((col) => col.slug));
+  const seoCollectionRoutes = liveSeoCollections(seoCategoryProducts)
+    .filter((c) => !adminCollectionSlugs.has(c.slug))
+    .map((c) =>
+      entry(
+        `${baseUrl}/collections/${c.slug}`,
+        newestUpdate(products.filter((p) => p.category === c.category)),
+        "weekly",
+        0.75,
+      ),
+    );
+
   const collectionRoutes = collections
     .filter((col) => col.slug)
     .map((col) =>
@@ -122,7 +142,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
   const sitemapBlogSlugSet = new Set(sitemapBlogs.map((p) => p.slug));
-  const blogRoutes = sitemapBlogs.map((post) =>
+  const blogRoutes = sitemapBlogs.filter((post) => !isRetiredTopicBlog(post.slug)).map((post) =>
     entry(`${baseUrl}/blog/${post.slug}`, post._updatedAt, "weekly", 0.55),
   );
 
@@ -153,6 +173,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...cityCodRoutes,
     ...categoryRoutes,
     ...collectionRoutes,
+    ...seoCollectionRoutes,
     ...productRoutes,
     ...blogRoutes,
     ...cmsRoutes,
