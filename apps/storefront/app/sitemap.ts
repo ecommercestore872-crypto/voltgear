@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { FALLBACK_BLOG_POSTS } from "@/lib/blog-data";
+import { isRetiredTopicBlog } from "@/lib/blog-desk-rules";
 import { fetchSitemapCollections } from "@/lib/db/collection-store";
 import {
   fetchCatalogProductsByCategory,
@@ -141,7 +142,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
   const sitemapBlogSlugSet = new Set(sitemapBlogs.map((p) => p.slug));
-  const blogRoutes = sitemapBlogs.map((post) =>
+  const blogRoutes = sitemapBlogs.filter((post) => !isRetiredTopicBlog(post.slug)).map((post) =>
     entry(`${baseUrl}/blog/${post.slug}`, post._updatedAt, "weekly", 0.55),
   );
 

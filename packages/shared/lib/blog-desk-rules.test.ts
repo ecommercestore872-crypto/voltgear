@@ -110,3 +110,14 @@ describe("sortBlogPostsForHome", () => {
     assert.deepEqual(latest, ["first", "pin", "old"]);
   });
 });
+
+describe("isRetiredTopicBlog", () => {
+  it("marks guides for product types the store no longer sells online", async () => {
+    const { isRetiredTopicBlog } = await import("./blog-desk-rules");
+    assert.equal(isRetiredTopicBlog("65w-gan-charger-pakistan-guide"), true);
+    assert.equal(isRetiredTopicBlog("best-tripods-pakistan-guide"), true);
+    assert.equal(isRetiredTopicBlog("20000mah-power-bank-pakistan"), false);
+    assert.equal(isRetiredTopicBlog("stylus-pen-pakistan-guide"), false);
+    assert.equal(isRetiredTopicBlog(undefined), false);
+  });
+});
