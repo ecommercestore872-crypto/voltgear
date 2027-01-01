@@ -84,7 +84,9 @@ export const metadata: Metadata = {
     title: "Buy n Try: Earbuds, Power Banks & Smartwatches in Pakistan",
     description:
       "Shop wireless earbuds, power banks, smartwatches and phone accessories at Buy n Try. Cash on delivery across Pakistan.",
-    url: SITE_URL,
+    // No url here: pages that don't set their own openGraph inherit this object,
+    // and an og:url pointing at the home page told Facebook and WhatsApp that
+    // every such page (FAQ, collections, policies) was the home page.
   },
   twitter: {
     card: "summary_large_image",
