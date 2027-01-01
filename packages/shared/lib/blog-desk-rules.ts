@@ -105,6 +105,24 @@ export function sortBlogPostsForHome(
 }
 
 /** DB pages win; fallback fills slugs not yet seeded (safe deploys). */
+/**
+ * Guides for product types the store no longer sells online (their category and
+ * product pages are gone). They stay reachable so old links still work, but are
+ * kept out of lists and the sitemap and marked noindex, so the site's search
+ * focus stays on earbuds, power banks, smartwatches and accessories.
+ */
+export const RETIRED_TOPIC_BLOG_SLUGS: ReadonlySet<string> = new Set([
+  "65w-gan-charger-pakistan-guide",
+  "best-tripods-pakistan-guide",
+  "bluetooth-selfie-stick-pakistan",
+  "ring-light-price-pakistan",
+  "wireless-microphone-pakistan-guide",
+]);
+
+export function isRetiredTopicBlog(slug: string | null | undefined): boolean {
+  return Boolean(slug) && RETIRED_TOPIC_BLOG_SLUGS.has(String(slug));
+}
+
 export function mergeBlogCatalog(dbPosts: Page[], fallbackPosts: Page[]): Page[] {
   const bySlug = new Map<string, Page>();
   for (const post of dbPosts) bySlug.set(post.slug, post);

@@ -62,7 +62,7 @@ export function QuickViewButton({ product }: { product: Product }) {
               </div>
             )}
             {discount > 0 && (
-              <Badge className="absolute left-3 top-3 bg-destructive text-white">
+              <Badge data-sale-label className="absolute left-3 top-3 bg-destructive text-white">
                 -{discount}%
               </Badge>
             )}
@@ -94,7 +94,7 @@ export function QuickViewButton({ product }: { product: Product }) {
                 {formatPrice(product.price)}
               </span>
               {product.compareAtPrice && (
-                <span className="text-sm text-muted-foreground line-through">
+                <span data-sale-label className="text-sm text-muted-foreground line-through">
                   {formatPrice(product.compareAtPrice)}
                 </span>
               )}

@@ -73,7 +73,7 @@ describe("validateBlogDoc", () => {
       assert.equal(check.ok, true, `${post.slug}: ${check.ok ? "" : check.error}`);
       assert.ok(post.coverImage, `${post.slug} needs a cover`);
     }
-    assert.equal(FALLBACK_BLOG_POSTS.length, 17);
+    assert.equal(FALLBACK_BLOG_POSTS.length, 20);
   });
 });
 
@@ -108,5 +108,16 @@ describe("sortBlogPostsForHome", () => {
   it("sorts latest by published date", () => {
     const latest = sortBlogPostsForHome(posts, "latest").map((p) => p.slug);
     assert.deepEqual(latest, ["first", "pin", "old"]);
+  });
+});
+
+describe("isRetiredTopicBlog", () => {
+  it("marks guides for product types the store no longer sells online", async () => {
+    const { isRetiredTopicBlog } = await import("./blog-desk-rules");
+    assert.equal(isRetiredTopicBlog("65w-gan-charger-pakistan-guide"), true);
+    assert.equal(isRetiredTopicBlog("best-tripods-pakistan-guide"), true);
+    assert.equal(isRetiredTopicBlog("20000mah-power-bank-pakistan"), false);
+    assert.equal(isRetiredTopicBlog("stylus-pen-pakistan-guide"), false);
+    assert.equal(isRetiredTopicBlog(undefined), false);
   });
 });

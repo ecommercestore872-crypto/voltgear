@@ -12,7 +12,7 @@ import { imageUrl } from "@/lib/sanity/image";
 import type { ContentBlock, Page } from "@/lib/types";
 
 import { FALLBACK_BLOG_POSTS } from "@/lib/blog-data";
-import { mergeBlogCatalog } from "@/lib/blog-desk-rules";
+import { isRetiredTopicBlog, mergeBlogCatalog } from "@/lib/blog-desk-rules";
 import {
   sanitizeBlogSections,
 } from "@/lib/blog-safety-rules";
@@ -75,12 +75,19 @@ export async function generateMetadata(
     description: post.seo?.description || post.excerpt,
     keywords: post.keywords?.length ? post.keywords.join(", ") : undefined,
     alternates: { canonical: `/blog/${post.slug}` },
+    ...(isRetiredTopicBlog(post.slug) ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: post.seo?.title || post.title,
       description: post.seo?.description || post.excerpt,
       type: "article",
       publishedTime: post.publishedAt,
       authors: post.author ? [post.author] : undefined,
+      images: cover ? [cover] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.seo?.title || post.title,
+      description: post.seo?.description || post.excerpt,
       images: cover ? [cover] : undefined,
     },
   };

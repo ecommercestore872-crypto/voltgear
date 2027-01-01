@@ -1,3 +1,5 @@
+import { after } from "next/server";
+
 import { checkoutClientIp } from "@/lib/checkout-guard";
 import { readMetaCookieIds } from "@/lib/checkout-tracking-rules";
 import { trackMetaServerEvent } from "@/lib/meta-events-api";
@@ -44,11 +46,16 @@ export async function POST(request: Request): Promise<Response> {
   const noContent = { status: 204, headers: { "Cache-Control": "no-store" } };
   // Honour Global Privacy Control / Do Not Track on this request too.
   if (!canSendMetaServerEvent(event.consent, request.headers)) return new Response(null, noContent);
-  await trackMetaServerEvent({
+  // Answer the browser first. The Meta call (up to 4 s) runs after the response, so a slow Meta
+  // never holds up the shopper's page or a pagehide request. trackMetaServerEvent never throws.
+  const send = {
     eventName: event.eventName, eventId: event.eventId, pageUrl: event.pageUrl,
     customData: browserMetaCustomData(event), consent: event.consent,
     clientIp: metaClientIp(request.headers), country: metaVisitorCountry(request.headers), userAgent: request.headers.get("user-agent") || undefined,
     fbp, fbc, externalId, emHash: event.em, phHash: event.ph,
+  };
+  after(async () => {
+    await trackMetaServerEvent(send);
   });
   return new Response(null, noContent);
 }

@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { FALLBACK_BLOG_POSTS } from "@/lib/blog-data";
-import { sortBlogPostsForHome } from "@/lib/blog-desk-rules";
+import { isRetiredTopicBlog, sortBlogPostsForHome } from "@/lib/blog-desk-rules";
 import type { Page } from "@/lib/types";
 import { imageUrl } from "@/lib/sanity/image";
 
@@ -44,7 +44,7 @@ export function GadgetBlogSection({ posts }: { posts: Page[] }) {
 
   const visible = useMemo(() => {
     const ranked = sortBlogPostsForHome(
-      posts.length ? posts : FALLBACK_BLOG_POSTS,
+      (posts.length ? posts : FALLBACK_BLOG_POSTS).filter((p) => !isRetiredTopicBlog(p.slug)),
       tab,
     );
     return toCards(ranked).slice(0, 8);

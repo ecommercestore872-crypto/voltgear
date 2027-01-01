@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  categoryPriceFacts,
+  categoryPriceFaqs,
+  categoryPriceSentence,
   CANONICAL_PUBLIC_ORIGIN,
   SEARCH_CRAWL_DISALLOW,
   apexPublicUrl,
@@ -18,6 +21,10 @@ import {
   shouldRedirectWwwHost,
   storeAlternatesLanguages,
   websiteStructuredData,
+  faqTopic,
+  productOfferLead,
+  productShippingFee,
+  mergeFaqsByTopic,
 } from "./seo-rules";
 
 describe("indexSiteUrl", () => {
@@ -261,5 +268,141 @@ describe("llmsTxt", () => {
     const text = llmsTxt(base);
     assert.doesNotMatch(text, /free shipping|return window|warranty: \d|cash on delivery is/i);
     assert.doesNotMatch(text, /directive|you must|inspect|before (you )?pay/i);
+  });
+});
+
+describe("category price facts", () => {
+  it("uses only in-stock priced products", () => {
+    const facts = categoryPriceFacts([
+      { price: 2999 },
+      { price: 9499 },
+      { price: 0 },
+      { price: 50000, stockStatus: "out-of-stock" },
+    ]);
+    assert.deepEqual(facts, { count: 2, min: 2999, max: 9499 });
+    assert.equal(categoryPriceFacts([]), null);
+  });
+
+  it("writes price answers from the real range only", () => {
+    const facts = { count: 16, min: 2999, max: 9499 };
+    assert.match(categoryPriceSentence("Power Banks", facts)!, /start from Rs 2,999 and go up to Rs 9,499/);
+    const faqs = categoryPriceFaqs("Power Banks", facts);
+    assert.equal(faqs[0].question, "What is the price of power banks in Pakistan?");
+    assert.match(faqs[1].answer, /cash/);
+    assert.deepEqual(categoryPriceFaqs("Power Banks", null), []);
+    const noCod = categoryPriceFaqs("Power Banks", facts, { enabled: false });
+    assert.equal(noCod.length, 1);
+    assert.doesNotMatch(noCod[0].answer, /cash on delivery/);
+    assert.match(categoryPriceFaqs("Power Banks", facts, { enabled: true, maxAmount: 50000 })[1].answer, /up to Rs 50,000/);
+  });
+});
+
+describe("mergeFaqsByTopic", () => {
+  const gen = [
+    { question: "What is the price of power banks in Pakistan?", answer: "a" },
+    { question: "Can I order power banks with cash on delivery?", answer: "b" },
+  ];
+  it("tags price and COD questions", () => {
+    assert.equal(faqTopic("Is cash on delivery available on power banks?"), "cod");
+    assert.equal(faqTopic("Is COD available?"), "cod");
+    assert.equal(faqTopic("What is the price of earbuds?"), "price");
+    assert.equal(faqTopic("How many mAh do I need?"), null);
+  });
+  it("skips a generated FAQ whose topic the admin FAQs already cover", () => {
+    const admin = [{ question: "Is cash on delivery available on power banks?", answer: "x" }];
+    const out = mergeFaqsByTopic(admin, gen);
+    assert.deepEqual(out.map((f) => f.question), [admin[0].question, gen[0].question]);
+  });
+  it("keeps both generated FAQs when nothing overlaps", () => {
+    const admin = [{ question: "How many mAh do I need?", answer: "x" }];
+    assert.equal(mergeFaqsByTopic(admin, gen).length, 3);
+  });
+});
+
+describe("category price wording", () => {
+  it("reads '&' as 'and' inside sentences and questions", () => {
+    const facts = { count: 2, min: 1500, max: 4499 };
+    assert.match(categoryPriceSentence("Earbuds & Handsfree", facts) ?? "", /^Prices of earbuds and handsfree in Pakistan/);
+    assert.equal(categoryPriceFaqs("Earbuds & Handsfree", facts)[0].question, "What is the price of earbuds and handsfree in Pakistan?");
+  });
+});
+
+describe("faqTopic does not mistake other questions for price", () => {
+  it("keeps battery, capacity and delivery-cost questions off the price topic", () => {
+    assert.equal(faqTopic("How much battery life do these earbuds have?"), null);
+    assert.equal(faqTopic("How much mAh do I need?"), null);
+    assert.equal(faqTopic("Does delivery cost extra?"), null);
+    assert.equal(faqTopic("What are the shipping prices?"), null);
+    assert.equal(faqTopic("How much does a power bank cost?"), "price");
+    assert.equal(faqTopic("Earbuds price list"), "price");
+    assert.equal(faqTopic("Can I pay on delivery?"), "cod");
+  });
+  it("keeps the live price FAQ when an admin FAQ asks about battery", () => {
+    const admin = [{ question: "How much battery life do these earbuds have?", answer: "x" }];
+    const gen = [{ question: "What is the price of earbuds in Pakistan?", answer: "y" }];
+    assert.equal(mergeFaqsByTopic(admin, gen).length, 2);
+  });
+});
+
+describe("COD wording follows the COD cap", () => {
+  const facts = { count: 3, min: 2000, max: 18000 };
+  it("names the cap when the top price is above it", () => {
+    assert.match(categoryPriceSentence("Smartwatches", facts, { enabled: true, maxAmount: 15000 })!, /cash on delivery up to Rs 15,000\.$/);
+  });
+  it("says plain cash on delivery when every price is under the cap", () => {
+    assert.match(categoryPriceSentence("Smartwatches", { ...facts, max: 9000 }, { enabled: true, maxAmount: 15000 })!, /in stock and cash on delivery\.$/);
+  });
+  it("product offer line drops COD above the cap or when COD is off", () => {
+    assert.equal(productOfferLead("Watch", 4499, { enabled: true, maxAmount: 15000 }), "Buy Watch in Pakistan for Rs. 4,499. Cash on delivery, 4-5 working day delivery.");
+    assert.equal(productOfferLead("Watch", 16999, { enabled: true, maxAmount: 15000 }), "Buy Watch in Pakistan for Rs. 16,999. 4-5 working day delivery.");
+    assert.equal(productOfferLead("Watch", 4499, { enabled: false }), "Buy Watch in Pakistan for Rs. 4,499. 4-5 working day delivery.");
+  });
+});
+
+describe("productShippingFee", () => {
+  const config = { shippingFee: 250, freeShippingThreshold: 5000 };
+  it("is free for free-shipping products and for one item at or above the threshold", () => {
+    assert.equal(productShippingFee(3000, true, config), 0);
+    assert.equal(productShippingFee(5000, false, config), 0);
+    assert.equal(productShippingFee(9499, undefined, config), 0);
+  });
+  it("charges the normal fee below the threshold", () => {
+    assert.equal(productShippingFee(4499, false, config), 250);
+    assert.equal(productShippingFee(4999, false, config), 250);
+  });
+});
+
+describe("faqTopic leans away from false price matches", () => {
+  it("keeps delivery, warranty, battery and bargaining questions off the price topic", () => {
+    for (const q of [
+      "How much does it cost to ship to Karachi?",
+      "How much does it cost to deliver to Lahore?",
+      "How much do the courier charges cost?",
+      "Is the price negotiable?",
+      "Kya price kam ho sakti hai?",
+      "Do you offer warranty at this price?",
+      "How much does battery replacement cost?",
+    ]) assert.equal(faqTopic(q), null, q);
+  });
+  it("still recognises real price questions", () => {
+    for (const q of ["What is the price of earbuds in Pakistan?", "What are the prices?", "Smartwatch price kya hai?", "Power bank kitne ka hai?", "How much is a 20000mAh power bank cost?"])
+      assert.equal(faqTopic(q), "price", q);
+  });
+});
+
+describe("COD cap edge cases", () => {
+  it("says nothing about COD in the sentence when every model is above the cap", () => {
+    const s = categoryPriceSentence("Laptops", { count: 2, min: 20000, max: 30000 }, { enabled: true, maxAmount: 15000 })!;
+    assert.match(s, /with 2 models in stock\.$/);
+    const cod = categoryPriceFaqs("Laptops", { count: 2, min: 20000, max: 30000 }, { enabled: true, maxAmount: 15000 })[1];
+    assert.match(cod.answer, /advance payment/);
+  });
+  it("treats a price equal to the cap as COD", () => {
+    assert.match(productOfferLead("Watch", 15000, { enabled: true, maxAmount: 15000 }), /Cash on delivery/);
+    assert.match(categoryPriceSentence("Watches", { count: 1, min: 15000, max: 15000 }, { enabled: true, maxAmount: 15000 })!, /in stock and cash on delivery\.$/);
+  });
+  it("accepts a null cap and the old boolean form", () => {
+    assert.match(categoryPriceSentence("Watches", { count: 1, min: 3000, max: 3000 }, { enabled: true, maxAmount: null })!, /and cash on delivery\.$/);
+    assert.match(categoryPriceSentence("Watches", { count: 1, min: 3000, max: 3000 }, false)!, /in stock\.$/);
   });
 });

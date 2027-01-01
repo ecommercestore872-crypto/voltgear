@@ -13,7 +13,8 @@ const PRODUCT_EMBED = `
   *,
   product_images ( url, sort_order, source ),
   product_variants ( id, key, name, sku, price, compare_at_price, stock_status, image_url, is_default ),
-  product_reviews ( name, rating, review_date, comment, verified, image, is_demo )
+  product_reviews ( name, rating, review_date, comment, verified, image, is_demo ),
+  review_submissions ( rating, status )
 `;
 
 export interface HomepageSectionDoc {

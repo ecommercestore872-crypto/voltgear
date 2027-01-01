@@ -24,7 +24,7 @@ export function GadgetPdpServerFacts({
         Price: {formatPrice(product.price)}
         {config.currency ? ` ${config.currency}` : ""}
       </p>
-      {compareAt ? <p>Was: {formatPrice(compareAt)}</p> : null}
+      {compareAt ? <p data-sale-label>Was: {formatPrice(compareAt)}</p> : null}
       <p className={cn(stock.soldOut && "text-red-700")}>{stock.label}</p>
     </div>
   );

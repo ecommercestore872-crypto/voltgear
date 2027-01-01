@@ -109,7 +109,9 @@ export function GadgetArrivalCard({
               quality={70}
               sizes={
                 isGrid
-                  ? "(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                  ? // Two columns on phones: measured card width is 50vw - 37px on the home page
+                    // (page padding and gap), so 50vw - 24px stays safe on other grids.
+                    "(max-width: 767px) calc(50vw - 24px), (max-width: 1023px) 33vw, 25vw"
                   : "260px"
               }
               className="object-contain object-center p-3 transition duration-500 ease-out group-hover:scale-[1.02]"
@@ -160,7 +162,7 @@ export function GadgetArrivalCard({
           {!stock.soldOut && (off || stock.status === "low-stock") ? (
             <div className="mb-1 flex flex-wrap items-center gap-1">
               {off ? (
-                <span className="g-sale-chip px-2 py-0.5 text-[11px]">
+                <span data-sale-label className="g-sale-chip px-2 py-0.5 text-[11px]">
                   SALE {off}% OFF
                 </span>
               ) : null}
@@ -182,7 +184,7 @@ export function GadgetArrivalCard({
               {priceNow}
             </span>
             {priceWas ? (
-              <span className="text-[11px] font-medium text-[var(--g-charcoal)]/70 dark:text-gray-400 line-through sm:text-[12px]">
+              <span data-sale-label className="text-[11px] font-medium text-[var(--g-charcoal)]/70 dark:text-gray-400 line-through sm:text-[12px]">
                 {priceWas}
               </span>
             ) : null}

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/navigation/storefront-link";
 import { useMemo } from "react";
 import { ChevronLeft, Minus, Plus, Trash2, ShoppingBag, Lock } from "lucide-react";
 
@@ -370,13 +370,15 @@ export default function CartPageClient() {
           {gadget ? (
             <Link
               href={checkoutLink}
+              prefetch
               className="mt-6 hidden min-h-12 w-full items-center justify-center rounded-full bg-[var(--g-forest)] text-sm font-semibold text-[var(--g-white)] hover:bg-[var(--g-forest-mid)] lg:flex"
             >
               Proceed to checkout
             </Link>
           ) : (
             <Button asChild size="lg" className="mt-6 hidden w-full lg:flex">
-              <Link href={checkoutLink}>Proceed to Checkout</Link>
+              <Link href={checkoutLink}
+              prefetch>Proceed to Checkout</Link>
             </Button>
           )}
         </aside>
@@ -394,6 +396,7 @@ export default function CartPageClient() {
           </div>
           <Link
             href={checkoutLink}
+              prefetch
             className="flex h-12 min-h-11 flex-1 items-center justify-center gap-2 rounded-md bg-[var(--g-forest)] text-base font-bold text-[var(--g-white)] shadow-md"
           >
             <Lock className="h-4 w-4 shrink-0" aria-hidden />

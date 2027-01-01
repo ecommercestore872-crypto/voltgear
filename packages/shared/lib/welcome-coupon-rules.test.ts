@@ -2,47 +2,42 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { PromoCodeRecord } from "./db/promo-rules";
-import { pickWelcomeCoupon } from "./welcome-coupon-rules";
+import { popupPromos } from "./welcome-coupon-rules";
 
-const now = new Date("2026-09-05T00:00:00.000Z");
+const now = new Date("2026-12-27T00:00:00.000Z");
 
 function promo(partial: Partial<PromoCodeRecord> & { code: string }): PromoCodeRecord {
   return {
     type: "percent",
     value: 10,
-    firstOrderOnly: true,
+    firstOrderOnly: false,
     active: true,
+    showPopup: true,
     startsAt: null,
     endsAt: null,
     ...partial,
   };
 }
 
-describe("pickWelcomeCoupon", () => {
-  it("prefers an active BNT10 code", () => {
-    const picked = pickWelcomeCoupon(
-      [
-        promo({ code: "VOLT10", firstOrderOnly: true }),
-        promo({ code: "BNT10", firstOrderOnly: true }),
-      ],
-      now
-    );
-    assert.equal(picked?.code, "BNT10");
+const codes = (list: PromoCodeRecord[]) => popupPromos(list, now).map((p) => p.code);
+
+describe("popupPromos", () => {
+  it("shows only codes with the popup switched on", () => {
+    assert.deepEqual(codes([promo({ code: "OFF", showPopup: false }), promo({ code: "ON" })]), ["ON"]);
   });
 
-  it("falls back to another first-order percent code when BNT10 is missing", () => {
-    const picked = pickWelcomeCoupon(
-      [promo({ code: "TRY15", value: 15, firstOrderOnly: true })],
-      now
+  it("drops paused, expired and used-up codes", () => {
+    assert.deepEqual(
+      codes([
+        promo({ code: "PAUSED", active: false }),
+        promo({ code: "OLD", endsAt: "2026-12-01T00:00:00.000Z" }),
+        promo({ code: "FULL", maxUsage: 100, usageCount: 100 }),
+      ]),
+      [],
     );
-    assert.equal(picked?.code, "TRY15");
   });
 
-  it("returns null when the only welcome-looking code is inactive", () => {
-    const picked = pickWelcomeCoupon(
-      [promo({ code: "VOLT10", active: false, firstOrderOnly: true })],
-      now
-    );
-    assert.equal(picked, null);
+  it("keeps scheduled codes so the browser can show them on time", () => {
+    assert.deepEqual(codes([promo({ code: "NY", startsAt: "2027-01-01T00:00:00.000Z" })]), ["NY"]);
   });
 });

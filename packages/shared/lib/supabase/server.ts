@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { readSupabaseEnv } from "@/lib/db/migration-rules";
+import { fetchWithJwtFutureRetry } from "./jwt-future-retry";
 import { supabaseRequestLogPath } from "./request-log-path";
 
 let cached: SupabaseClient | null = null;
@@ -25,7 +26,7 @@ export function getServiceClient(options?: { admin?: boolean }): SupabaseClient 
       global: {
         fetch: (input: RequestInfo | URL, init?: RequestInit) => {
           const t0 = performance.now();
-          return fetch(input, { ...init, cache: "no-store" }).then((res) => {
+          return fetchWithJwtFutureRetry(fetch, input, { ...init, cache: "no-store" }).then((res) => {
             const ms = Math.round(performance.now() - t0);
             const slow = Number(process.env.ADMIN_SUPABASE_SLOW_MS ?? 600);
             if (ms >= slow) {
@@ -64,7 +65,7 @@ export function getServiceClient(options?: { admin?: boolean }): SupabaseClient 
         const method = (init?.method || "GET").toUpperCase();
         const t0 = performance.now();
         const slow = Number(process.env.SHOP_SUPABASE_SLOW_MS ?? 700);
-        const run = fetch(input, { ...init, cache: "no-store" });
+        const run = fetchWithJwtFutureRetry(fetch, input, { ...init, cache: "no-store" });
         return run.then((res) => {
           const ms = Math.round(performance.now() - t0);
           if (ms >= slow) {

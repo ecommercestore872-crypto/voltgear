@@ -5,6 +5,12 @@ entry on top. Keep each entry short: decisions, state, open items, where to look
 Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
+## Current state (2026-12-27) New Year sale popup and promo controls
+- Branch `feat/new-year-promo`. Migration `20261227000000_promo_popup_once_per_customer.sql` NOT applied to production; apply it BEFORE deploying the code.
+- Admin > Discounts: popup on/off, title and photo per code, one use per customer, Pakistan-time dates, switch to hide old sale prices (display only).
+- Owner approved the dark green popup design.
+- Known on Windows, unrelated: 2 tests fail (meta-purchase-once path separators, review-cache-refresh).
+
 ## Current state (2026-12-10) admin order management
 - Branch `claude/admiring-lovelace-u8yoqr`: edit order, manual orders, audit history, order list filters. Local commits only, not pushed, migration NOT applied to production.
 - Spec/plan/runbook: `docs/superpowers/specs|plans/2026-12-10-admin-order-management*`.

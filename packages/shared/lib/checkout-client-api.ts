@@ -51,6 +51,7 @@ export interface CheckoutPromoRequest {
   subtotal: number;
   shipping: number;
   email?: string;
+  phone?: string;
 }
 
 export type CheckoutPromoResponse =

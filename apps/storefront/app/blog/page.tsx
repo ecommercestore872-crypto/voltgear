@@ -10,17 +10,17 @@ import type { Page } from "@/lib/types";
 
 import { FALLBACK_BLOG_POSTS } from "@/lib/blog-data";
 import { publicSiteUrl } from "@/lib/deploy-rules";
-import { mergeBlogCatalog, sortBlogPostsForHome } from "@/lib/blog-desk-rules";
+import { isRetiredTopicBlog, mergeBlogCatalog, sortBlogPostsForHome } from "@/lib/blog-desk-rules";
 import { storeAlternatesLanguages } from "@/lib/seo-rules";
 
 export const metadata: Metadata = {
-  title: "Buying guides: earbuds, GaN chargers, power banks",
+  title: "Buying guides: earbuds, power banks, smartwatches",
   description:
-    "Pakistan-first guides to TWS earbuds, 65W GaN chargers, 20,000mAh power banks, AMOLED watches, and cash on delivery. Written for how people here actually shop.",
+    "Pakistan buying guides for wireless earbuds, power banks and smartwatches, with prices in PKR and cash on delivery. Written for how people here actually shop.",
   keywords: [
-    "best earbuds in Pakistan 2026",
-    "65W GaN charger Pakistan",
-    "20000mAh power bank",
+    "best earbuds in Pakistan",
+    "power bank price in Pakistan",
+    "smart watch price in Pakistan",
     "cash on delivery electronics",
   ],
   alternates: {
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Buy n Try buying guides",
     description:
-      "Practical Pakistan guides for earbuds, GaN chargers, power banks, and COD.",
+      "Practical Pakistan guides for earbuds, power banks, smartwatches and COD.",
     type: "website",
   },
 };
@@ -45,7 +45,7 @@ export default async function BlogPage() {
     posts = [];
   }
 
-  posts = mergeBlogCatalog(posts, FALLBACK_BLOG_POSTS);
+  posts = mergeBlogCatalog(posts, FALLBACK_BLOG_POSTS).filter((post) => !isRetiredTopicBlog(post.slug));
   posts = sortBlogPostsForHome(posts, "popular");
   const siteUrl = publicSiteUrl();
   const jsonLd = {
@@ -54,7 +54,7 @@ export default async function BlogPage() {
     name: "Buy n Try buying guides",
     url: `${siteUrl}/blog`,
     description:
-      "Pakistan-first guides to TWS earbuds, 65W GaN chargers, power banks, and cash on delivery electronics.",
+      "Pakistan buying guides for wireless earbuds, power banks, smartwatches and cash on delivery electronics.",
     blogPost: posts.map((post) => ({
       "@type": "BlogPosting",
       headline: post.seo?.title || post.title,
@@ -83,8 +83,8 @@ export default async function BlogPage() {
             Pakistan buying guides
           </h1>
           <p className="mt-3 max-w-xl text-sm text-[var(--g-taupe)] sm:text-base">
-            How to pick TWS earbuds, 65W GaN chargers, 20,000mAh power banks,
-            and calling watches when you are paying cash on delivery.
+            How to pick wireless earbuds, power banks and smartwatches when
+            you are paying cash on delivery.
           </p>
         </div>
       </div>

@@ -14,11 +14,15 @@ function GadgetPdpProductGridInner({
   config,
   reviewStats,
   lcpHero,
+  bought,
+  storeOrders,
 }: {
   product: PdpClientProduct;
   config: PublicSiteConfig;
   reviewStats: ApprovedReviewStats;
   lcpHero: ReactNode;
+  bought?: number | null;
+  storeOrders?: number | null;
 }) {
   return (
     <div className="grid gap-6 rounded-[1.75rem] bg-white p-3 sm:p-5 md:grid-cols-2 md:items-start md:gap-8 md:p-8 lg:gap-14 lg:p-10">
@@ -30,6 +34,8 @@ function GadgetPdpProductGridInner({
         config={config}
         reviewStats={reviewStats}
         syncGalleryVariant
+        bought={bought}
+        storeOrders={storeOrders}
       />
     </div>
   );
@@ -40,11 +46,15 @@ export function GadgetPdpProductGrid({
   config,
   reviewStats,
   lcpHero,
+  bought,
+  storeOrders,
 }: {
   product: PdpClientProduct;
   config: PublicSiteConfig;
   reviewStats: ApprovedReviewStats;
   lcpHero: ReactNode;
+  bought?: number | null;
+  storeOrders?: number | null;
 }) {
   return (
     <GadgetPdpVariantProvider>
@@ -53,6 +63,8 @@ export function GadgetPdpProductGrid({
         config={config}
         reviewStats={reviewStats}
         lcpHero={lcpHero}
+        bought={bought}
+        storeOrders={storeOrders}
       />
     </GadgetPdpVariantProvider>
   );

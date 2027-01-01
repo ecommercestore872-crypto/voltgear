@@ -229,9 +229,6 @@ export function GadgetFooter({
               <p>
                 © {new Date().getFullYear()} {brandName}. All rights reserved.
               </p>
-              <p className="mt-0.5 font-semibold text-[var(--g-charcoal)]">
-                Design and Developed by Abdul Manan
-              </p>
             </div>
             <nav
               aria-label="Legal"

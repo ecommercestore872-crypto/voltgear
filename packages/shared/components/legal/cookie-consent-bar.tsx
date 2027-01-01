@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/navigation/storefront-link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
