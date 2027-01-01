@@ -45,6 +45,8 @@ export async function fetchWithJwtFutureRetry(
   for (const [attempt, delayMs] of delaysMs.entries()) {
     if (!(await isJwtIssuedAtFuture(res))) return res;
     console.warn(JSON.stringify({ v: 1, kind: "supabase_jwt_future_retry", attempt: attempt + 1 }));
+    // Free the rejected response's socket before asking again.
+    await res.body?.cancel().catch(() => undefined);
     if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
     res = await fetchImpl(input, init);
   }

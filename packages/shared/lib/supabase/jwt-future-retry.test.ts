@@ -81,3 +81,20 @@ test("the error body stays readable after detection", async () => {
   const body = (await res.json()) as { code: string };
   assert.equal(body.code, "PGRST303");
 });
+
+test("detection works from the body alone or the header alone, and only on 401", async () => {
+  const bodyOnly = new Response(JSON.stringify({ code: "PGRST303" }), { status: 401 });
+  assert.equal(await isJwtIssuedAtFuture(bodyOnly), true);
+  const headerOnly = new Response("not json", { status: 401, headers: { "proxy-status": "PostgREST; error=PGRST303" } });
+  assert.equal(await isJwtIssuedAtFuture(headerOnly), true);
+  const not401 = new Response(JSON.stringify({ code: "PGRST303" }), { status: 400 });
+  assert.equal(await isJwtIssuedAtFuture(not401), false);
+});
+
+test("a Request input that carries a body is never retried", async () => {
+  const { impl, calls } = sequence([jwtFuture]);
+  const req = new Request("https://x.supabase.co/rest/v1/rpc/x", { method: "POST", body: "{}" });
+  const res = await fetchWithJwtFutureRetry(impl, req, undefined, [0, 0]);
+  assert.equal(res.status, 401);
+  assert.equal(calls.length, 1);
+});
