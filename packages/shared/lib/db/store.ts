@@ -91,7 +91,7 @@ export {
   enqueueEmailEventRow,
   getPendingEmailEvents,
   markEmailSent,
-  recentWinbackExists,
+  recentWinbackEmails,
 } from "@/lib/db/store-email-event-store";
 
 

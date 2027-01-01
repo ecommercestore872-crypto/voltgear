@@ -74,13 +74,28 @@ export async function POST(request: Request) {
   };
 
   try {
-    const body: CheckoutBody = await request.json();
+    const parsed: unknown = await request.json().catch(() => null);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      slo("validation", 400, { itemCount: 0 });
+      return NextResponse.json(
+        { error: "We could not read your order. Please try again." },
+        { status: 400 },
+      );
+    }
+    const body = parsed as CheckoutBody;
     const { items = [], customer, payment, giftWrap, consent } = body;
 
-    if (!items.length) {
+    if (!Array.isArray(items) || !items.length) {
       slo("validation", 400, { itemCount: 0 });
       return NextResponse.json(
         { error: "Your cart is empty." },
+        { status: 400 },
+      );
+    }
+    if (items.some((line) => !line || typeof line !== "object")) {
+      slo("validation", 400, { itemCount: items.length });
+      return NextResponse.json(
+        { error: "One of the items in your cart is not valid." },
         { status: 400 },
       );
     }

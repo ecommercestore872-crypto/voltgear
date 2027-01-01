@@ -46,14 +46,18 @@ export async function markEmailSent(eventId: string, sentAt = new Date().toISOSt
   if (error) console.error("[flows] mark sent failed:", error);
 }
 
-export async function recentWinbackExists(email: string, sinceIso: string): Promise<boolean> {
-  const { data, error } = await db()
-    .from("email_events")
-    .select("id")
-    .eq("kind", "win-back")
-    .eq("email", email)
-    .gt("created_at", sinceIso)
-    .limit(1);
-  if (error) return false;
-  return Boolean(data?.length);
+/** Which of these emails already have a win-back email queued or sent since sinceIso (100 emails per database call). */
+export async function recentWinbackEmails(emails: string[], sinceIso: string): Promise<Set<string>> {
+  const found = new Set<string>();
+  for (let start = 0; start < emails.length; start += 100) {
+    const { data, error } = await db()
+      .from("email_events")
+      .select("email")
+      .eq("kind", "win-back")
+      .in("email", emails.slice(start, start + 100))
+      .gt("created_at", sinceIso);
+    if (error) continue;
+    for (const row of data ?? []) found.add(String(row.email));
+  }
+  return found;
 }

@@ -10,7 +10,7 @@ import {
   listDeliveredOrdersForDealSuggestions as listDeliveredOrdersForDealSuggestionsFromDb,
   getPendingEmailEvents as getPendingEmailEventsFromDb,
   markEmailSent as markEmailSentRow,
-  recentWinbackExists as recentWinbackExistsRow,
+  recentWinbackEmails as recentWinbackEmailsRow,
   appendOrderHistoryNote,
   cancelOrderRestoreInventoryRow,
   updateOrderStatusRow,
@@ -131,9 +131,9 @@ export async function markEmailSent(
   return markEmailSentRow(eventId, sentAt);
 }
 
-export async function recentWinbackExists(
-  email: string,
+export async function recentWinbackEmails(
+  emails: string[],
   sinceIso: string
-): Promise<boolean> {
-  return recentWinbackExistsRow(email, sinceIso);
+): Promise<Set<string>> {
+  return recentWinbackEmailsRow(emails, sinceIso);
 }

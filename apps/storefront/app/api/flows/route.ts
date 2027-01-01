@@ -14,7 +14,7 @@ import {
   enqueueEmailEvent,
   getPendingEmailEvents,
   markEmailSent,
-  recentWinbackExists,
+  recentWinbackEmails,
 } from "@/lib/order-store";
 
 export const runtime = "nodejs";
@@ -102,9 +102,11 @@ async function GETHandler(request: Request) {
   const sinceIso = winbackInactiveCutoffIso();
   const candidates = await listWinbackCandidates(sinceIso);
   let winbacksQueued = 0;
+  const alreadyQueued = await recentWinbackEmails(candidates.map((c) => c.email), sinceIso);
   for (const { email, name } of candidates) {
-    if (await recentWinbackExists(email, sinceIso)) continue;
+    if (alreadyQueued.has(email)) continue;
     await enqueueEmailEvent("win-back", email, { name }, 0);
+    alreadyQueued.add(email);
     winbacksQueued++;
   }
 
