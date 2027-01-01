@@ -10,6 +10,14 @@
 
 export const MIN_SEO_COLLECTION_PRODUCTS = 4;
 
+/**
+ * A collection must be a real subset of its category. When nearly every product
+ * in the category matches, the page would repeat the category page, so it is dropped.
+ */
+export const MAX_SEO_COLLECTION_SHARE = 0.8;
+
+const NOT_EARBUDS = /head\s?(phone|set)|over[- ]?ear|neckband|wired/i;
+
 export type SeoCollectionProduct = {
   name: string;
   category: string;
@@ -48,16 +56,16 @@ export const SEO_COLLECTIONS: SeoCollection[] = [
     title: "Earbuds Under 3000 in Pakistan: Price List | Buy n Try",
     spoken: "earbuds under 3000",
     maxPrice: 3000,
-    exclude: /headphone/i,
+    exclude: NOT_EARBUDS,
     guide: [
-      "Wireless earbuds in this price range differ mostly in battery life, call quality and the design of the charging case, so each product page lists those details.",
-      "For calls, look for ENC (environmental noise cancellation) on the microphone. For games, a game mode or low-latency mode cuts the delay between what you see and what you hear. ANC at this price lowers steady background noise, such as a fan, but less than premium earbuds do.",
+      "Wireless earbuds in this price range differ mostly in battery life, call quality and the design of the charging case, so check those on the product page before you order.",
+      "For calls, look for ENC (environmental noise cancellation) on the microphone. For games, a game mode or low-latency mode cuts the delay between what you see and what you hear. If a pair has ANC, at this price it lowers steady background noise, such as a fan, but less than premium earbuds do.",
     ],
     faqs: [
       {
         question: "What should I check before buying earbuds under 3000?",
         answer:
-          "Check the battery life with the case, whether the microphone has ENC for calls, the Bluetooth version, and whether the earbuds have a game mode if you play mobile games. Each product page lists these specs.",
+          "Check the battery life with the case, whether the microphone has ENC for calls, the Bluetooth version, and whether the earbuds have a game mode if you play mobile games.",
       },
     ],
   },
@@ -69,7 +77,7 @@ export const SEO_COLLECTIONS: SeoCollection[] = [
     title: "Gaming Earbuds Price in Pakistan | Buy n Try",
     spoken: "gaming earbuds",
     include: /gaming/i,
-    exclude: /headphone/i,
+    exclude: NOT_EARBUDS,
     guide: [
       "Bluetooth earbuds always add some delay between the game and the sound. A game mode or low-latency mode lowers that delay, which matters most in shooters such as PUBG Mobile and Free Fire, where you react to footsteps and gunfire.",
       "For squad voice chat, the microphone matters as much as the sound. Look for ENC on the mic, and check battery life if you play long sessions.",
@@ -83,7 +91,7 @@ export const SEO_COLLECTIONS: SeoCollection[] = [
       {
         question: "What is the difference between gaming earbuds and normal earbuds?",
         answer:
-          "Gaming earbuds usually add a low-latency game mode and often a design with lights. Normal earbuds focus on music and calls. Both connect over Bluetooth, so any of them work with your phone.",
+          "Gaming earbuds usually add a low-latency game mode and often a design with lights. Normal earbuds focus on music and calls.",
       },
     ],
   },
@@ -96,19 +104,19 @@ export const SEO_COLLECTIONS: SeoCollection[] = [
     spoken: "magnetic power banks for iPhone",
     include: /magnetic|magsafe|snap-on/i,
     guide: [
-      "A magnetic power bank snaps onto the back of the phone and charges it without a cable. Most iPhones from the iPhone 12 onward have the magnets built in, so check that your model supports MagSafe. Other phones need a magnetic case or a metal ring first.",
-      "Magnetic charging is slower and runs warmer than a cable. For a long day away from a socket, charge through the cable port when you can.",
+      "A magnetic power bank snaps onto the back of the phone and charges it without a cable. Most iPhones from the iPhone 12 onward have the magnets built in, so check that your model supports MagSafe. Most other phones need a magnetic case or a metal ring first.",
+      "Magnetic charging is usually slower and runs warmer than a cable. For a long day away from a socket, charge through the cable port when you can.",
     ],
     faqs: [
       {
         question: "Which phones work with a magnetic power bank?",
         answer:
-          "Most iPhones from the iPhone 12 onward, because they have MagSafe magnets built in. Android phones and older iPhones need a magnetic case or a metal ring stuck to the back.",
+          "Most iPhones from the iPhone 12 onward, because they have MagSafe magnets built in. Most Android phones and older iPhones need a magnetic case or a metal ring stuck to the back.",
       },
       {
         question: "Is a magnetic power bank slower than a normal power bank?",
         answer:
-          "Yes. Wireless magnetic charging is slower and warmer than charging through a cable. Most magnetic power banks also have a cable port for faster charging when you need it.",
+          "Usually, yes. Wireless magnetic charging is slower and warmer than charging through a cable. Most magnetic power banks also have a cable port for faster charging when you need it.",
       },
     ],
   },
@@ -136,12 +144,28 @@ export function filterSeoCollectionProducts<T extends SeoCollectionProduct>(
     .sort((a, b) => Number(a.price) - Number(b.price));
 }
 
-/** Collections that have enough matching products to deserve a page. */
+/**
+ * Whether a collection deserves its own page: enough matching products, and
+ * clearly fewer than the whole category (otherwise it repeats the category page).
+ * `products` must include the whole category, not just the matches.
+ */
+export function seoCollectionIsLive<T extends SeoCollectionProduct>(
+  def: SeoCollection,
+  products: T[],
+): boolean {
+  const matched = filterSeoCollectionProducts(def, products).length;
+  const inCategory = products.filter(
+    (p) => p.category === def.category && p.stockStatus !== "out-of-stock" && Number(p.price) > 0,
+  ).length;
+  return matched >= MIN_SEO_COLLECTION_PRODUCTS && matched <= inCategory * MAX_SEO_COLLECTION_SHARE;
+}
+
+/** Collections that deserve a page, given the products of their categories. */
 export function liveSeoCollections<T extends SeoCollectionProduct>(
   products: T[],
   category?: string,
 ): SeoCollection[] {
-  return SEO_COLLECTIONS.filter((c) => (category ? c.category === category : true)).filter(
-    (c) => filterSeoCollectionProducts(c, products).length >= MIN_SEO_COLLECTION_PRODUCTS,
+  return SEO_COLLECTIONS.filter((c) => (category ? c.category === category : true)).filter((c) =>
+    seoCollectionIsLive(c, products),
   );
 }

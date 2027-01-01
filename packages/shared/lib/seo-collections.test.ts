@@ -68,6 +68,26 @@ describe("liveSeoCollections", () => {
     assert.deepEqual(live, ["earbuds-under-3000"]);
   });
 
+  it("drops a collection that would repeat nearly the whole category", () => {
+    const cheap = [1500, 1800, 1900, 2000, 2500].map((n, i) => p(`Buds ${i}`, "earbuds", n));
+    // 5 of 5 earbuds are under Rs 3,000: same list as the category page.
+    assert.deepEqual(liveSeoCollections(cheap), []);
+    const mixed = [...cheap, p("Pro A", "earbuds", 3500), p("Pro B", "earbuds", 3900)];
+    // 5 of 7 is a real subset.
+    assert.deepEqual(liveSeoCollections(mixed).map((c) => c.slug), ["earbuds-under-3000"]);
+  });
+
+  it("leaves out headsets, neckbands and wired earphones", () => {
+    const def = findSeoCollection("gaming-earbuds")!;
+    const list = [
+      p("Gaming Headset Pro", "earbuds", 2500),
+      p("Gaming Neckband", "earbuds", 2500),
+      p("Wired Gaming Earphones", "earbuds", 900),
+      p("Gaming Earbuds X", "earbuds", 2500),
+    ];
+    assert.deepEqual(filterSeoCollectionProducts(def, list).map((x) => x.name), ["Gaming Earbuds X"]);
+  });
+
   it("can be limited to one category", () => {
     assert.deepEqual(liveSeoCollections(earbuds, "power-bank"), []);
   });

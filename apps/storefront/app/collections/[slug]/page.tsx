@@ -14,10 +14,10 @@ import { applyGadgetStudioImagesList } from "@/lib/gadget-product-images";
 import { localCatalogPreviewEnabled, localPreviewProducts } from "@/lib/local-catalog-preview";
 import { collectionHref, products2Href } from "@/lib/gadget-preview";
 import {
-  MIN_SEO_COLLECTION_PRODUCTS,
   filterSeoCollectionProducts,
   findSeoCollection,
   liveSeoCollections,
+  seoCollectionIsLive,
   type SeoCollection,
 } from "@/lib/seo-collections";
 import {
@@ -25,6 +25,7 @@ import {
   categoryStructuredData,
   indexSiteUrl,
   spokenPriceFaqs,
+  storeAlternatesLanguages,
   spokenPriceSentence,
 } from "@/lib/seo-rules";
 import { normalizeSettings } from "@/lib/site-config";
@@ -49,7 +50,7 @@ async function loadSeoCollection(
     ? (localPreviewProducts() ?? []).filter((p) => p.category === def.category)
     : await fetchCatalogProductsByCategory(def.category).catch(() => [] as Product[]);
   const matched = filterSeoCollectionProducts(def, category);
-  return matched.length >= MIN_SEO_COLLECTION_PRODUCTS ? { matched, category } : null;
+  return seoCollectionIsLive(def, category) ? { matched, category } : null;
 }
 
 export async function generateMetadata(
@@ -67,16 +68,24 @@ export async function generateMetadata(
       const loaded = await loadSeoCollection(def);
       if (!loaded) notFound();
       const config = normalizeSettings(await loadStorefrontSettings().catch(() => null));
-      const sentence = spokenPriceSentence(def.spoken, categoryPriceFacts(loaded.matched), {
-        enabled: config.codEnabled,
-        maxAmount: config.maxCodAmount,
-      });
+      const facts = categoryPriceFacts(loaded.matched);
+      // Prefer the full line; drop the COD clause before losing the prices.
       const description =
-        sentence && sentence.length <= 160 ? sentence : `Shop ${def.spoken} at Buy n Try with prices in PKR.`;
+        [
+          spokenPriceSentence(def.spoken, facts, {
+            enabled: config.codEnabled,
+            maxAmount: config.maxCodAmount,
+          }),
+          spokenPriceSentence(def.spoken, facts, { enabled: false }),
+        ].find((line): line is string => Boolean(line) && (line as string).length <= 160) ??
+        `Shop ${def.spoken} at Buy n Try with prices in PKR.`;
       return {
         title: { absolute: def.title },
         description,
-        alternates: { canonical: `/collections/${def.slug}` },
+        alternates: {
+          canonical: `/collections/${def.slug}`,
+          languages: storeAlternatesLanguages(`/collections/${def.slug}`).languages,
+        },
         openGraph: { title: def.title, description, type: "website" },
         twitter: { card: "summary_large_image", title: def.title, description },
       };
