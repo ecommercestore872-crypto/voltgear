@@ -145,7 +145,7 @@ export function GadgetProductBanners({
                       alt={b.imageAlt}
                       fetchPriority={i === 0 ? "high" : "low"}
                       decoding="async"
-                      className="absolute inset-0 h-full w-full object-cover sm:max-md:object-[62%_50%]"
+                      className="absolute inset-0 h-full w-full object-cover sm:max-md:object-[62%_50%] md:max-lg:object-[76%_50%]"
                     />
                   </picture>
                 ) : null}
@@ -204,7 +204,7 @@ export function GadgetProductBanners({
             type="button"
             onClick={prev}
             aria-label="Previous slide"
-            className="absolute left-3 top-[42%] z-[10] hidden h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[var(--g-forest)] shadow-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
+            className="absolute left-3 top-[42%] z-[10] hidden h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[var(--g-forest)] shadow-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:flex"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
@@ -212,7 +212,7 @@ export function GadgetProductBanners({
             type="button"
             onClick={next}
             aria-label="Next slide"
-            className="absolute right-3 top-[42%] z-[10] hidden h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[var(--g-forest)] shadow-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
+            className="absolute right-3 top-[42%] z-[10] hidden h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[var(--g-forest)] shadow-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:flex"
           >
             <ChevronRight className="h-6 w-6" />
           </button>
