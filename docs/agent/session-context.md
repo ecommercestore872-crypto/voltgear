@@ -5,6 +5,11 @@ entry on top. Keep each entry short: decisions, state, open items, where to look
 Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
+## Current state (2027-01-02) homepage hero banners
+- Four full-bleed banners. Defaults and order: `gadget-product-banners.ts`; pictures in `public/gadget/hero` (desktop 1280/2048, mobile 768/1152).
+- Text is editable in Admin > Hero > Homepage banner text. Saved in `hero_sections.stats.homeBanners` (legacy row no page renders), so no migration. Empty field = default text; empty note = hidden.
+- The old hero slides on that admin page do not show on the homepage.
+
 ## Current state (2027-01-02) server hang and checkout fixes
 - Branch `claude/project-thread-jwhyre`, no migration. Fixes only; not merged, not deployed.
 - `jwt-future-retry.ts`: PR #88 awaited `body.cancel()`, which never settles because Next keeps an unread clone of every GET, so pages hung to the 300s limit. Do not await it, and keep the signal on the retry (it opts out of Next's GET dedupe).

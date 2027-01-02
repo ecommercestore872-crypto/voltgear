@@ -49,7 +49,7 @@ export async function publishAdminHero(doc: Record<string, unknown>) {
     background_video: doc.backgroundVideo ?? null,
     primary_cta: doc.primaryCta ?? null,
     secondary_cta: doc.secondaryCta ?? null,
-    stats: doc.stats ?? null,
+    // `stats` holds the homepage banner text (gadget-banner-text-store.ts).
     featured_product_id: doc.featuredProductId || null,
     status: "published",
     draft: null,

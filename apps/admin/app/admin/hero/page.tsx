@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { HeroForm } from "@/components/admin/hero-form";
+import { BannerTextForm } from "@/components/admin/banner-text-form";
 import { HeroSlidesForm } from "@/components/admin/hero-slides-form";
+import { getAdminBannerText } from "@/lib/db/gadget-banner-text-store";
 import {
-  getAdminHero,
   getHomePublishBlockers,
   listAdminHeroSlides,
   listAdminProductsByIds,
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminHeroPage() {
-  const hero = await getAdminHero();
+  const bannerText = await getAdminBannerText().catch(() => null);
   let slides: Awaited<ReturnType<typeof listAdminHeroSlides>> = [];
   let blockers: string[] = [];
   try {
@@ -49,18 +49,18 @@ export default async function AdminHeroPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-12">
-      <HeroSlidesForm
-        slides={slides as never}
-        seedProducts={seedProducts}
-        categories={categories}
-        blockers={blockers}
-      />
+      <BannerTextForm initial={bannerText} />
       <details className="rounded-lg border p-4">
         <summary className="cursor-pointer text-sm font-semibold">
-          Live home hero (legacy singleton for `/`)
+          Old hero slides (not shown on the homepage)
         </summary>
         <div className="mt-4">
-          <HeroForm hero={hero as never} />
+          <HeroSlidesForm
+            slides={slides as never}
+            seedProducts={seedProducts}
+            categories={categories}
+            blockers={blockers}
+          />
         </div>
       </details>
     </div>
