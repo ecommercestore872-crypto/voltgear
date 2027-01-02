@@ -203,9 +203,9 @@ export function GadgetShopCatalog({
         ) : products.length ? (
           useFlatGrid ? (
             <ul className="gadget-product-grid mt-4 sm:mt-5 lg:mt-6">
-              {products.map((p) => (
+              {products.map((p, i) => (
                 <li key={p._id} className="min-w-0">
-                  <GadgetArrivalCard product={p} isGrid />
+                  <GadgetArrivalCard product={p} isGrid priority={i < 2} />
                 </li>
               ))}
             </ul>
@@ -235,7 +235,7 @@ export function GadgetShopCatalog({
                   groups[catSlug].products.push(p);
                 }
 
-                return Object.values(groups).map((group) => {
+                return Object.values(groups).map((group, groupIndex) => {
                   const visible =
                     typeof maxPerCategory === "number" && maxPerCategory > 0
                       ? group.products.slice(0, maxPerCategory)
@@ -265,9 +265,9 @@ export function GadgetShopCatalog({
                         </Link>
                       </div>
                       <ul className="gadget-product-grid">
-                        {visible.map((p) => (
+                        {visible.map((p, i) => (
                           <li key={p._id} className="min-w-0">
-                            <GadgetArrivalCard product={p} isGrid />
+                            <GadgetArrivalCard product={p} isGrid priority={groupIndex === 0 && i < 2} />
                           </li>
                         ))}
                       </ul>

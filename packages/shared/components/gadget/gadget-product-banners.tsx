@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/navigation/storefront-link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -33,8 +33,10 @@ export function GadgetProductBanners({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  // Only the first picture competes for bandwidth; the rest wait for page load.
+  // Only the first picture competes for bandwidth. After page load the next one is
+  // fetched, so a visitor downloads only the slides they are about to see.
   const [pageLoaded, setPageLoaded] = useState(false);
+  const [seen, setSeen] = useState<number[]>([0]);
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -61,6 +63,12 @@ export function GadgetProductBanners({
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
+
+  useEffect(() => {
+    if (!pageLoaded) return;
+    const upcoming = (index + 1) % banners.length;
+    setSeen((list) => [...new Set([...list, index, upcoming])]);
+  }, [pageLoaded, index, banners.length]);
 
   const paused = hovered || focused || hidden || reduceMotion;
 
@@ -129,7 +137,7 @@ export function GadgetProductBanners({
                 }}
                 aria-hidden={!active}
               >
-                {i === 0 || i === index || pageLoaded ? (
+                {seen.includes(i) || i === index ? (
                   <picture>
                     <source
                       media="(max-width: 639px)"
@@ -145,7 +153,7 @@ export function GadgetProductBanners({
                       alt={b.imageAlt}
                       fetchPriority={i === 0 ? "high" : "low"}
                       decoding="async"
-                      className="absolute inset-0 h-full w-full object-cover sm:max-md:object-[62%_50%]"
+                      className="absolute inset-0 h-full w-full object-cover sm:max-md:object-[62%_50%] md:max-lg:object-[76%_50%]"
                     />
                   </picture>
                 ) : null}
@@ -204,7 +212,7 @@ export function GadgetProductBanners({
             type="button"
             onClick={prev}
             aria-label="Previous slide"
-            className="absolute left-3 top-[42%] z-[10] hidden h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[var(--g-forest)] shadow-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
+            className="absolute left-3 top-[42%] z-[10] hidden h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[var(--g-forest)] shadow-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:flex"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
@@ -212,7 +220,7 @@ export function GadgetProductBanners({
             type="button"
             onClick={next}
             aria-label="Next slide"
-            className="absolute right-3 top-[42%] z-[10] hidden h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[var(--g-forest)] shadow-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex"
+            className="absolute right-3 top-[42%] z-[10] hidden h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[var(--g-forest)] shadow-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:flex"
           >
             <ChevronRight className="h-6 w-6" />
           </button>

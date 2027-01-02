@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { GadgetShopCatalogClient } from "@/components/gadget/gadget-shop-catalog-client";
+import { toCardProduct } from "@/lib/card-product";
 import { FALLBACK_SHOP_TYPES } from "@/lib/categories";
 import {
   fetchCatalogProductsShopOverview,
@@ -78,7 +79,7 @@ export default async function Products2Page() {
         <GadgetShopCatalogClient
           title="Shop electronics in Pakistan"
           description={catalogDescription}
-          products={products}
+          products={products.map(toCardProduct)}
           shopTypes={shopTypes}
           config={config}
           breadcrumbs={[{ label: "Home", href: "/" }, { label: "All products" }]}

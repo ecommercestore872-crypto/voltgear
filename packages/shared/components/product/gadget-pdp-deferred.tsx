@@ -116,7 +116,7 @@ export async function GadgetPdpDeferred({
           other={row.other}
         />
       ))}
-      <div className="mt-10 scroll-mt-24">
+      <div className="scroll-mt-24">
         <GadgetProductTabs product={product} />
       </div>
       <div className="mt-12 scroll-mt-24 rounded-[1.75rem] bg-white p-4 sm:p-6 lg:p-8 [&>section]:mt-0">
@@ -135,7 +135,7 @@ export async function GadgetPdpDeferred({
             </h2>
             <Link
               href={products2Href(product.category)}
-              className="text-sm font-medium text-[var(--g-sage)] hover:text-[var(--g-forest)]"
+              className="text-sm font-medium text-[#c8102e] hover:text-[var(--g-forest)]"
             >
               View all
             </Link>

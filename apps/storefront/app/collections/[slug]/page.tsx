@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { GadgetShopCatalogClient } from "@/components/gadget/gadget-shop-catalog-client";
+import { toFilterableCardProduct } from "@/lib/card-product";
 import { CollectionLinks } from "@/components/seo/collection-links";
 import { FaqDetailsSection } from "@/components/seo/faq-details-section";
 import { PriceListSection } from "@/components/seo/price-list-section";
@@ -147,7 +148,7 @@ export default async function CollectionPage(
           found.collection.description ||
           "Curated picks in this collection — same layout as Best Sellers and Featured."
         }
-        products={products}
+        products={products.map(toFilterableCardProduct)}
         shopTypes={types}
         config={config}
         basePath={collectionHref(found.collection.slug)}
@@ -219,7 +220,7 @@ function SeoCollectionView({
           <GadgetShopCatalogClient
             title={def.h1}
             description={intro}
-            products={products}
+            products={products.map(toFilterableCardProduct)}
             shopTypes={shopTypes}
             config={config}
             basePath={collectionHref(def.slug)}

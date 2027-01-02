@@ -108,6 +108,8 @@ export function GadgetReviewsSlider({ reviews }: { reviews: Testimonial[] }) {
 
         <ul
           ref={scrollerRef}
+          tabIndex={0}
+          aria-label="Customer reviews"
           className="mt-8 flex gap-5 overflow-x-auto overscroll-x-contain pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           onScroll={syncActive}
         >

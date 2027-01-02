@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { GadgetArrivalCard } from "@/components/gadget/gadget-arrival-card";
+import { toCardProduct } from "@/lib/card-product";
 import type { Product } from "@/lib/types";
 
 export function GadgetNewArrivals({
@@ -71,7 +72,7 @@ export function GadgetNewArrivals({
         >
           {shown.map((product) => (
             <li key={product._id} className="flex min-w-0">
-              <GadgetArrivalCard product={product} isGrid badgeTag={pickLabel} />
+              <GadgetArrivalCard product={toCardProduct(product)} isGrid badgeTag={pickLabel} />
             </li>
           ))}
         </ul>

@@ -9,10 +9,18 @@ Update it during long sessions too (after each milestone), not only at the end.
 - Owner picked the "bag n" logo. Paths are in `SHOPPER_BRAND` (`logoSrc`, `logoOnDarkSrc`, `iconSrc`). Icons for both apps come from `npm run generate:favicons`.
 - Keep `brand/bnt-seal.png`: emails already sent still load it. Email colours are still green and gold.
 
+## Current state (2027-01-02) frontend speed
+- Branch `claude/frontend-speed`, no migration. Live Lighthouse phone score about 74; about 95 with the Meta, Google and TikTok scripts blocked. Tracking code was NOT changed; the owner decides on that trade-off.
+- `lib/card-product.ts`: product cards get only the fields they show. Use `toCardProduct` when a server page passes products to a client card.
+- `.gadget-below-fold > *` and phone product cards use `content-visibility`. Each child is its own layout box, so margins no longer collapse through it.
+- Banners fetch only the current and next picture. Home reviews are server-rendered; mounting them on scroll made the page jump.
+- Next.js 15.5.31 (security patch release).
+
 ## Current state (2027-01-02) homepage hero banners
 - Four full-bleed banners. Defaults and order: `gadget-product-banners.ts`; pictures in `public/gadget/hero` (desktop 1280/2048, mobile 768/1152).
 - Text is editable in Admin > Hero > Homepage banner text. Saved in `hero_sections.stats.homeBanners` (legacy row no page renders), so no migration. Empty field = default text; empty note = hidden.
 - The old hero slides on that admin page do not show on the homepage.
+- Scene pictures (rainy window, armour plates, watch on a wrist) replaced three of them on branch `claude/scene-banners`; Baseus and all text unchanged. Owner sees the preview before merge.
 
 ## Current state (2027-01-02) server hang and checkout fixes
 - Branch `claude/project-thread-jwhyre`, no migration. Fixes only; not merged, not deployed.

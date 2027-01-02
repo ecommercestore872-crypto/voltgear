@@ -274,7 +274,7 @@ export function TrackOrder() {
                 {fieldErrors.orderId}
               </p>
             ) : null}
-            <p className="text-[13px] text-muted-foreground/80">
+            <p className="text-[13px] text-muted-foreground">
               On your confirmation screen or WhatsApp message from us
             </p>
           </div>
@@ -312,7 +312,7 @@ export function TrackOrder() {
                 {fieldErrors.phone}
               </p>
             ) : null}
-            <p className="text-[13px] text-muted-foreground/80">
+            <p className="text-[13px] text-muted-foreground">
               Same number you entered when you placed the order
             </p>
           </div>

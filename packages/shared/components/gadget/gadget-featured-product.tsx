@@ -106,7 +106,7 @@ export function GadgetFeaturedProduct({
             <Link
               href={href}
               prefetch={false}
-              aria-label={product.name}
+              aria-label={off ? `${product.name}, SALE −${off}%` : product.name}
               className="relative mx-auto block aspect-square w-full max-w-[26rem] lg:max-w-none"
             >
               <div className="absolute inset-[6%] rounded-[2rem] bg-white shadow-[0_30px_80px_-20px_rgba(225,29,46,0.55)]" />

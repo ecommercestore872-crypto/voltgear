@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { GadgetShopCatalogClient } from "@/components/gadget/gadget-shop-catalog-client";
+import { toFilterableCardProduct } from "@/lib/card-product";
 import { FALLBACK_SHOP_TYPES, findShopType } from "@/lib/categories";
 import { applyGadgetStudioImagesList } from "@/lib/gadget-product-images";
 import { products2Href } from "@/lib/gadget-preview";
@@ -193,7 +194,7 @@ export default async function Products2CategoryPage(
           <GadgetShopCatalogClient
             title={seo.h1 ?? title}
             description={intro}
-            products={products}
+            products={products.map(toFilterableCardProduct)}
             shopTypes={shopTypes}
             activeCategory={params.category}
             config={config}

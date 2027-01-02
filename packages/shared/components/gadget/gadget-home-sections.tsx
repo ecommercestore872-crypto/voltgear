@@ -4,6 +4,7 @@ import { GadgetConfidenceFaq } from "@/components/gadget/gadget-confidence-faq";
 import { GadgetNewArrivals } from "@/components/gadget/gadget-new-arrivals";
 import { GadgetReviewsSliderLoader } from "@/components/gadget/gadget-reviews-slider-loader";
 import { GadgetShopCategories } from "@/components/gadget/gadget-shop-categories";
+import { toCardProduct } from "@/lib/card-product";
 import { FALLBACK_SHOP_TYPES } from "@/lib/categories";
 import {
   fetchBlogPosts,
@@ -186,7 +187,7 @@ export async function GadgetHomeSections() {
           (p) => !getStockState(p.stockStatus).soldOut && hasUsableImage(p),
         ) ?? undefined;
       if (!rep && !cat.imageUrl) return null;
-      return { ...cat, product: rep, count: categoryCounts[slug] };
+      return { ...cat, product: rep ? toCardProduct(rep) : undefined, count: categoryCounts[slug] };
     })
     .filter((c): c is NonNullable<typeof c> => c != null);
 
@@ -291,7 +292,11 @@ export async function GadgetHomeSections() {
             section = featuredProduct ? (
               <GadgetFeaturedProduct
                 key={id}
-                product={featuredProduct}
+                product={{
+                  ...toCardProduct(featuredProduct),
+                  features: featuredProduct.features?.slice(0, 3),
+                  shortDescription: featuredProduct.shortDescription,
+                }}
                 eyebrow={config.homeFeaturedEyebrow}
                 title={config.homeFeaturedTitle}
                 subtitle={config.homeFeaturedSubtitle}
