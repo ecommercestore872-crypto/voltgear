@@ -2279,9 +2279,18 @@
 
 /* Skip layout/paint for below-fold blocks until near viewport (iOS Safari). */
 @layer utilities {
-  .gadget-below-fold {
+  /* Per section, not on the wrapper: one visible edge used to render everything. */
+  .gadget-below-fold > * {
     content-visibility: auto;
-    contain-intrinsic-size: auto 520px;
+    contain-intrinsic-size: auto 640px;
+  }
+
+  /* Long product lists on phones: cards far below the screen cost nothing until near. */
+  @media (max-width: 767px) {
+    .gadget-product-grid > li {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 360px;
+    }
   }
 }
 

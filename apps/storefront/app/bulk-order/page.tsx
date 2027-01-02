@@ -50,7 +50,7 @@ export default function BulkOrderPage() {
     >
       <div className="border-b border-[var(--g-line)] bg-[var(--g-cream-deep)]">
         <div className="mx-auto max-w-5xl px-4 py-10 lg:px-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--g-sage)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c8102e]">
             Company
           </p>
           <h1 className="gadget-display mt-2 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl lg:text-5xl">

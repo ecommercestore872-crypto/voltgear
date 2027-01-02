@@ -105,7 +105,7 @@ export function GadgetChapterTabs({
                   "gadget-display w-7 shrink-0 text-[14px] tabular-nums transition-colors duration-200",
                   isOpen
                     ? "text-[var(--g-forest)]"
-                    : "text-[var(--g-taupe)] group-hover:text-[var(--g-forest)]",
+                    : "text-[var(--g-charcoal)] group-hover:text-[var(--g-forest)]",
                 )}
               >
                 {chapter}

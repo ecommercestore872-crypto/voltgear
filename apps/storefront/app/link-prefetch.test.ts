@@ -13,6 +13,7 @@ describe("links on the first screen do not prefetch", () => {
     "apps/storefront/app/product/[slug]/page.tsx",
     "packages/shared/components/gadget/gadget-hero-slider.tsx",
     "packages/shared/components/gadget/gadget-hero.tsx",
+    "packages/shared/components/gadget/gadget-product-banners.tsx",
     "packages/shared/components/cart/cart-static-shell.tsx",
     "apps/storefront/app/cart/cart-page-client.tsx",
   ];
