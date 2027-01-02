@@ -21,6 +21,8 @@ interface GadgetArrivalCardProps {
   badgeTag?: string;
   isGrid?: boolean;
   variant?: "grid" | "horizontal" | "compact";
+  /** First cards of a shop page: fetch the picture at once instead of lazily. */
+  priority?: boolean;
 }
 
 function computeDiscountPercent(
@@ -36,6 +38,7 @@ export function GadgetArrivalCard({
   product,
   badgeTag,
   isGrid = false,
+  priority = false,
 }: GadgetArrivalCardProps) {
   const { addItem, openCart } = useCart();
   const [added, setAdded] = useState(false);
@@ -107,6 +110,7 @@ export function GadgetArrivalCard({
               alt={product.name}
               fill
               quality={70}
+              priority={priority}
               sizes={
                 isGrid
                   ? // Two columns on phones: measured card width is 50vw - 37px on the home page

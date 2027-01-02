@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { StorefrontLink as Link } from "@/components/navigation/storefront-link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -33,8 +33,10 @@ export function GadgetProductBanners({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
-  // Only the first picture competes for bandwidth; the rest wait for page load.
+  // Only the first picture competes for bandwidth. After page load the next one is
+  // fetched, so a visitor downloads only the slides they are about to see.
   const [pageLoaded, setPageLoaded] = useState(false);
+  const [seen, setSeen] = useState<number[]>([0]);
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -61,6 +63,12 @@ export function GadgetProductBanners({
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
+
+  useEffect(() => {
+    if (!pageLoaded) return;
+    const upcoming = (index + 1) % banners.length;
+    setSeen((list) => [...new Set([...list, index, upcoming])]);
+  }, [pageLoaded, index, banners.length]);
 
   const paused = hovered || focused || hidden || reduceMotion;
 
@@ -129,7 +137,7 @@ export function GadgetProductBanners({
                 }}
                 aria-hidden={!active}
               >
-                {i === 0 || i === index || pageLoaded ? (
+                {seen.includes(i) || i === index ? (
                   <picture>
                     <source
                       media="(max-width: 639px)"

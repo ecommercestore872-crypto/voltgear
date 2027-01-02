@@ -227,7 +227,6 @@ export default async function RootLayout({
               "if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})}).catch(function(){})}",
           }}
         />
-        <link rel="manifest" href="/manifest.json" />
       </head>
       <body className="flex min-h-dvh flex-col bg-background font-sans antialiased overflow-x-clip w-full relative">
         <AppChrome

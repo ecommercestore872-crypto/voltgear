@@ -36,7 +36,7 @@ export default async function WriteReviewPage() {
   return (
     <div className="container mx-auto max-w-2xl px-4 py-10 lg:px-8">
       <div className="mb-8 border-b border-[var(--g-line)] pb-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--g-sage)] mb-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c8102e] mb-3">
           Reviews
         </p>
         <h1 className="gadget-display text-3xl tracking-[-0.03em] text-[var(--g-charcoal)] sm:text-4xl">

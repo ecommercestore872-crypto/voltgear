@@ -247,12 +247,14 @@ export function WishlistClient() {
             <div className="flex items-center rounded-xl border border-[var(--g-line)] bg-[var(--g-cream-deep)]/80 p-1">
               <button
                 type="button"
+                aria-label="Grid view"
                 className="rounded-lg border border-[var(--g-line)] bg-[var(--g-white)] p-1.5 text-[var(--g-forest)] shadow-sm"
               >
                 <LayoutGrid className="h-4 w-4" />
               </button>
               <button
                 type="button"
+                aria-label="List view"
                 className="rounded-lg p-1.5 text-[var(--g-taupe)] transition-colors hover:text-[var(--g-charcoal)]"
               >
                 <List className="h-4 w-4" />
