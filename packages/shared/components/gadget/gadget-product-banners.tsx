@@ -1,12 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
-import { cloudinaryLoader } from "@/lib/cloudinary";
-import { GADGET_PRODUCT_BANNERS } from "@/lib/gadget-product-banners";
+import {
+  GADGET_PRODUCT_BANNERS,
+  bannerImageSrc,
+  bannerImageSrcSet,
+} from "@/lib/gadget-product-banners";
 
 const INTERVAL_MS = 7000;
 const FADE_MS = 600;
@@ -18,6 +20,8 @@ export function GadgetProductBanners() {
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  // Only the first picture competes for bandwidth; the rest wait for page load.
+  const [pageLoaded, setPageLoaded] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -26,6 +30,16 @@ export function GadgetProductBanners() {
     const onChange = () => setReduceMotion(mq.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (document.readyState === "complete") {
+      setPageLoaded(true);
+      return;
+    }
+    const onLoad = () => setPageLoaded(true);
+    window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
   }, []);
 
   useEffect(() => {
@@ -84,15 +98,15 @@ export function GadgetProductBanners() {
       aria-label="Featured products"
     >
       <div className="gadget-hero-shell relative mx-auto max-w-[120rem] overflow-hidden rounded-[1.5rem] sm:rounded-[1.75rem]">
-        <div className="relative h-[640px] w-full sm:h-[560px] lg:h-[min(84svh,720px)] lg:min-h-[600px]">
+        <div className="relative h-[max(640px,148vw)] w-full sm:h-[560px] lg:h-[min(84svh,720px)] lg:min-h-[600px]">
           {banners.map((b, i) => {
             const active = i === index;
             return (
               <div
                 key={b.id}
-                className="absolute inset-0 flex flex-col text-white"
+                className="absolute inset-0 text-white"
                 style={{
-                  background: b.gradient,
+                  background: b.background,
                   opacity: active ? 1 : 0,
                   transition: reduceMotion
                     ? "none"
@@ -102,62 +116,63 @@ export function GadgetProductBanners() {
                 }}
                 aria-hidden={!active}
               >
-                {/* soft depth shapes */}
+                {i === 0 || i === index || pageLoaded ? (
+                  <picture>
+                    <source
+                      media="(max-width: 639px)"
+                      srcSet={bannerImageSrcSet(b.image, "mobile")}
+                      sizes="100vw"
+                    />
+                    {/* next/image cannot switch to a different crop on phones */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={bannerImageSrc(b.image, "desktop", 1280)}
+                      srcSet={bannerImageSrcSet(b.image, "desktop")}
+                      sizes="(min-width: 1024px) 100vw, 1000px"
+                      alt={b.imageAlt}
+                      fetchPriority={i === 0 ? "high" : "low"}
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover sm:max-md:object-[62%_50%]"
+                    />
+                  </picture>
+                ) : null}
                 <div
-                  className="pointer-events-none absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-white/10 blur-2xl"
-                  aria-hidden
-                />
-                <div
-                  className="pointer-events-none absolute -bottom-32 left-1/4 h-[24rem] w-[24rem] rounded-full bg-black/15 blur-3xl"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-black/65 to-transparent sm:hidden"
                   aria-hidden
                 />
 
-                <div className="relative z-[2] grid flex-1 grid-rows-[auto_1fr] items-center gap-4 px-6 pb-3 pt-[5.5rem] sm:px-10 sm:pt-24 lg:grid-cols-[1.1fr_0.9fr] lg:grid-rows-1 lg:gap-8 lg:px-16 lg:pb-0 lg:pt-28">
-                  <div className="min-w-0 text-center lg:text-left">
-                    <p className="inline-flex items-center rounded-full bg-white/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] sm:text-xs">
-                      {b.eyebrow}
-                    </p>
-                    <h2 className="mt-3 text-[2.6rem] font-black uppercase italic leading-[0.95] tracking-[-0.03em] drop-shadow-[0_4px_18px_rgba(0,0,0,0.25)] sm:text-6xl lg:mt-5 lg:text-[5.5rem]">
-                      {b.title}
-                    </h2>
-                    <p className="mx-auto mt-3 max-w-md text-sm font-semibold uppercase tracking-[0.08em] text-white/90 sm:text-base lg:mx-0 lg:mt-5">
-                      {b.subtitle}
-                    </p>
-                    <Link
-                      href={b.href}
-                      tabIndex={active ? 0 : -1}
-                      className="gadget-hero-cta mt-5 inline-flex min-h-12 items-center gap-2 rounded-full px-7 text-sm font-extrabold uppercase tracking-[0.06em] transition lg:mt-8"
-                    >
-                      {b.ctaLabel}
-                      <ArrowRight className="h-4 w-4" aria-hidden />
-                    </Link>
-                  </div>
-
-                  <div className="relative mx-auto flex min-h-0 w-full max-w-[17rem] items-center justify-center sm:max-w-[22rem] lg:max-w-[25rem]">
-                    <div className="relative aspect-square w-full overflow-hidden rounded-[2rem] bg-white/90 shadow-[0_30px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/50 lg:rotate-[3deg]">
-                      <Image
-                        loader={cloudinaryLoader}
-                        unoptimized
-                        src={b.image}
-                        alt={b.imageAlt}
-                        fill
-                        priority={i === 0}
-                        sizes="(max-width: 640px) 70vw, 480px"
-                        className="object-contain p-3"
-                      />
-                    </div>
-                  </div>
+                <div className="absolute inset-x-4 top-[34px] text-center sm:inset-x-auto sm:left-[84px] sm:top-[44%] sm:w-[46%] sm:-translate-y-1/2 sm:text-left lg:top-[54%] lg:w-1/2 xl:left-[6.5%]">
+                  <p
+                    className="text-[13px] font-bold sm:text-[15px]"
+                    style={{ color: b.accent }}
+                  >
+                    {b.eyebrow}
+                  </p>
+                  <h2 className="mt-2.5 whitespace-nowrap text-[clamp(1.9rem,10.4vw,2.9rem)] font-extrabold leading-none tracking-[-0.045em] text-white sm:mt-4 sm:text-[clamp(2.3rem,5.9vw,2.85rem)] lg:text-[clamp(3.25rem,5.9vw,6.25rem)]">
+                    <span className="block">{b.headline[0]} </span>
+                    <span className="block" style={{ color: b.accent }}>
+                      {b.headline[1]}
+                    </span>
+                  </h2>
+                  <p className="mx-auto mt-3 max-w-[19em] text-balance text-[15px] font-medium leading-[1.45] text-white/90 sm:mx-0 sm:mt-5 sm:max-w-[17em] sm:text-base lg:max-w-[30em] lg:text-[clamp(1rem,1.35vw,1.3rem)]">
+                    {b.subtitle}
+                  </p>
+                  <Link
+                    href={b.href}
+                    tabIndex={active ? 0 : -1}
+                    className="mt-4 inline-flex min-h-12 items-center gap-2.5 rounded-full px-6 text-[15px] font-extrabold text-[#101010] transition-[filter] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:mt-7 sm:min-h-[54px] sm:px-7 sm:text-base"
+                    style={{ backgroundColor: b.accent }}
+                  >
+                    {b.ctaLabel}
+                    <ArrowRight className="h-4 w-4" aria-hidden />
+                  </Link>
                 </div>
 
-                <ul className="relative z-[2] mx-4 mb-12 grid grid-cols-2 gap-2 sm:mx-10 sm:mb-14 sm:grid-cols-4 sm:gap-3 lg:mx-16 lg:mb-16">
-                  {b.features.map((f) => (
-                    <li
-                      key={f}
-                      className="flex min-h-11 items-center justify-center rounded-2xl bg-white/15 px-3 py-2 text-center text-[11px] font-extrabold uppercase leading-tight tracking-[0.06em] ring-1 ring-white/25 backdrop-blur-sm sm:min-h-14 sm:text-xs"
-                    >
-                      {f}
-                    </li>
-                  ))}
+                <ul className="absolute inset-x-0 bottom-[46px] flex justify-center text-[13px] font-semibold text-white/90 sm:inset-x-auto sm:bottom-[58px] sm:left-[84px] sm:text-sm lg:bottom-[34px] xl:left-[6.5%]">
+                  <li className="border-r border-white/35 pr-3.5 sm:pr-6">
+                    Cash on delivery
+                  </li>
+                  <li className="pl-3.5 sm:pl-6">Free delivery</li>
                 </ul>
               </div>
             );
