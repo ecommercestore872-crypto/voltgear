@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 import {
-  GADGET_PRODUCT_BANNERS,
+  type GadgetProductBanner,
   bannerImageSrc,
   bannerImageSrcSet,
 } from "@/lib/gadget-product-banners";
@@ -13,8 +13,21 @@ import {
 const INTERVAL_MS = 7000;
 const FADE_MS = 600;
 
-export function GadgetProductBanners() {
-  const banners = GADGET_PRODUCT_BANNERS;
+/** Headlines longer than this shrink so they still fit on one line. */
+const FULL_SIZE_HEADLINE_CHARS = 16;
+
+function headlineScale(headline: [string, string]): number {
+  const longest = Math.max(headline[0].length, headline[1].length);
+  return Math.min(1, FULL_SIZE_HEADLINE_CHARS / Math.max(1, longest));
+}
+
+export function GadgetProductBanners({
+  banners,
+  notes,
+}: {
+  banners: GadgetProductBanner[];
+  notes: string[];
+}) {
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -148,7 +161,10 @@ export function GadgetProductBanners() {
                   >
                     {b.eyebrow}
                   </p>
-                  <h2 className="mt-2.5 whitespace-nowrap text-[clamp(1.9rem,10.4vw,2.9rem)] font-extrabold leading-none tracking-[-0.045em] text-white sm:mt-4 sm:text-[clamp(2.3rem,5.9vw,2.85rem)] lg:text-[clamp(3.25rem,5.9vw,6.25rem)]">
+                  <h2
+                    className="mt-2.5 text-[calc(clamp(1.9rem,10.4vw,2.9rem)*var(--fit))] font-extrabold leading-none tracking-[-0.045em] text-white sm:mt-4 sm:whitespace-nowrap sm:text-[calc(clamp(2.3rem,5.9vw,2.85rem)*var(--fit))] lg:text-[calc(clamp(3.25rem,5.9vw,6.25rem)*var(--fit))]"
+                    style={{ "--fit": headlineScale(b.headline) } as CSSProperties}
+                  >
                     <span className="block">{b.headline[0]} </span>
                     <span className="block" style={{ color: b.accent }}>
                       {b.headline[1]}
@@ -168,12 +184,18 @@ export function GadgetProductBanners() {
                   </Link>
                 </div>
 
-                <ul className="absolute inset-x-0 bottom-[46px] flex justify-center text-[13px] font-semibold text-white/90 sm:inset-x-auto sm:bottom-[58px] sm:left-[84px] sm:text-sm lg:bottom-[34px] xl:left-[6.5%]">
-                  <li className="border-r border-white/35 pr-3.5 sm:pr-6">
-                    Cash on delivery
-                  </li>
-                  <li className="pl-3.5 sm:pl-6">Free delivery</li>
-                </ul>
+                {notes.length > 0 ? (
+                  <ul className="absolute inset-x-0 bottom-[46px] flex justify-center divide-x divide-white/35 text-[13px] font-semibold text-white/90 sm:inset-x-auto sm:bottom-[58px] sm:left-[84px] sm:text-sm lg:bottom-[34px] xl:left-[6.5%]">
+                    {notes.map((note) => (
+                      <li
+                        key={note}
+                        className="px-3.5 first:pl-0 last:pr-0 sm:px-6"
+                      >
+                        {note}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             );
           })}

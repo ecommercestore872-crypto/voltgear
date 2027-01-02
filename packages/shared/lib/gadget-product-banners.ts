@@ -37,8 +37,15 @@ export function bannerImageSrcSet(
     .join(", ");
 }
 
+/** Small facts under every banner. Editable in Admin > Hero. */
+export const DEFAULT_BANNER_NOTES: [string, string] = [
+  "Cash on delivery",
+  "Free delivery",
+];
+
 /**
- * Homepage hero banners. Every line of copy comes from the product's own
+ * Homepage hero banners. This copy is the default: Admin > Hero can replace
+ * it (see gadget-banner-text.ts). Every line of copy comes from the product's own
  * page: no prices, ratings or sales claims, so nothing here goes stale.
  * The first banner is the one most visitors see.
  */
