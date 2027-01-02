@@ -45,10 +45,12 @@ export async function fetchWithJwtFutureRetry(
   for (const [attempt, delayMs] of delaysMs.entries()) {
     if (!(await isJwtIssuedAtFuture(res))) return res;
     console.warn(JSON.stringify({ v: 1, kind: "supabase_jwt_future_retry", attempt: attempt + 1 }));
-    // Free the rejected response's socket before asking again.
-    await res.body?.cancel().catch(() => undefined);
+    // Free the rejected response's socket. Never await this: Next keeps an unread clone
+    // of every GET, and cancel() only settles once that clone is cancelled too.
+    void res.body?.cancel().catch(() => undefined);
     if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
-    res = await fetchImpl(input, init);
+    // A signal opts out of Next's per-render GET dedupe, which would replay the same 401.
+    res = await fetchImpl(input, { ...init, signal: init?.signal ?? new AbortController().signal });
   }
   return res;
 }

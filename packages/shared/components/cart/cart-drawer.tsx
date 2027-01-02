@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import { formatPrice, cn } from "@/lib/utils";
-import { useCart, cartLineKey } from "@/components/cart/cart-provider";
+import { useCart, cartLineKey, ORDER_NOTE_MAX_LENGTH } from "@/components/cart/cart-provider";
 import { useSiteConfig } from "@/lib/use-site-config";
 import { CartUpsell } from "@/components/cart/cart-upsell";
 import { useDealQuote } from "@/components/deals/use-deal-quote";
@@ -243,11 +243,14 @@ export function CartDrawer() {
     updateQuantity,
     removeItem,
     clearCart,
+    orderNote,
+    setOrderNote,
   } = useCart();
   const dealQuote = useDealQuote(items);
   const merchandise = Math.max(0, subtotal - dealQuote.discount);
   const config = useSiteConfig();
-  const [orderNote, setOrderNote] = useState("");
+  const [noteOpen, setNoteOpen] = useState(false);
+  const showNote = noteOpen || Boolean(orderNote);
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
   const confirmItem = confirmKey
     ? items.find((i) => cartLineKey(i) === confirmKey)
@@ -501,27 +504,28 @@ export function CartDrawer() {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      const el = document.getElementById(
-                        "order-note-container",
-                      );
-                      if (el) el.classList.toggle("hidden");
-                    }}
+                    aria-expanded={showNote}
+                    onClick={() => setNoteOpen((open) => !open)}
                     className="text-[11px] font-medium text-[var(--g-forest)] hover:underline"
                   >
                     + Add note
                   </button>
                 </div>
 
-                <div id="order-note-container" className="hidden">
+                <div className={showNote ? undefined : "hidden"}>
                   <input
                     id="order-note"
                     type="text"
                     value={orderNote}
-                    onChange={(e) => setOrderNote(e.target.value)}
+                    onChange={(e) => {
+                      setNoteOpen(true);
+                      setOrderNote(e.target.value);
+                    }}
+                    maxLength={ORDER_NOTE_MAX_LENGTH}
+                    aria-label="Special instructions"
                     placeholder="Special instructions..."
                     className={cn(
-                      "w-full rounded-lg border px-3 py-1.5 text-xs outline-none",
+                      "w-full rounded-lg border px-3 py-1.5 text-base outline-none",
                       gadget
                         ? "border-[var(--g-line)] bg-[var(--g-white)] placeholder:text-[var(--g-taupe)] focus:border-[var(--g-forest)]"
                         : "bg-muted/50 placeholder:text-muted-foreground focus:border-primary focus:bg-background",
