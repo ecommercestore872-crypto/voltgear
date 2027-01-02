@@ -64,7 +64,13 @@ interface CartContextValue {
   updateQuantity: (key: string, quantity: number) => void;
   updateItemPrice: (key: string, price: number) => void;
   clearCart: () => void;
+  /** Shopper's instructions, typed in the cart and sent with the order. */
+  orderNote: string;
+  setOrderNote: (note: string) => void;
 }
+
+export const ORDER_NOTE_MAX_LENGTH = 300;
+const ORDER_NOTE_STORAGE_KEY = "ecomm-cart-note";
 
 const CartContext = createContext<CartContextValue | null>(null);
 
@@ -82,6 +88,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [orderNote, setOrderNote] = useState("");
   const pendingMetaAdds = useRef<Array<{ item: Omit<CartItem, "quantity">; quantity: number }>>([]);
 
   useEffect(() => {
@@ -90,8 +97,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const stored = parseCartStorage(raw) as CartItem[];
     // Pure updater only — persist via useLayoutEffect after commit.
     setItems((current) => mergeCartHydration(current, stored) as CartItem[]);
+    try { setOrderNote(localStorage.getItem(ORDER_NOTE_STORAGE_KEY) ?? ""); } catch {}
     setHydrated(true);
   }, []);
+
+  // The note belongs to this cart: an emptied or ordered cart drops it.
+  useEffect(() => {
+    if (hydrated && items.length === 0) setOrderNote("");
+  }, [hydrated, items.length]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      if (orderNote) localStorage.setItem(ORDER_NOTE_STORAGE_KEY, orderNote);
+      else localStorage.removeItem(ORDER_NOTE_STORAGE_KEY);
+    } catch {}
+  }, [hydrated, orderNote]);
 
   // Layout persist: flush before paint / before Playwright navigates away.
   useLayoutEffect(() => {
@@ -206,6 +227,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQuantity,
       updateItemPrice,
       clearCart,
+      orderNote,
+      setOrderNote,
     }),
     [
       items,
@@ -220,6 +243,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQuantity,
       updateItemPrice,
       clearCart,
+      orderNote,
     ],
   );
 
@@ -239,6 +263,8 @@ const SSR_CART: CartContextValue = {
   updateQuantity: () => {},
   updateItemPrice: () => {},
   clearCart: () => {},
+  orderNote: "",
+  setOrderNote: () => {},
 };
 
 export function useCart() {

@@ -5,6 +5,13 @@ entry on top. Keep each entry short: decisions, state, open items, where to look
 Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
+## Current state (2027-01-02) server hang and checkout fixes
+- Branch `claude/project-thread-jwhyre`, no migration. Fixes only; not merged, not deployed.
+- `jwt-future-retry.ts`: PR #88 awaited `body.cancel()`, which never settles because Next keeps an unread clone of every GET, so pages hung to the 300s limit. Do not await it, and keep the signal on the retry (it opts out of Next's GET dedupe).
+- Checkout has ONE email input for all widths. Two inputs named `email` made the empty one win.
+- The cart note lives in `cart-provider` (localStorage `ecomm-cart-note`), shows at checkout and is sent as `customer.note`.
+- Live /checkout redirects non-Pakistan IPs to home; test locally with `BNT_LOCAL_CATALOG_PREVIEW=1`.
+
 ## Current state (2026-12-27) New Year sale popup and promo controls
 - Branch `feat/new-year-promo`. Migration `20261227000000_promo_popup_once_per_customer.sql` NOT applied to production; apply it BEFORE deploying the code.
 - Admin > Discounts: popup on/off, title and photo per code, one use per customer, Pakistan-time dates, switch to hide old sale prices (display only).
