@@ -63,7 +63,12 @@ export function GadgetNewArrivals({
           </Link>
         </div>
 
-        <ul className="grid grid-cols-2 items-stretch gap-2.5 sm:grid-cols-3 sm:gap-4">
+        <ul
+          className={`grid grid-cols-2 items-stretch gap-2.5 sm:gap-4 ${
+            // Four products fill whole rows instead of leaving one alone.
+            shown.length === 4 ? "lg:grid-cols-4" : "sm:grid-cols-3"
+          }`}
+        >
           {shown.map((product) => (
             <li key={product._id} className="flex min-w-0">
               <GadgetArrivalCard product={product} isGrid badgeTag={pickLabel} />

@@ -11,6 +11,9 @@ Update it during long sessions too (after each milestone), not only at the end.
 - Owner approved the dark green popup design.
 - Known on Windows, unrelated: 2 tests fail (meta-purchase-once path separators, review-cache-refresh).
 
+## Current state (2027-01-02) homepage card rows
+- Branch `claude/home-card-rows`: 4 equal category cards, repeated category strip on phones only, 4 best sellers in one row on desktop. Owner approved the mockup. Not merged, not deployed.
+
 ## Current state (2026-12-10) admin order management
 - Branch `claude/admiring-lovelace-u8yoqr`: edit order, manual orders, audit history, order list filters. Local commits only, not pushed, migration NOT applied to production.
 - Spec/plan/runbook: `docs/superpowers/specs|plans/2026-12-10-admin-order-management*`.
