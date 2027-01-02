@@ -3,7 +3,6 @@ import { Fragment, type ReactNode } from "react";
 import { GadgetConfidenceFaq } from "@/components/gadget/gadget-confidence-faq";
 import { GadgetNewArrivals } from "@/components/gadget/gadget-new-arrivals";
 import { GadgetReviewsSliderLoader } from "@/components/gadget/gadget-reviews-slider-loader";
-import { LoadNearViewport } from "@/components/ui/load-near-viewport";
 import { GadgetShopCategories } from "@/components/gadget/gadget-shop-categories";
 import { toCardProduct } from "@/lib/card-product";
 import { FALLBACK_SHOP_TYPES } from "@/lib/categories";
@@ -332,13 +331,9 @@ export async function GadgetHomeSections() {
             );
             break;
           case "reviews":
-            section = testimonials.some(
-              (t) => t.customerName?.trim() && t.reviewText?.trim() && t.rating > 0,
-            ) ? (
-              <LoadNearViewport key={id} className="min-h-[30rem]">
-                <GadgetReviewsSliderLoader reviews={testimonials} />
-              </LoadNearViewport>
-            ) : null;
+            section = (
+              <GadgetReviewsSliderLoader key={id} reviews={testimonials} />
+            );
             break;
           case "blog":
             section = null; // Blog removed from the homepage

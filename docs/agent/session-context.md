@@ -9,7 +9,7 @@ Update it during long sessions too (after each milestone), not only at the end.
 - Branch `claude/frontend-speed`, no migration. Live Lighthouse phone score about 74; about 95 with the Meta, Google and TikTok scripts blocked. Tracking code was NOT changed; the owner decides on that trade-off.
 - `lib/card-product.ts`: product cards get only the fields they show. Use `toCardProduct` when a server page passes products to a client card.
 - `.gadget-below-fold > *` and phone product cards use `content-visibility`. Each child is its own layout box, so margins no longer collapse through it.
-- Banners fetch only the current and next picture. `LoadNearViewport` mounts a section when the visitor gets close.
+- Banners fetch only the current and next picture. Home reviews are server-rendered; mounting them on scroll made the page jump.
 - Next.js 15.5.31 (security patch release).
 
 ## Current state (2027-01-02) homepage hero banners
