@@ -9,6 +9,7 @@ Update it during long sessions too (after each milestone), not only at the end.
 - Four full-bleed banners. Defaults and order: `gadget-product-banners.ts`; pictures in `public/gadget/hero` (desktop 1280/2048, mobile 768/1152).
 - Text is editable in Admin > Hero > Homepage banner text. Saved in `hero_sections.stats.homeBanners` (legacy row no page renders), so no migration. Empty field = default text; empty note = hidden.
 - The old hero slides on that admin page do not show on the homepage.
+- Scene pictures (rainy window, armour plates, watch on a wrist) replaced three of them on branch `claude/scene-banners`; Baseus and all text unchanged. Owner sees the preview before merge.
 
 ## Current state (2027-01-02) server hang and checkout fixes
 - Branch `claude/project-thread-jwhyre`, no migration. Fixes only; not merged, not deployed.
