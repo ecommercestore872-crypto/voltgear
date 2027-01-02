@@ -700,48 +700,6 @@
   font-weight: 600;
 }
 
-.gadget-theme .bnt-lockup {
-  font-family: var(--font-gadget-display), ui-serif, Georgia, serif;
-  font-weight: 600;
-  letter-spacing: -0.038em;
-  line-height: 0.95;
-  font-size: 1.375rem;
-}
-
-.gadget-theme .bnt-lockup-n {
-  display: inline-block;
-  font-style: italic;
-  font-weight: 500;
-  font-size: 0.72em;
-  letter-spacing: 0;
-  line-height: 1;
-  color: var(--g-gold);
-  transform: translateY(0.06em);
-  padding: 0 0.14em 0 0.1em;
-}
-
-.gadget-theme .bnt-lockup-rule {
-  display: block;
-  width: 1.75rem;
-  height: 1px;
-  margin-top: 0.4rem;
-  background: color-mix(in srgb, var(--g-gold) 85%, var(--g-forest));
-}
-
-.gadget-theme .bnt-lockup-tag {
-  margin-top: 0.3rem;
-  font-size: 0.5625rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-@media (min-width: 640px) {
-  .gadget-theme .bnt-lockup {
-    font-size: 1.5rem;
-  }
-}
-
 /* Soft light sweep across brand seal / logo every ~4s */
 .shop-brand-shine {
   position: relative;
@@ -2174,32 +2132,17 @@
   .gadget-theme .login-bar[data-scrolled="false"] .login-logo {
     background: #fff;
     border-radius: 9999px;
-    padding: 0 1.25rem 0 0.25rem;
+    padding: 0 1.125rem;
   }
 
-  /* Keep the lockup shorter than its pill so the text never touches the edges. */
+  /* Keep the logo shorter than its pill so it never touches the edges. */
   .gadget-theme .login-logo {
     height: 3rem;
   }
 
   .gadget-theme .login-logo img {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
-  .gadget-theme .login-logo .bnt-lockup {
-    display: block;
-    font-size: 1.375rem;
-    line-height: 1;
-  }
-
-  .gadget-theme .login-logo .bnt-lockup-rule {
-    margin-top: 0.1875rem;
-  }
-
-  .gadget-theme .login-logo .bnt-lockup-tag {
-    margin-top: 0.1875rem;
-    line-height: 1;
+    height: 2.125rem;
+    width: auto;
   }
 }
 

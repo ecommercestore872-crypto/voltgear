@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { SHOPPER_BRAND, shouldReplaceBrandName, resolveCustomerDisplayName } from "./brand";
@@ -8,11 +9,12 @@ import {
 } from "./db/home-section-rules";
 
 describe("SHOPPER_BRAND", () => {
-  it("uses Buy n Try spoken name and BNT seal", () => {
+  it("uses Buy n Try spoken name and logo files that exist", () => {
     assert.equal(SHOPPER_BRAND.spokenName, "Buy n Try");
     assert.equal(SHOPPER_BRAND.seal, "BNT");
-    assert.equal(SHOPPER_BRAND.sealSrc, "/brand/bnt-seal-192.webp");
-    assert.equal(SHOPPER_BRAND.sealEmailSrc, "/brand/bnt-seal.png");
+    for (const src of [SHOPPER_BRAND.logoSrc, SHOPPER_BRAND.logoOnDarkSrc, SHOPPER_BRAND.iconSrc]) {
+      assert.ok(existsSync(new URL(`../../../apps/storefront/public${src}`, import.meta.url)), src);
+    }
     assert.equal(SHOPPER_BRAND.tagline, "Buy it. Try it.");
     assert.equal(SHOPPER_BRAND.preferredWelcomeCode, "BNT10");
     assert.equal(SHOPPER_BRAND.fallbackStoreName, "Buy n Try");

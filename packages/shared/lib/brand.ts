@@ -1,9 +1,10 @@
 export const SHOPPER_BRAND = {
   spokenName: "Buy n Try",
   seal: "BNT",
-  sealSrc: "/brand/bnt-seal-192.webp",
-  /** PNG for email clients with weak WebP support */
-  sealEmailSrc: "/brand/bnt-seal.png",
+  logoSrc: "/brand/buyntry-logo.svg",
+  logoOnDarkSrc: "/brand/buyntry-logo-on-dark.svg",
+  /** Square icon for emails and Google. PNG, because email apps do not show SVG. */
+  iconSrc: "/brand/buyntry-icon-512.png",
   tagline: "Buy it. Try it.",
   preferredWelcomeCode: "BNT10",
   fallbackStoreName: "Buy n Try",

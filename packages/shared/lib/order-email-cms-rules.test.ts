@@ -26,7 +26,7 @@ describe("applyEmailWrapper", () => {
     });
     assert.match(html, /#111111/);
     assert.match(html, /Body/);
-    assert.match(html, /bnt-seal\.png/);
+    assert.match(html, /buyntry-icon-512\.png/);
     assert.equal(html.includes("<p>broken</p>"), false);
   });
 

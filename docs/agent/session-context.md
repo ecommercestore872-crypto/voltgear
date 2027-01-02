@@ -5,6 +5,10 @@ entry on top. Keep each entry short: decisions, state, open items, where to look
 Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
+## Current state (2027-01-02) new "buy n try" logo
+- Owner picked the "bag n" logo. Paths are in `SHOPPER_BRAND` (`logoSrc`, `logoOnDarkSrc`, `iconSrc`). Icons for both apps come from `npm run generate:favicons`.
+- Keep `brand/bnt-seal.png`: emails already sent still load it. Email colours are still green and gold.
+
 ## Current state (2027-01-02) homepage hero banners
 - Four full-bleed banners. Defaults and order: `gadget-product-banners.ts`; pictures in `public/gadget/hero` (desktop 1280/2048, mobile 768/1152).
 - Text is editable in Admin > Hero > Homepage banner text. Saved in `hero_sections.stats.homeBanners` (legacy row no page renders), so no migration. Empty field = default text; empty note = hidden.

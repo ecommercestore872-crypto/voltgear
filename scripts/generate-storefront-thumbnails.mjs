@@ -26,13 +26,5 @@ async function generateCategoryThumbnails() {
   return files.length;
 }
 
-async function generateBrandSeal() {
-  await sharp(path.join(publicDir, "brand", "bnt-seal.webp"))
-    .resize(192, 192, { fit: "cover", withoutEnlargement: true })
-    .webp({ quality: 82, effort: 6 })
-    .toFile(path.join(publicDir, "brand", "bnt-seal-192.webp"));
-}
-
 const count = await generateCategoryThumbnails();
-await generateBrandSeal();
-console.log(`Generated ${count} category thumbnails and the 192px brand seal.`);
+console.log(`Generated ${count} category thumbnails.`);

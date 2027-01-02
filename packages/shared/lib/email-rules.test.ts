@@ -122,7 +122,7 @@ describe("buildAdminNewOrderEmail", () => {
     assert.equal(msg.html.includes("03001234567"), true);
     assert.equal(msg.html.includes("VG-TEST1"), true);
     assert.match(msg.html, /because a customer placed an order/);
-    assert.match(msg.html, /bnt-seal\.png/);
+    assert.match(msg.html, /buyntry-icon-512\.png/);
     assert.match(msg.html, /Staff alert/);
     assert.match(msg.html, /Open Dashboard/);
     assert.equal(msg.html.includes("ECOMMERCE STORE"), false);

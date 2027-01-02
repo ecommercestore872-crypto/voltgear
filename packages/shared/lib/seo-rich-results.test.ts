@@ -92,7 +92,7 @@ describe("Organization JSON-LD", () => {
   });
 
   it("has logo, contactPoint and sameAs", () => {
-    assert.equal(org.logo, "https://buyntryy.com/brand/bnt-seal-192.webp");
+    assert.equal(org.logo, "https://buyntryy.com/brand/buyntry-icon-512.png");
     const cp = org.contactPoint as Record<string, string>;
     assert.equal(cp["@type"], "ContactPoint");
     assert.equal(cp.telephone, "+920000000000");
@@ -111,7 +111,7 @@ describe("Organization JSON-LD", () => {
     const site = "https://buyntryy.com";
     assert.equal(resolveOrgLogoUrl("https://res.cloudinary.com/x.png", site), "https://res.cloudinary.com/x.png");
     assert.equal(resolveOrgLogoUrl("/logo.png", site), "https://buyntryy.com/logo.png");
-    assert.equal(resolveOrgLogoUrl("  ", site), "https://buyntryy.com/brand/bnt-seal-192.webp");
+    assert.equal(resolveOrgLogoUrl("  ", site), "https://buyntryy.com/brand/buyntry-icon-512.png");
   });
 });
 
