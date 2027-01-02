@@ -98,3 +98,35 @@ test("a Request input that carries a body is never retried", async () => {
   assert.equal(res.status, 401);
   assert.equal(calls.length, 1);
 });
+
+test("an unread clone of the 401, as Next keeps for every GET, does not hang the retry", async () => {
+  const kept: Response[] = [];
+  const cloned401 = () => {
+    const res = jwtFuture();
+    kept.push(res.clone());
+    return res;
+  };
+  const { impl, calls } = sequence([cloned401, ok]);
+  let timer: NodeJS.Timeout | undefined;
+  const hung = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("retry hung on body.cancel()")), 1000);
+  });
+  const res = await Promise.race([
+    fetchWithJwtFutureRetry(impl, "https://x.supabase.co/rest/v1/products", undefined, [0, 0]),
+    hung,
+  ]).finally(() => clearTimeout(timer));
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 2);
+});
+
+test("retries carry a signal so Next does not replay the deduped 401", async () => {
+  const { impl, calls } = sequence([jwtFuture, ok]);
+  await fetchWithJwtFutureRetry(impl, "https://x.supabase.co/rest/v1/products", undefined, [0, 0]);
+  assert.equal(calls[0]?.signal, undefined);
+  assert.ok(calls[1]?.signal instanceof AbortSignal);
+
+  const own = new AbortController().signal;
+  const withOwn = sequence([jwtFuture, ok]);
+  await fetchWithJwtFutureRetry(withOwn.impl, "https://x.supabase.co/rest/v1/products", { signal: own }, [0, 0]);
+  assert.equal(withOwn.calls[1]?.signal, own);
+});

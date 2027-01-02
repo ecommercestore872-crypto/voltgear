@@ -47,6 +47,11 @@ import {
 } from "@/lib/gadget-preview";
 import { CheckoutCodAssist } from "@/components/checkout/checkout-cod-assist";
 import { CheckoutLocationFields } from "@/components/checkout/checkout-location-fields";
+import { CheckoutOrderNoteField } from "@/components/checkout/checkout-order-note-field";
+import {
+  CheckoutProblemAlert,
+  revealCheckoutProblem,
+} from "@/components/checkout/checkout-problem-alert";
 import { CheckoutMobileOrderBox } from "@/components/checkout/checkout-mobile-order-box";
 import { CheckoutDesktopSidebar } from "@/components/checkout/checkout-desktop-sidebar";
 import { useCheckoutMobileDock } from "@/components/checkout/use-checkout-mobile-dock";
@@ -106,6 +111,7 @@ export default function CheckoutPageClient() {
     subtotal,
     updateItemPrice,
     clearCart,
+    orderNote,
   } = useCart();
   const dealQuote = useDealQuote(items);
   const dealDiscount = dealQuote.discount;
@@ -131,7 +137,6 @@ export default function CheckoutPageClient() {
   // step: 0 = Cart, 1 = Information, 2 = Review, 3 = Complete (implicit on placedOrder)
   const [step, setStep] = useState(1);
   const [payment, setPayment] = useState<PaymentMethod>("cod");
-  const [orderNotes, setOrderNotes] = useState("");
   const [placing, setPlacing] = useState(false);
   const placingRef = useRef(false);
   const orderNavigationRef = useRef(false);
@@ -360,7 +365,7 @@ export default function CheckoutPageClient() {
     try {
       const idempotency = getOrCreateCheckoutIdempotency({
         items,
-        details: { customer: currentCustomer, orderNotes, giftWrap, promoCode: activePromo?.code, payment },
+        details: { customer: currentCustomer, orderNotes: orderNote, giftWrap, promoCode: activePromo?.code, payment },
         storage: {
           getItem: (key) => window.sessionStorage.getItem(key),
           setItem: (key, value) => window.sessionStorage.setItem(key, value),
@@ -374,7 +379,7 @@ export default function CheckoutPageClient() {
         customer: {
           ...currentCustomer,
         },
-        orderNotes,
+        orderNotes: orderNote,
         paymentMethod: payment,
         subtotal,
         shipping,
@@ -598,7 +603,7 @@ export default function CheckoutPageClient() {
                 </div>
 
                 {apiError && (
-                  <div className="mb-6 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+                  <CheckoutProblemAlert className="mb-6 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
                     <div className="flex items-start gap-3">
                       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
                       <div className="min-w-0">
@@ -606,7 +611,7 @@ export default function CheckoutPageClient() {
                         <p className="mt-1 leading-snug">{apiError}</p>
                       </div>
                     </div>
-                  </div>
+                  </CheckoutProblemAlert>
                 )}
 
                 <div className="premium-royal-surface premium-royal-enter premium-royal-enter-delay-2 min-w-0 rounded-[1.5rem] border-0 p-3 sm:p-5">
@@ -624,6 +629,11 @@ export default function CheckoutPageClient() {
                       const errors = validateCheckoutFormFields(customerData);
                       if (Object.keys(errors).length > 0) {
                         setFieldErrors(errors);
+                        const form = e.currentTarget;
+                        const firstBad = Array.from(form.elements).find(
+                          (el) => (el as HTMLInputElement).name in errors,
+                        );
+                        revealCheckoutProblem(firstBad as HTMLElement | undefined);
                         return;
                       }
                       setFieldErrors({});
@@ -749,7 +759,7 @@ export default function CheckoutPageClient() {
                       clearProvinceError={() => clearFieldError("province")}
                       clearCityError={() => clearFieldError("city")}
                     />
-                    <div className="min-w-0 space-y-1.5 hidden sm:block">
+                    <div className="min-w-0 space-y-1.5">
                       <Label htmlFor="email" className="text-xs font-bold sm:text-sm">
                         Email <span className="font-normal text-muted-foreground">(optional)</span>
                       </Label>
@@ -759,14 +769,29 @@ export default function CheckoutPageClient() {
                         type="text"
                         inputMode="email"
                         autoComplete="email"
-                        placeholder="Order updates"
-                        className="h-11"
+                        placeholder="For order confirmation"
+                        className={cn("h-11", fieldErrors.email && "border-destructive")}
+                        aria-invalid={fieldErrors.email ? true : undefined}
+                        aria-describedby={
+                          fieldErrors.email ? "checkout-email-error" : undefined
+                        }
                         onBlur={(e) => {
+                          touchField("email", e.target.value);
                           rememberTyped("email", e.target.value);
                           recheckPromo();
                         }}
+                        onChange={() => clearFieldError("email")}
                         defaultValue={customer.email}
                       />
+                      {fieldErrors.email ? (
+                        <p
+                          id="checkout-email-error"
+                          className="text-xs text-destructive"
+                          role="alert"
+                        >
+                          {fieldErrors.email}
+                        </p>
+                      ) : null}
                     </div>
                     <div className="min-w-0 space-y-1.5 hidden sm:block">
                       <Label htmlFor="postal" className="text-xs font-bold sm:text-sm">
@@ -782,6 +807,8 @@ export default function CheckoutPageClient() {
                       />
                     </div>
 
+                    <CheckoutOrderNoteField />
+
                     <div className="premium-royal-cod-row col-span-1 flex items-center gap-2.5 rounded-lg px-3 py-2.5 sm:col-span-2">
                       <Banknote className="h-5 w-5 shrink-0 text-primary" aria-hidden />
                       <div className="min-w-0">
@@ -795,34 +822,6 @@ export default function CheckoutPageClient() {
                     </div>
                   </form>
                 </div>
-
-                <details className="mt-3 text-sm sm:hidden">
-                  <summary className="cursor-pointer font-semibold text-primary">
-                    Email (optional)
-                  </summary>
-                  <div className="mt-2 grid gap-3">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="email-mobile" className="text-xs font-bold">
-                        Email
-                      </Label>
-                      <Input
-                        id="email-mobile"
-                        form="details-form"
-                        name="email"
-                        type="email"
-                        inputMode="email"
-                        autoComplete="email"
-                        placeholder="For order confirmation"
-                        className="h-11"
-                        onBlur={(e) => {
-                          rememberTyped("email", e.target.value);
-                          recheckPromo();
-                        }}
-                        defaultValue={customer.email}
-                      />
-                    </div>
-                  </div>
-                </details>
 
                 <div className="mt-3 lg:hidden">
                   <CheckoutCodAssist
@@ -865,7 +864,7 @@ export default function CheckoutPageClient() {
                 </p>
 
                 {priceChanged ? (
-                  <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50/60 p-4 text-sm text-amber-800 lg:hidden">
+                  <CheckoutProblemAlert className="mt-4 rounded-xl border border-amber-500/30 bg-amber-50/60 p-4 text-sm text-amber-800 lg:hidden">
                     <div className="flex items-start gap-3">
                       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                       <div className="min-w-0">
@@ -877,7 +876,7 @@ export default function CheckoutPageClient() {
                         </p>
                       </div>
                     </div>
-                  </div>
+                  </CheckoutProblemAlert>
                 ) : null}
 
                 <CheckoutMobileOrderBox
