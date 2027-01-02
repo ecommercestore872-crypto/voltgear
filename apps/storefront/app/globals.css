@@ -2174,7 +2174,32 @@
   .gadget-theme .login-bar[data-scrolled="false"] .login-logo {
     background: #fff;
     border-radius: 9999px;
-    padding: 0 1.1rem;
+    padding: 0 1.25rem 0 0.25rem;
+  }
+
+  /* Keep the lockup shorter than its pill so the text never touches the edges. */
+  .gadget-theme .login-logo {
+    height: 3rem;
+  }
+
+  .gadget-theme .login-logo img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .gadget-theme .login-logo .bnt-lockup {
+    display: block;
+    font-size: 1.375rem;
+    line-height: 1;
+  }
+
+  .gadget-theme .login-logo .bnt-lockup-rule {
+    margin-top: 0.1875rem;
+  }
+
+  .gadget-theme .login-logo .bnt-lockup-tag {
+    margin-top: 0.1875rem;
+    line-height: 1;
   }
 }
 
