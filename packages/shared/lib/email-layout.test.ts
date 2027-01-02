@@ -5,10 +5,10 @@ import { SHOPPER_BRAND } from "./brand";
 import { applyPremiumEmailChrome, resolveEmailLogoUrl } from "./email-layout";
 
 describe("resolveEmailLogoUrl", () => {
-  it("uses the BNT seal on the shop origin when no custom logo is set", () => {
+  it("uses the brand icon on the shop origin when no custom logo is set", () => {
     assert.equal(
       resolveEmailLogoUrl(null, "https://buyntryy.com"),
-      `https://buyntryy.com${SHOPPER_BRAND.sealEmailSrc}`
+      `https://buyntryy.com${SHOPPER_BRAND.iconSrc}`
     );
   });
 
@@ -21,7 +21,7 @@ describe("resolveEmailLogoUrl", () => {
 });
 
 describe("applyPremiumEmailChrome", () => {
-  it("puts the seal, gold trust line, and shop links in a table layout", () => {
+  it("puts the icon, gold trust line, and shop links in a table layout", () => {
     const html = applyPremiumEmailChrome({
       title: "Order confirmed",
       body: "<p>Hello</p>",
@@ -29,7 +29,7 @@ describe("applyPremiumEmailChrome", () => {
       brand: "Buy n Try",
       origin: "https://buyntryy.com",
     });
-    assert.match(html, /bnt-seal\.png/);
+    assert.match(html, /buyntry-icon-512\.png/);
     assert.match(html, /Buy n Try/);
     assert.match(html, /Cash on delivery/);
     assert.match(html, /https:\/\/buyntryy.com\/track/);

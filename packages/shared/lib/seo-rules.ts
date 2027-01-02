@@ -475,11 +475,11 @@ export function categoryStructuredData(input: {
   };
 }
 
-/** Absolute logo URL: keep external URLs, prefix site-relative paths, else the brand seal. */
+/** Absolute logo URL: keep external URLs, prefix site-relative paths, else the brand icon. */
 export function resolveOrgLogoUrl(logo: string | null | undefined, siteUrl: string): string {
   const origin = siteUrl.replace(/\/+$/, "");
   const trimmed = logo?.trim();
-  if (!trimmed) return `${origin}${SHOPPER_BRAND.sealSrc}`;
+  if (!trimmed) return `${origin}${SHOPPER_BRAND.iconSrc}`;
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return `${origin}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
 }

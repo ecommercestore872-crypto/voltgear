@@ -1,7 +1,7 @@
 import { SHOPPER_BRAND } from "./brand";
 import { publicSiteUrl } from "./deploy-rules";
 
-/** Forest / gold / cream — matches the BNT seal on the live shop. */
+/** Forest, gold and cream: the email colours. */
 export const EMAIL_PALETTE = {
   forest: "#1a3328",
   forestMid: "#243d30",
@@ -35,7 +35,7 @@ export function resolveEmailLogoUrl(
   if (custom.startsWith("//")) return `https:${custom}`;
   if (custom.startsWith("/")) return `${base}${custom}`;
   if (custom) return `${base}/${custom}`;
-  return `${base}${SHOPPER_BRAND.sealEmailSrc}`;
+  return `${base}${SHOPPER_BRAND.iconSrc}`;
 }
 
 export function emailButtonHtml(input: {

@@ -5,6 +5,10 @@ entry on top. Keep each entry short: decisions, state, open items, where to look
 Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
+## Current state (2027-01-02) new "buy n try" logo
+- Owner picked the "bag n" logo. Paths are in `SHOPPER_BRAND` (`logoSrc`, `logoOnDarkSrc`, `iconSrc`). Icons for both apps come from `npm run generate:favicons`.
+- Keep `brand/bnt-seal.png`: emails already sent still load it. Email colours are still green and gold.
+
 ## Current state (2027-01-02) frontend speed
 - Branch `claude/frontend-speed`, no migration. Live Lighthouse phone score about 74; about 95 with the Meta, Google and TikTok scripts blocked. Tracking code was NOT changed; the owner decides on that trade-off.
 - `lib/card-product.ts`: product cards get only the fields they show. Use `toCardProduct` when a server page passes products to a client card.
