@@ -70,4 +70,12 @@ describe("GET /api/orders/:orderId (shopper lookup)", () => {
     assert.equal((await lookup("BNT-1001", "?phone=1234567")).status, 404);
     assert.equal((await lookup("BNT-1001", "?phone=0300")).status, 404);
   });
+
+  it("does not accept a partial or foreign email", async (t) => {
+    const fake = installFakePostgrest(ordersDb([orderRow()]));
+    t.after(fake.restore);
+    for (const email of ["@", "uyer@example.test", "example.test", "buyer@example.tes", "buyer@example.test.evil"]) {
+      assert.equal((await lookup("BNT-1001", `?email=${encodeURIComponent(email)}`)).status, 404, email);
+    }
+  });
 });

@@ -82,7 +82,7 @@ describe("POST /api/orders/:orderId/status (admin)", () => {
     assert.equal(json.order.status, "shipped");
     const rpc = fake.calls.find((call) => call.path.endsWith("/admin_update_order_status"))!;
     assert.deepEqual(rpc.body, { p_order_id: "BNT-1001", p_status: "shipped", p_note: "Left with courier" });
-    assert.ok(["sent", "failed"].some((word) => String(json.email).startsWith(word)) || json.email === "sent");
+    assert.equal(json.email, "sent");
   });
 
   it("does not send an email for status new or when the order has no email", async (t) => {

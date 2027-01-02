@@ -82,15 +82,36 @@ describe("GET /api/flows", () => {
     assert.equal(lookups(fake.calls).length, 1);
   });
 
-  it("win-back: if the lookup fails, behaviour is unchanged from before (customers are still queued)", async (t) => {
+  it("win-back: if the batch lookup is refused, each customer is checked on their own and nobody gets a second email", async (t) => {
     withEnv(t, { NODE_ENV: "test", CRON_SECRET: undefined });
     quiet(t);
     const fake = installFakePostgrest((call) => {
-      if (call.method === "GET" && call.path === "/rest/v1/email_events" && call.search.get("kind") === "eq.win-back") return { status: 500, body: { message: "db down" } };
-      return shop([person(1), person(2)])(call);
+      if (call.method === "GET" && call.path === "/rest/v1/email_events" && call.search.get("kind") === "eq.win-back") {
+        if ((call.search.get("email") ?? "").startsWith("in.")) return { status: 400, body: { message: "bad list" } };
+        return { body: call.search.get("email") === "eq.old2@example.test" ? [{ id: "e1" }] : [] };
+      }
+      return shop([person(1), person(2), person(3)])(call);
     });
     t.after(fake.restore);
-    assert.equal((await (await run()).json()).winbacksQueued, 2);
+    const json = await (await run()).json();
+    assert.equal(json.winbacksQueued, 2);
+    const queued = enqueued(fake.calls).map((c) => (c.body as { email: string }).email).sort();
+    assert.deepEqual(queued, ["old1@example.test", "old3@example.test"]);
+  });
+
+  it("win-back: an address with a quote mark is still recognised as already queued", async (t) => {
+    withEnv(t, { NODE_ENV: "test", CRON_SECRET: undefined });
+    quiet(t);
+    const odd = { email: 'a"b@example.test', name: "Odd", last_order_at: "2026-01-01T00:00:00Z" };
+    const fake = installFakePostgrest((call) => {
+      if (call.method === "GET" && call.path === "/rest/v1/email_events" && call.search.get("kind") === "eq.win-back") {
+        return { body: (call.search.get("email") ?? "").includes('a"b@example.test') ? [{ email: odd.email, id: "e1" }] : [] };
+      }
+      return shop([odd, person(1)])(call);
+    });
+    t.after(fake.restore);
+    const json = await (await run()).json();
+    assert.equal(json.winbacksQueued, 1);
   });
 
   it("win-back: skips customers whose email is not usable", async (t) => {

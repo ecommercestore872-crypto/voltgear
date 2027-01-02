@@ -5,6 +5,7 @@ export function isAdminApiPublicPath(pathname: string): boolean {
     "/api/admin/forgot-password",
     "/api/admin/quick-action",
     "/api/webhooks/resend",
+    "/api/admin/warm", // Vercel cron; the route checks CRON_SECRET itself
   ]);
   return exact.has(pathname);
 }

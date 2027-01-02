@@ -46,18 +46,35 @@ export async function markEmailSent(eventId: string, sentAt = new Date().toISOSt
   if (error) console.error("[flows] mark sent failed:", error);
 }
 
-/** Which of these emails already have a win-back email queued or sent since sinceIso (100 emails per database call). */
+/**
+ * Which of these emails already have a win-back email queued or sent since sinceIso.
+ * One database call per 100 emails. If a call is refused (for example an address with a quote mark
+ * that PostgREST cannot read inside a list), those emails are checked one by one instead.
+ */
 export async function recentWinbackEmails(emails: string[], sinceIso: string): Promise<Set<string>> {
   const found = new Set<string>();
   for (let start = 0; start < emails.length; start += 100) {
+    const chunk = emails.slice(start, start + 100);
     const { data, error } = await db()
       .from("email_events")
       .select("email")
       .eq("kind", "win-back")
-      .in("email", emails.slice(start, start + 100))
+      .in("email", chunk)
       .gt("created_at", sinceIso);
-    if (error) continue;
-    for (const row of data ?? []) found.add(String(row.email));
+    if (!error) {
+      for (const row of data ?? []) found.add(String(row.email));
+      continue;
+    }
+    for (const email of chunk) {
+      const { data: one, error: oneError } = await db()
+        .from("email_events")
+        .select("id")
+        .eq("kind", "win-back")
+        .eq("email", email)
+        .gt("created_at", sinceIso)
+        .limit(1);
+      if (!oneError && one?.length) found.add(email);
+    }
   }
   return found;
 }

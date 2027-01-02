@@ -7,6 +7,7 @@ import { getOrderByPublicId, fetchSiteSettings } from "@/lib/db/store";
 import { shopperLookupNotFound } from "@/lib/db/order-rules";
 import { ADMIN_COOKIE } from "@/lib/db/publish";
 import { getAdminSecret } from "@/lib/admin";
+import { deriveAdminSessionToken, sessionTokensEqual } from "@/lib/admin-session";
 import {
   invoiceFileTitle,
   mergeInvoiceTemplate,
@@ -47,7 +48,11 @@ export default async function InvoicePage(
   ]);
   if (!order) return notFound();
 
-  const isAdmin = cookieStore.get(ADMIN_COOKIE)?.value === getAdminSecret();
+  const adminSecret = getAdminSecret();
+  const adminCookie = cookieStore.get(ADMIN_COOKIE)?.value ?? "";
+  const isAdmin =
+    Boolean(adminSecret && adminCookie) &&
+    sessionTokensEqual(adminCookie, deriveAdminSessionToken(adminSecret));
 
   const fromEmailQuery =
     typeof query.email === "string" ? query.email.trim() : "";

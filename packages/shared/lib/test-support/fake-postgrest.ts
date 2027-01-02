@@ -44,14 +44,22 @@ export type FakeReply = {
 
 export type FakeHandler = (call: FakeCall) => FakeReply | void | Promise<FakeReply | void>;
 
+const REQUEST_CONTEXT = Symbol.for("@vercel/request-context");
+
 export function installFakePostgrest(handler: FakeHandler): {
   calls: FakeCall[];
   restore: () => void;
+  /** Waits for work the code under test handed to waitUntil (emails, push, Meta). Await it before restore(). */
+  settled: () => Promise<void>;
 } {
   const original = globalThis.fetch;
+  const globals = globalThis as unknown as Record<symbol, unknown>;
+  const originalContext = globals[REQUEST_CONTEXT];
+  const background: Promise<unknown>[] = [];
+  globals[REQUEST_CONTEXT] = { get: () => ({ waitUntil: (task: Promise<unknown>) => background.push(task) }) };
   const calls: FakeCall[] = [];
 
-  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fake = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = input instanceof Request ? input : new Request(input, init);
     const url = new URL(request.url);
     if (url.origin !== "http://postgrest.test") {
@@ -92,27 +100,49 @@ export function installFakePostgrest(handler: FakeHandler): {
       headers: { "content-type": "application/json", ...(reply.headers ?? {}) },
     });
   }) as typeof fetch;
+  // Some older test files reset global.fetch in a top-level afterEach that runs for every later test.
+  // While a fake is installed, ignore such writes so background work cannot reach the real network.
+  Object.defineProperty(globalThis, "fetch", { configurable: true, enumerable: true, get: () => fake, set: () => undefined });
 
   return {
     calls,
     restore: () => {
-      globalThis.fetch = original;
+      if (globalThis.fetch === fake) {
+        Object.defineProperty(globalThis, "fetch", { configurable: true, enumerable: true, writable: true, value: original });
+      }
+      globals[REQUEST_CONTEXT] = originalContext;
+    },
+    settled: async () => {
+      // Some follow-up work is started without being handed to waitUntil, so also wait for a quiet moment.
+      for (let round = 0; round < 40; round += 1) {
+        const seen = calls.length;
+        while (background.length) await Promise.allSettled(background.splice(0));
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        if (!background.length && calls.length === seen) return;
+      }
     },
   };
 }
 
-/** Sets env vars for one test and puts them back afterwards. */
+const envBefore = new WeakMap<object, Record<string, string | undefined>>();
+
+/** Sets env vars for one test and puts them back afterwards, even if called several times in the same test. */
 export function withEnv(t: { after: (fn: () => void) => void }, values: Record<string, string | undefined>): void {
-  const before: Record<string, string | undefined> = {};
+  let before = envBefore.get(t);
+  if (!before) {
+    const saved: Record<string, string | undefined> = {};
+    before = saved;
+    envBefore.set(t, saved);
+    t.after(() => {
+      for (const [key, value] of Object.entries(saved)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    });
+  }
   for (const [key, value] of Object.entries(values)) {
-    before[key] = process.env[key];
+    if (!(key in before)) before[key] = process.env[key];
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
   }
-  t.after(() => {
-    for (const [key, value] of Object.entries(before)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  });
 }

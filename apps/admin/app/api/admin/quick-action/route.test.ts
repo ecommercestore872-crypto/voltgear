@@ -1,6 +1,7 @@
 import "@/lib/test-support/fake-postgrest";
 
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { describe, it } from "node:test";
 
 import { installFakePostgrest, withEnv, type FakeCall } from "@/lib/test-support/fake-postgrest";
@@ -89,7 +90,13 @@ describe("signed quick-action link (email buttons)", () => {
     const noSig = new URL(good); noSig.searchParams.delete("sig");
     const unknownAction = new URL(good); unknownAction.searchParams.set("action", "delivered");
 
-    for (const url of [otherOrder, swapped, badSig, shortSig, noSig, unknownAction]) {
+    const emptySig = new URL(good); emptySig.searchParams.set("sig", "");
+    const truncated = new URL(good); truncated.searchParams.set("sig", good.searchParams.get("sig")!.slice(0, 16));
+    const signedDelivered = new URL(good);
+    signedDelivered.searchParams.set("action", "delivered");
+    signedDelivered.searchParams.set("sig", createHmac("sha256", env.AUTH_SECRET).update(`BNT-1001:delivered:${good.searchParams.get("exp")}`).digest("hex"));
+
+    for (const url of [otherOrder, swapped, badSig, shortSig, noSig, unknownAction, emptySig, truncated, signedDelivered]) {
       assert.equal((await post(asForm(url))).status, 403, url.search.slice(0, 60));
       assert.equal((await get(url)).status, 403);
     }
@@ -101,8 +108,10 @@ describe("signed quick-action link (email buttons)", () => {
     quiet(t);
     const fake = installFakePostgrest(shop());
     t.after(fake.restore);
-    const forged = (() => { withEnv(t, { AUTH_SECRET: "attacker-secret" }); return linkFor("BNT-1001", "shipped"); })();
-    withEnv(t, env);
+    const good = linkFor("BNT-1001", "shipped");
+    const exp = good.searchParams.get("exp")!;
+    const forged = new URL(good);
+    forged.searchParams.set("sig", createHmac("sha256", "attacker-secret").update(`BNT-1001:shipped:${exp}`).digest("hex"));
     assert.equal((await post(asForm(forged))).status, 403);
     assert.equal(writes(fake.calls).length, 0);
   });

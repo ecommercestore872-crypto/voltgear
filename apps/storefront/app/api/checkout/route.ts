@@ -92,6 +92,13 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    if (items.length > 30) {
+      slo("validation", 400, { itemCount: items.length });
+      return NextResponse.json(
+        { error: "Too many different items in one order. Please order in parts." },
+        { status: 400 },
+      );
+    }
     if (items.some((line) => !line || typeof line !== "object")) {
       slo("validation", 400, { itemCount: items.length });
       return NextResponse.json(

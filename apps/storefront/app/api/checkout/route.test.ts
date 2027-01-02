@@ -31,8 +31,17 @@ const validBody = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function quiet(t: { mock: { method: (obj: object, name: string, impl: () => void) => unknown } }) {
+// Other test files leave provider keys in process.env; an order test must never reach a real or retrying provider.
+const PROVIDER_ENV = [
+  "META_CONVERSIONS_API_ACCESS_TOKEN", "META_TEST_EVENT_CODE", "TIKTOK_ACCESS_TOKEN", "TIKTOK_EVENTS_API_ACCESS_TOKEN",
+  "RESEND_API_KEY", "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID",
+  "NEXT_PUBLIC_META_PIXEL_ID", "NEXT_PUBLIC_META_PIXEL_ENABLED", "NEXT_PUBLIC_META_TEST_MODE", "NEXT_PUBLIC_TIKTOK_PIXEL_ID", "NEXT_PUBLIC_TIKTOK_PIXEL_ENABLED",
+  "SLACK_WEBHOOK_URL", "WEBHOOK_URL", "GOOGLE_ORDER_SYNC_URL", "GOOGLE_ORDER_SYNC_SECRET", "POSTEX_API_TOKEN",
+];
+
+function quiet(t: { mock: { method: (obj: object, name: string, impl: () => void) => unknown }; after: (fn: () => void) => void }) {
   for (const name of ["log", "info", "warn"]) t.mock.method(console, name, () => {});
+  withEnv(t, Object.fromEntries(PROVIDER_ENV.map((name) => [name, undefined])));
 }
 
 /** Shop with one product; the order RPCs succeed. */
@@ -46,13 +55,9 @@ function shop(options: { product?: Record<string, unknown>; placeReply?: { statu
   };
 }
 
-/** The order email, push and Meta work runs after the response; wait until the database has been quiet for a moment before removing the fake. */
-const settle = async (fake: { calls: unknown[]; restore: () => void }) => {
-  let seen = -1;
-  for (let wait = 0; wait < 40 && seen !== fake.calls.length; wait += 1) {
-    seen = fake.calls.length;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
+/** The order email, push and Meta work runs after the response; wait for it before removing the fake. */
+const settle = async (fake: { settled: () => Promise<void>; restore: () => void }) => {
+  await fake.settled();
   fake.restore();
 };
 
@@ -66,6 +71,21 @@ describe("POST /api/checkout: bad input is a 400, never a 500", () => {
     for (const body of ["{not json", "null", "[]", "42", JSON.stringify({ items: "abc", customer }), JSON.stringify({ items: [null], customer }), JSON.stringify({ items: [7], customer })]) {
       const res = await checkout(body);
       assert.equal(res.status, 400, body);
+    }
+    assert.equal(placedCalls(fake.calls).length, 0);
+  });
+
+  it("rejects more than 30 cart lines and over-long name or address", async (t) => {
+    quiet(t);
+    const fake = installFakePostgrest(shop());
+    t.after(() => settle(fake));
+    const many = Array.from({ length: 31 }, (_, index) => ({ ...item, slug: `item-${index}` }));
+    const res = await checkout(validBody({ items: many }));
+    assert.equal(res.status, 400);
+    assert.match((await res.json()).error, /Too many different items/);
+    for (const bad of [{ name: "x".repeat(121) }, { address: "y".repeat(301) }]) {
+      const out = await checkout(validBody({ customer: { ...customer, email: `long${++keyCounter}@example.test`, ...bad } }));
+      assert.equal(out.status, 400, JSON.stringify(Object.keys(bad)));
     }
     assert.equal(placedCalls(fake.calls).length, 0);
   });
@@ -187,16 +207,27 @@ describe("POST /api/checkout: placing an order", () => {
     assert.equal(placedCalls(fake.calls).length, 0);
   });
 
-  it("limits one address to a few orders a minute (429)", async (t) => {
+  it("accepts 12 tries a minute from one address, then answers 429", async (t) => {
     quiet(t);
     const fake = installFakePostgrest(() => undefined); // unknown product: each try stops at a quick 400, no background work
     t.after(() => settle(fake));
     const ip = "192.0.2.55";
-    let blocked = 0;
-    for (let attempt = 0; attempt < 15; attempt += 1) {
-      const res = await checkout(validBody({ customer: { ...customer, email: `person${attempt}@example.test` } }), ip);
-      if (res.status === 429) blocked += 1;
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 14; attempt += 1) {
+      statuses.push((await checkout(validBody({ customer: { ...customer, email: `person${attempt}@example.test` } }), ip)).status);
     }
-    assert.ok(blocked >= 1, "expected the per-address limit to trigger");
+    assert.deepEqual(statuses.slice(0, 12), Array(12).fill(400));
+    assert.deepEqual(statuses.slice(12), [429, 429]);
+  });
+
+  it("accepts 5 tries a minute for one email (from different addresses), then answers 429", async (t) => {
+    quiet(t);
+    const fake = installFakePostgrest(() => undefined);
+    t.after(() => settle(fake));
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 7; attempt += 1) {
+      statuses.push((await checkout(validBody({ customer: { ...customer, email: "same-person@example.test" } }))).status);
+    }
+    assert.deepEqual(statuses, [400, 400, 400, 400, 400, 429, 429]);
   });
 });

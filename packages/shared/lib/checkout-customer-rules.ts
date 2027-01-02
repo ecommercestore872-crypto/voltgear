@@ -61,13 +61,13 @@ export function normalizeCheckoutCustomer(
   const address = raw?.address?.trim() ?? "";
   const phoneRaw = raw?.phone?.trim() ?? "";
 
-  if (name.length < 2) {
-    return { ok: false, error: "Please enter your name." };
+  if (name.length < 2 || name.length > 120) {
+    return { ok: false, error: "Please enter your name (up to 120 characters)." };
   }
-  if (address.length < 5) {
+  if (address.length < 5 || address.length > 300) {
     return {
       ok: false,
-      error: "Please enter your delivery address (area, street, house).",
+      error: "Please enter your delivery address (area, street, house), up to 300 characters.",
     };
   }
   if (!phoneRaw) {
@@ -94,7 +94,7 @@ export function normalizeCheckoutCustomer(
 
   const email = resolveCheckoutEmail(raw?.email, phone);
   const postal = raw?.postal?.trim() || undefined;
-  const note = raw?.note?.trim() || undefined;
+  const note = raw?.note?.trim().slice(0, 500) || undefined;
 
   return {
     ok: true,
