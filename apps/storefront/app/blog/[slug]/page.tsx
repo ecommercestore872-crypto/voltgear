@@ -13,6 +13,7 @@ import type { ContentBlock, Page } from "@/lib/types";
 
 import { FALLBACK_BLOG_POSTS } from "@/lib/blog-data";
 import { isRetiredTopicBlog, mergeBlogCatalog } from "@/lib/blog-desk-rules";
+import { withLiveProductButtons } from "@/lib/blog-product-links";
 import {
   sanitizeBlogSections,
 } from "@/lib/blog-safety-rules";
@@ -112,8 +113,12 @@ export default async function BlogPostPage(
 
   if (!post || post.pageType !== "blog") notFound();
 
+  const blocks = await withLiveProductButtons(
+    sanitizeBlogSections(post.sections),
+    async (slug) => Boolean(await loadPdpProductBySlug(slug)),
+  );
   const sections = await Promise.all(
-    sanitizeBlogSections(post.sections).map(async (block) => {
+    blocks.map(async (block) => {
       if (block._type !== "comparison") return block;
       const loaded = await Promise.all(
         (block.productSlugs ?? []).map(async (slug) => {

@@ -24,6 +24,28 @@ describe("productSeoTitle", () => {
       "Power Bank 20000mAh Price in Pakistan | Buy n Try",
     );
   });
+  it("does not repeat or contradict the battery size in the name", () => {
+    const title = (name: string, value: string) =>
+      productSeoTitle({ name, specifications: [{ label: "Capacity", value }] });
+    assert.equal(
+      title("ROMOSS PHC10 3-Cable Power Bank \u2013 10000mAh", "10,000mAh (37Wh)"),
+      "ROMOSS PHC10 3-Cable Power Bank 10000mAh Price in Pakistan | Buy n Try",
+    );
+    assert.equal(
+      title("Dual-Cable Bank 20000mAh", "50,000mAh (185Wh)"),
+      "Dual-Cable Bank 20000mAh Price in Pakistan | Buy n Try",
+    );
+  });
+  it("shortens long names but keeps Price in Pakistan", () => {
+    assert.equal(
+      productSeoTitle({ name: "K-520 Heart-Shaped Wireless Earbuds \u2013 Stereo Bass, Bluetooth & Pink Charging Case" }),
+      "K-520 Heart-Shaped Wireless Earbuds Price in Pakistan | Buy n Try",
+    );
+    assert.equal(
+      productSeoTitle({ name: "Animal Forest 10000mAh Fast Charging Power Bank with Digital Display" }),
+      "Animal Forest 10000mAh Fast Charging Power Bank with Digital Display Price in Pakistan",
+    );
+  });
   it("admin override wins", () => {
     assert.equal(productSeoTitle({ name: "X", seoTitle: "  Custom  " }), "Custom");
   });

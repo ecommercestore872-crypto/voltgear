@@ -115,8 +115,12 @@ const nextConfig = {
     const { storefrontAdminRedirects } = await import(
       "../../packages/shared/lib/storefront-admin-redirects.mjs"
     );
+    const { renamedProductRedirects } = await import(
+      "../../packages/shared/lib/renamed-products.mjs"
+    );
     return [
       ...storefrontAdminRedirects(process.env),
+      ...renamedProductRedirects(),
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.buyntryy.com" }],

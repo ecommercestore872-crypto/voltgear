@@ -18,6 +18,10 @@ function note(title: string, text: string): ContentBlock {
 function shop(label: string, href: string): ContentBlock {
   return { _type: "cta", label, href };
 }
+/** Live table of the named products (link and current price); removed products drop out. */
+function compare(heading: string, ...productSlugs: string[]): ContentBlock {
+  return { _type: "comparison", heading, productSlugs };
+}
 function faq(...items: { question: string; answer: string }[]): ContentBlock {
   return { _type: "faq", items };
 }
@@ -130,6 +134,15 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
         "More capacity: ROMOSS 20000mAh 22.5W, Rs 4,199.",
         "Character design: Optimus Prime and Bumblebee 10000mAh, Rs 4,499 each with free delivery."
       ),
+      compare(
+        "See these power banks",
+        "romoss-pea10a-10000mah-22-5w",
+        "romoss-phc10-10000mah-cables",
+        "animal-forest-10000mah-fast-charging-power-bank-with-digital-display",
+        "nohon-10000mah-22-5w-fast-charging-power-bank",
+        "kinyo-series-9-magnetic-wireless-power-bank-5000mah-20w-slim-magnetic-design",
+        "romoss-20000mah-22-5w-power-bank"
+      ),
       shop("See the live power bank price list", "/products/power-bank"),
       h2("How to choose in 30 seconds"),
       bullets(
@@ -185,6 +198,12 @@ export const FALLBACK_BLOG_POSTS: Page[] = [
         "Langsfit M10 Pro, Rs 3,199: metal and silicone straps in the box.",
         "Mi Ni ZW10 DO Diamond Series, Rs 4,999: compact Diamond Series design.",
         "Kalobee Watch4 Mini SK6, Rs 5,300: Super AMOLED display and three interchangeable straps."
+      ),
+      compare(
+        "See the three picks",
+        "langsfit-m-10-pro-smartwatch",
+        "mini-zw-do-10-smartwatch",
+        "kalobee-watch4-mini-sk6-ladies-smartwatch-super-amoled-display-3-interchangeable-straps"
       ),
       shop("See all smartwatches and prices", "/products/smartwatch"),
       h2("What matters on a smaller wrist"),

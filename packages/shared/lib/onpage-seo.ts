@@ -41,6 +41,13 @@ const KEY_SPEC_LABELS = [
   /length|height|size/i,
 ];
 
+const MAH = /\d[\d,]*\s*mah\b/i;
+
+/** "20,000 mAh" and "20000mAh" are the same claim. */
+function compactSpec(text: string): string {
+  return text.toLowerCase().replace(/[\s,]+/g, "");
+}
+
 /**
  * One real spec value for the title (e.g. "20000mAh"). Only reads the product's own
  * specifications; returns undefined when none fits or the name already contains it.
@@ -55,15 +62,29 @@ export function productKeySpec(
     if (!hit) continue;
     const value = hit.value.trim();
     if (value.length > 24) continue;
-    if (name.toLowerCase().replace(/\s+/g, "").includes(value.toLowerCase().replace(/\s+/g, ""))) {
-      return undefined;
-    }
+    if (compactSpec(name).includes(compactSpec(value))) return undefined;
+    // The name already states a battery size: never print a second one next to it.
+    if (MAH.test(name) && MAH.test(value)) return undefined;
     return value;
   }
   return undefined;
 }
 
-/** `<name> <key spec> Price in Pakistan | Buy n Try`, unless the admin set an override. */
+/** Google shows roughly this many characters of a title. */
+const TITLE_LIMIT = 70;
+
+/** Name without the feature list after a dash or comma, keeping the battery size. */
+function shortProductName(name: string): string {
+  const short = name.split(/\s[\u2013\u2014]\s|,\s/)[0].trim();
+  const capacity = MAH.exec(name)?.[0];
+  return capacity && !MAH.test(short) ? `${short} ${capacity}` : short;
+}
+
+/**
+ * `<name> <key spec> Price in Pakistan | Buy n Try`, unless the admin set an override.
+ * Long names lose the spec first, then their feature list, then the store name (Google
+ * shows it separately), so "Price in Pakistan" stays visible in search results.
+ */
 export function productSeoTitle(input: {
   name: string;
   specifications?: { label: string; value: string }[];
@@ -72,7 +93,15 @@ export function productSeoTitle(input: {
   const override = cleanText(input.seoTitle);
   if (override) return override;
   const spec = productKeySpec(input.name, input.specifications);
-  return `${input.name}${spec ? ` ${spec}` : ""} Price in Pakistan | ${SHOPPER_BRAND.spokenName}`;
+  const store = ` | ${SHOPPER_BRAND.spokenName}`;
+  const priced = (name: string) => `${name} Price in Pakistan`;
+  const short = shortProductName(input.name);
+  const options = [
+    ...(spec ? [`${priced(`${input.name} ${spec}`)}${store}`] : []),
+    `${priced(input.name)}${store}`,
+    `${priced(short)}${store}`,
+  ];
+  return options.find((title) => title.length <= TITLE_LIMIT) ?? priced(short);
 }
 
 export type CategorySeoFields = {

@@ -7,7 +7,7 @@ import {
   cmsCover,
   loadCmsPage,
 } from "@/components/gadget/gadget-article-shell";
-import { SHOPPER_BRAND } from "@/lib/brand";
+import { SHOPPER_BRAND, withoutOldStoreName } from "@/lib/brand";
 import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
 import { normalizeSettings } from "@/lib/site-config";
 
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const page = await loadCmsPage("about");
   return {
     title:
-      page?.seo?.title || page?.title || `About ${SHOPPER_BRAND.spokenName}`,
+      withoutOldStoreName(page?.seo?.title || page?.title) || `About ${SHOPPER_BRAND.spokenName}`,
     description:
       page?.seo?.description ||
       page?.excerpt ||

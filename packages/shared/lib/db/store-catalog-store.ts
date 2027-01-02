@@ -79,7 +79,7 @@ const getActiveCategorySlugsCached = unstable_cache(
 );
 
 /** Active shop categories from CMS; null = no rows (do not filter by category). */
-const loadActiveCategorySlugSet = cache(async (): Promise<Set<string> | null> => {
+export const loadActiveCategorySlugSet = cache(async (): Promise<Set<string> | null> => {
   const slugs = await getActiveCategorySlugsCached();
   if (!slugs) return null;
   return new Set(slugs);
@@ -89,7 +89,7 @@ function sanitizeCatalogSearchQuery(raw: string): string {
   return raw.replace(/[%_,]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 }
 
-function filterForActiveCategories(
+export function filterForActiveCategories(
   products: Product[],
   active: Set<string> | null,
 ): Product[] {

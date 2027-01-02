@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { SHOPPER_BRAND, shouldReplaceBrandName, resolveCustomerDisplayName } from "./brand";
+import { SHOPPER_BRAND, shouldReplaceBrandName, resolveCustomerDisplayName, withoutOldStoreName } from "./brand";
 import {
   DEFAULT_HOME_SECTIONS,
   HOME_SECTION_IDS,
@@ -46,5 +46,14 @@ describe("DEFAULT_HOME_SECTIONS", () => {
       true
     );
     assert.equal(DEFAULT_HOME_SECTIONS[lifestyleAt].id, "lifestyle");
+  });
+});
+
+describe("withoutOldStoreName", () => {
+  it("drops the former store name from the end of CMS titles only", () => {
+    assert.equal(withoutOldStoreName("About Us | VoltGear"), "About Us");
+    assert.equal(withoutOldStoreName("Privacy Policy"), "Privacy Policy");
+    assert.equal(withoutOldStoreName("VoltGear"), "VoltGear");
+    assert.equal(withoutOldStoreName(null), undefined);
   });
 });
