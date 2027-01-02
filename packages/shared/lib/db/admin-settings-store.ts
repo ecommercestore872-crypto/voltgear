@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 
 import { SHOPPER_BRAND, shouldReplaceBrandName } from "@/lib/brand";
 import { sanitizeChromeLinks, validateChromeLists } from "@/lib/chrome-nav-rules";
+import { HOME_SEO, isOldHomeSeoText } from "@/lib/home-seo";
 import {
   normalizeHomeSections,
   placeSectionBefore,
@@ -86,10 +87,13 @@ export async function ensureShopperBrandSettings() {
   const replaceDraft = Boolean(draft) && shouldReplaceBrandName(draftName || liveName);
   const replaceSeoTitle =
     !seoTitle.trim() ||
+    isOldHomeSeoText(seoTitle) ||
     shouldReplaceBrandName(seoTitle) ||
     /accessories hub|voltgear/i.test(seoTitle);
   const replaceSeoDescription =
-    !seoDescription.trim() || /accessories hub|voltgear/i.test(seoDescription);
+    !seoDescription.trim() ||
+    isOldHomeSeoText(seoDescription) ||
+    /accessories hub|voltgear/i.test(seoDescription);
 
   if (!replaceLive && !replaceDraft && !replaceSeoTitle && !replaceSeoDescription) return;
 
@@ -103,10 +107,10 @@ export async function ensureShopperBrandSettings() {
     payload.seo = {
       ...seo,
       title: replaceSeoTitle
-        ? "Buy n Try — Earbuds, Airbuds, Smartwatches & Chargers in Pakistan"
+        ? HOME_SEO.title
         : seoTitle,
       description: replaceSeoDescription
-        ? "Shop earbuds, airbuds, smartwatches, power banks and chargers at Buy n Try (buyntryy.com). Cash on delivery nationwide."
+        ? HOME_SEO.description
         : seoDescription,
     };
   }
