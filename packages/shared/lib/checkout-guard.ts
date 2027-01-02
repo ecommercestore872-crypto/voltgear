@@ -28,11 +28,7 @@ function pruneIdempotency(now: number) {
   }
 }
 
-export function checkoutClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return request.headers.get("x-real-ip") || "unknown";
-}
+export { clientIp as checkoutClientIp } from "@/lib/client-ip";
 
 export function takeCheckoutRateLimit(input: {
   ip: string;

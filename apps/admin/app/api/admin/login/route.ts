@@ -6,6 +6,7 @@ import { isAllowedAdminAuthEmail, normalizeAdminEmail } from "@/lib/admin-auth-e
 import { ADMIN_ACTOR_COOKIE, deriveAdminSessionToken, sessionTokensEqual, signedAdminActor } from "@/lib/admin-session";
 import { createMemoryRateLimiter } from "@/lib/memory-rate-limit";
 import { ADMIN_COOKIE } from "@/lib/db/publish";
+import { clientIp } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,12 +16,6 @@ const loginLimiter = createMemoryRateLimiter({
   windowMs: 15 * 60_000,
   maxKeys: 5_000,
 });
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return request.headers.get("x-real-ip") || "unknown";
-}
 
 async function POSTHandler(request: Request) {
   const ip = clientIp(request);

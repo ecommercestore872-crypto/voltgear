@@ -2,6 +2,7 @@ import { getServiceClient } from "@/lib/supabase/server";
 import { normalizePhone } from "@/lib/phone";
 
 import { mapLightweightOrderRow } from "./admin-orders-store";
+import { isMissingRollupView } from "./rollup-rules";
 
 export type CustomerRow = {
   key: string;
@@ -69,15 +70,6 @@ function mapCustomerRollupRow(row: Record<string, unknown>): CustomerRow {
     lastOrderId: String(row.last_order_id ?? ""),
     lastOrderAt: String(row.last_order_at ?? ""),
   };
-}
-
-function isMissingRollupView(error: { code?: string; message?: string } | null): boolean {
-  const msg = error?.message ?? "";
-  return (
-    error?.code === "42P01" ||
-    error?.code === "PGRST205" ||
-    /admin_customer_rollups|could not find the table|schema cache/i.test(msg)
-  );
 }
 
 /** Fallback when migration not applied yet. */

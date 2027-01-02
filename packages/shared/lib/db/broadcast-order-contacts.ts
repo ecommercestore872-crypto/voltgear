@@ -1,6 +1,7 @@
 import { getServiceClient } from "@/lib/supabase/server";
 
 import { mapLightweightOrderRow } from "./admin-orders-store";
+import { isMissingRollupView } from "./rollup-rules";
 
 export type OrderPhoneContact = {
   phone: string;
@@ -10,15 +11,6 @@ export type OrderPhoneContact = {
 
 const ROLLUP_CONTACT_LIMIT = 20_000;
 const FALLBACK_RECENT_ORDERS = 4000;
-
-function isMissingRollupView(error: { code?: string; message?: string } | null): boolean {
-  const msg = error?.message ?? "";
-  return (
-    error?.code === "42P01" ||
-    error?.code === "PGRST205" ||
-    /admin_customer_rollups|could not find the table|schema cache/i.test(msg)
-  );
-}
 
 async function listFromRecentOrdersFallback(): Promise<OrderPhoneContact[]> {
   const { data, error } = await getServiceClient({ admin: true })

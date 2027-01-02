@@ -2,6 +2,7 @@ import {
   resolvePostExIntegrationBaseUrl,
   type PostExBaseEnv,
 } from "@/lib/postex";
+import { parsePostExBodyFields, asNullableString } from "./postex-response-rules";
 
 /** Server-only PostEx API connectivity probe (no order/checkout side effects). */
 
@@ -30,30 +31,6 @@ function readPostExToken(): string {
   return token ? token.trim() : "";
 }
 
-function asNonEmptyString(value: unknown): string | null {
-  if (value == null) return null;
-  const s = String(value).trim();
-  return s.length ? s : null;
-}
-
-function parsePostExBodyFields(body: unknown): {
-  statusCode: string | null;
-  statusMessage: string | null;
-  message: string | null;
-  error: string | null;
-} {
-  if (!body || typeof body !== "object") {
-    return { statusCode: null, statusMessage: null, message: null, error: null };
-  }
-  const record = body as Record<string, unknown>;
-  return {
-    statusCode: asNonEmptyString(record.statusCode),
-    statusMessage: asNonEmptyString(record.statusMessage),
-    message: asNonEmptyString(record.message),
-    error: asNonEmptyString(record.error),
-  };
-}
-
 /** Count city rows without returning raw PostEx payload to callers. */
 export function countOperationalCitiesFromPostExBody(body: unknown): number {
   return extractOperationalCityNamesFromPostExBody(body).length;
@@ -72,7 +49,7 @@ export function extractOperationalCityNamesFromPostExBody(body: unknown): string
     for (const row of bucket) {
       if (!row || typeof row !== "object") continue;
       const r = row as Record<string, unknown>;
-      const name = asNonEmptyString(
+      const name = asNullableString(
         r.operationalCityName ??
           r.cityName ??
           r.operationalCity ??

@@ -2,6 +2,7 @@ import {
   resolvePostExIntegrationBaseUrl,
   type PostExBaseEnv,
 } from "@/lib/postex";
+import { asNullableString, parsePostExBodyFields } from "./postex-response-rules";
 
 /** Read-only PostEx list-orders lookup for locked booking reconciliation. */
 
@@ -42,30 +43,6 @@ export function buildPostExListOrdersUrl(
   url.searchParams.set("fromDate", params.fromDate);
   url.searchParams.set("toDate", params.toDate);
   return url.toString();
-}
-
-function asNullableString(value: unknown): string | null {
-  if (value == null) return null;
-  const s = String(value).trim();
-  return s.length ? s : null;
-}
-
-function parsePostExBodyFields(body: unknown): {
-  statusCode: string | null;
-  statusMessage: string | null;
-  message: string | null;
-  error: string | null;
-} {
-  if (!body || typeof body !== "object") {
-    return { statusCode: null, statusMessage: null, message: null, error: null };
-  }
-  const record = body as Record<string, unknown>;
-  return {
-    statusCode: asNullableString(record.statusCode),
-    statusMessage: asNullableString(record.statusMessage),
-    message: asNullableString(record.message),
-    error: asNullableString(record.error),
-  };
 }
 
 /** Walk PostEx list payload and collect order-like rows (no customer PII fields mapped). */

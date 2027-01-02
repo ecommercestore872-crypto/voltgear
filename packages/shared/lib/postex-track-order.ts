@@ -5,6 +5,7 @@ import {
 } from "@/lib/postex";
 
 import type { Order } from "@/lib/types";
+import { asNullableString, postExStatusOk } from "./postex-response-rules";
 
 export type PostExTrackStatusHistoryEntry = {
   transactionStatusMessage: string | null;
@@ -32,16 +33,6 @@ type PostExTrackEnv = Pick<PostExBaseEnv, "POSTEX_API_BASE_URL" | "POSTEX_API_TO
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;
-}
-
-function asNullableString(value: unknown): string | null {
-  if (value == null) return null;
-  const s = String(value).trim();
-  return s.length ? s : null;
-}
-
-function postExStatusOk(statusCode: unknown): boolean {
-  return statusCode === "200" || statusCode === 200 || statusCode === "201" || statusCode === 201;
 }
 
 export function mapPostExTrackBodyToSafeResponse(

@@ -10,6 +10,7 @@ import {
 import { ensureAuthUserForEmail } from "@/lib/admin-auth-supabase";
 import { createMemoryRateLimiter } from "@/lib/memory-rate-limit";
 import { getServiceClient } from "@/lib/supabase/server";
+import { clientIp } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,12 +20,6 @@ const forgotLimiter = createMemoryRateLimiter({
   windowMs: 15 * 60_000,
   maxKeys: 5_000,
 });
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return request.headers.get("x-real-ip") || "unknown";
-}
 
 /** Always respond ok when processed or silently ignored (no email enumeration). */
 async function POSTHandler(request: Request) {

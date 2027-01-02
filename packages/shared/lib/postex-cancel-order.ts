@@ -5,15 +5,12 @@ import {
 } from "@/lib/postex";
 
 import type { Order } from "@/lib/types";
+import { postExStatusOk } from "./postex-response-rules";
 
 export function resolvePostExCancelOrderUrl(
   env: PostExBaseEnv = process.env as PostExBaseEnv,
 ): string {
   return `${resolvePostExIntegrationBaseUrl(env)}/order/v1/cancel-order`;
-}
-
-function postExStatusOk(statusCode: unknown): boolean {
-  return statusCode === "200" || statusCode === 200 || statusCode === "201" || statusCode === 201;
 }
 
 export type PostExCancelOrderHttpResult = {

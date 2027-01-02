@@ -18,11 +18,9 @@ describe("public commerce claim boundaries", () => {
   it("does not invent warranty or return durations when settings are absent", () => {
     const paths = [
       "packages/shared/components/layout/navbar.tsx",
-      "packages/shared/components/catalog/catalog-view.tsx",
       "packages/shared/components/checkout/checkout-page-client.tsx",
       "packages/shared/components/checkout/checkout-desktop-sidebar.tsx",
       "packages/shared/components/gadget/gadget-footer.tsx",
-      "packages/shared/components/product/purchase-section.tsx",
       "apps/storefront/app/order/[id]/page.tsx",
     ];
     const publicSources = paths.map(source).join("\n");

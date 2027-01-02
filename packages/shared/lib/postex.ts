@@ -1,3 +1,5 @@
+import { postExStatusOk } from "./postex-response-rules";
+
 export type PostExOrderPayload = {
   orderRefNumber: string;
   invoicePayment: number;
@@ -103,10 +105,6 @@ function getPostExToken(): string {
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;
-}
-
-function postExStatusOk(statusCode: unknown): boolean {
-  return statusCode === "200" || statusCode === 200 || statusCode === "201" || statusCode === 201;
 }
 
 /** Safe JSON body read — never throws on HTML/plain text. */

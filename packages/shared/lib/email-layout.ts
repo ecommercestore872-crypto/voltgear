@@ -17,7 +17,7 @@ export const EMAIL_PALETTE = {
 
 export type EmailAudience = "shopper" | "owner";
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

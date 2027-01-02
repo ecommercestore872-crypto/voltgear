@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { isQuickActionStatus, verifyAction } from "@/lib/crypto-actions";
 import { publicSiteUrl } from "@/lib/deploy-rules";
+import { escapeHtml } from "@/lib/html-escape";
 import { cancelOrder, getOrderById, updateOrderStatus } from "@/lib/order-store";
 
 export const runtime = "nodejs";
@@ -22,12 +23,6 @@ const htmlHeaders = {
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[character] ?? character);
-}
 
 function readActionParameters(values: URLSearchParams | FormData): ActionParameters | null {
   const orderId = values.get("orderId");

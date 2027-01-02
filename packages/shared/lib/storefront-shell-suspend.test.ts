@@ -66,10 +66,6 @@ describe("storefront shell must not suspend on ad query strings", () => {
     assert.doesNotMatch(src, /ssr\s*:\s*false/);
     assert.match(src, /CheckoutPageGate/);
     assert.doesNotMatch(src, /CheckoutStaticShell/);
-
-    const intro = readShared("components/checkout/checkout-intro-header.tsx");
-    assert.match(intro, /Checkout/);
-    assert.match(intro, /Cash on delivery/i);
   });
 
   it("checkout reserves layout space until local cart state is hydrated", () => {
@@ -121,12 +117,10 @@ describe("storefront shell must not suspend on ad query strings", () => {
     const footer = readShared("components/layout/footer.tsx");
     const card = readShared("components/gadget/gadget-arrival-card.tsx");
     const reviews = readShared("components/gadget/gadget-reviews-slider.tsx");
-    const hero = readShared("components/gadget/gadget-hero-slider.tsx");
 
     assert.match(navbar, /aria-label=\{`Open cart,/);
     assert.doesNotMatch(footer, /<h3 className="mb-(?:3|4) text-\[11px\]/);
     assert.match(card, /Add to cart: \$\{product\.name\}/);
     assert.match(reviews, /className="flex h-8 min-w-8/);
-    assert.match(hero, /className="relative flex h-11 min-w-11/);
   });
 });

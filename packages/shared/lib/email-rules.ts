@@ -3,7 +3,7 @@ import { signActionUrl } from "./crypto-actions";
 import type { OrderStatus } from "./types";
 
 import { publicSiteUrl } from "./deploy-rules";
-import { EMAIL_PALETTE, emailButtonHtml, emailSectionLabel } from "./email-layout";
+import { EMAIL_PALETTE, emailButtonHtml, emailSectionLabel, escapeHtml } from "./email-layout";
 import {
   buildOrderBillLines,
   resolveOrderSubtotal,
@@ -68,14 +68,6 @@ export interface BuiltEmail {
   subject: string;
   text: string;
   html: string;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 }
 
 function pkr(n: number): string {

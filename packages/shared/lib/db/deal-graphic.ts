@@ -1,19 +1,13 @@
 import { SHOPPER_BRAND } from "@/lib/brand";
+import { escapeHtml } from "@/lib/html-escape";
 import type { DealCatalogProduct, DealRecord } from "@/lib/db/deal-rules";
 import { cheaperUnitPrice, comboPaidAfterDeal } from "@/lib/db/deal-rules";
-
-export function escapeHtml(raw: unknown): string {
-  return String(raw ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function money(n: number): string {
   return `Rs ${Math.round(n).toLocaleString("en-PK")}`;
 }
+
+export { escapeHtml };
 
 export function dealGraphicHtml(deal: DealRecord, a: DealCatalogProduct, b: DealCatalogProduct): string {
   const cheaper = cheaperUnitPrice(a.price, b.price);

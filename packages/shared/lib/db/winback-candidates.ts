@@ -4,20 +4,12 @@ import {
   WINBACK_MAX_QUEUE_PER_CRON,
   isEligibleWinbackEmail,
 } from "./flows-winback-rules";
+import { isMissingRollupView } from "./rollup-rules";
 
 export type WinbackCandidate = {
   email: string;
   name: string;
 };
-
-function isMissingRollupView(error: { code?: string; message?: string } | null): boolean {
-  const msg = error?.message ?? "";
-  return (
-    error?.code === "42P01" ||
-    error?.code === "PGRST205" ||
-    /admin_customer_rollups|could not find the table|schema cache/i.test(msg)
-  );
-}
 
 /**
  * Customers whose last order is before `lastOrderBeforeIso`, with a valid email.

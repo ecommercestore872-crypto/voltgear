@@ -14,6 +14,7 @@ import {
   REVIEW_UPLOAD_MAX_BYTES,
   REVIEW_UPLOAD_TYPES,
 } from "@/lib/upload-rules";
+import { clientIp } from "@/lib/client-ip";
 
 function isConfigured(value: string | undefined): boolean {
   return !!value && !value.startsWith("your-");
@@ -33,12 +34,6 @@ const uploadLimiter = createMemoryRateLimiter({
   windowMs: 60_000,
   maxKeys: 5_000,
 });
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
-  return request.headers.get("x-real-ip") || "unknown";
-}
 
 async function POSTHandler(request: Request) {
   try {
