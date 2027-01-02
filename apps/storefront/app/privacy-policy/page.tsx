@@ -7,6 +7,7 @@ import {
   cmsCover,
   loadCmsPage,
 } from "@/components/gadget/gadget-article-shell";
+import { withoutOldStoreName } from "@/lib/brand";
 import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
 import { normalizeSettings } from "@/lib/site-config";
 
@@ -15,7 +16,7 @@ export const revalidate = 3600;
 export async function generateMetadata(): Promise<Metadata> {
   const page = await loadCmsPage("privacy-policy");
   return {
-    title: page?.seo?.title || page?.title || "Privacy Policy",
+    title: withoutOldStoreName(page?.seo?.title || page?.title) || "Privacy Policy",
     description:
       page?.seo?.description ||
       page?.excerpt ||

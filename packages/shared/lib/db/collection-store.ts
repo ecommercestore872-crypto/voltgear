@@ -29,6 +29,10 @@ import {
 } from "@/lib/db/home-collection-batch";
 import { mapProduct } from "@/lib/db/map";
 import { CATALOG_PRODUCT_EMBED } from "@/lib/db/store";
+import {
+  filterForActiveCategories,
+  loadActiveCategorySlugSet,
+} from "@/lib/db/store-catalog-store";
 import { getServiceClient } from "@/lib/supabase/server";
 import type { Product } from "@/lib/types";
 
@@ -448,6 +452,17 @@ function mapRowsToProductsById(
   return byId;
 }
 
+/** In collection order, without products from a hidden category: their own page is not found. */
+async function visibleInOrder(
+  ids: string[],
+  byId: ReadonlyMap<string, Product>,
+): Promise<Product[]> {
+  return filterForActiveCategories(
+    orderProductsByIds(ids, byId),
+    await loadActiveCategorySlugSet(),
+  );
+}
+
 async function storefrontProductsForIds(
   ids: string[],
   includeDemo = false,
@@ -461,7 +476,7 @@ async function storefrontProductsForIds(
     .eq("status", "published");
   if (pErr) throw pErr;
   const byId = mapRowsToProductsById(rows ?? [], includeDemo);
-  return orderProductsByIds(ids, byId);
+  return visibleInOrder(ids, byId);
 }
 
 async function loadHomeSlotCollections(): Promise<
@@ -574,7 +589,7 @@ async function productsForIds(
   if (pErr) throw pErr;
 
   const byId = mapRowsToProductsById(rows ?? [], includeDemo);
-  return orderProductsByIds(ids, byId);
+  return visibleInOrder(ids, byId);
 }
 
 export type StorefrontCollectionRail = {

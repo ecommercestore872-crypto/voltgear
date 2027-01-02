@@ -5,6 +5,13 @@ entry on top. Keep each entry short: decisions, state, open items, where to look
 Delete entries once they no longer matter.
 Update it during long sessions too (after each milestone), not only at the end.
 
+## Current state (2027-01-02) SEO fixes
+- Branch `claude/seo-fixes`, no migration. Not merged, not deployed.
+- Collections and home rails now drop products from hidden categories (`visibleInOrder` in `collection-store.ts`).
+- When a product slug changes, add it to `renamed-products.mjs`: it makes the redirect and repoints blog buttons. Blog buttons to removed products are hidden (`blog-product-links.ts`).
+- Missing products still answer HTTP 200 with noindex because `loading.tsx` streams first. `notFound()` in `generateMetadata` was tried and does not change it.
+- Owner must check in the admin: NOHON NX-P32 capacity (name 20000mAh, specs 50,000mAh), "VoltGear" and support@voltgear.store in the Terms and Privacy text, "VoltGear" brand on two products.
+
 ## Current state (2027-01-02) new "buy n try" logo
 - Owner picked the "bag n" logo. Paths are in `SHOPPER_BRAND` (`logoSrc`, `logoOnDarkSrc`, `iconSrc`). Icons for both apps come from `npm run generate:favicons`.
 - Keep `brand/bnt-seal.png`: emails already sent still load it. Email colours are still green and gold.

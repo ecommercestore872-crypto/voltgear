@@ -33,3 +33,9 @@ export function resolveCustomerDisplayName(name?: string | null): string {
   if (!trimmed || shouldReplaceBrandName(trimmed)) return "Customer";
   return trimmed;
 }
+
+/** Old CMS titles end in the former store name ("About Us | VoltGear"); the layout adds the real one. */
+export function withoutOldStoreName(title?: string | null): string | undefined {
+  const cleaned = (title ?? "").replace(/\s*[|-]\s*volt\s?gear\s*$/i, "").trim();
+  return cleaned || undefined;
+}
