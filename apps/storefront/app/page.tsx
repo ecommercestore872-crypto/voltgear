@@ -4,6 +4,7 @@ import { GadgetHomePage } from "@/components/gadget/gadget-home-page";
 import { loadStorefrontSettings } from "@/lib/db/storefront-shell";
 import { storeAlternatesLanguages } from "@/lib/seo-rules";
 import type { SiteSettings } from "@/lib/types";
+import { resolveHomeSeo } from "@/lib/home-seo";
 
 export const revalidate = 300;
 
@@ -14,12 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   } catch {
     settings = null;
   }
-  const title =
-    settings?.seo?.title ||
-    "Buy n Try: Earbuds, Power Banks & Smartwatches in Pakistan";
-  const description =
-    settings?.seo?.description ||
-    "Shop wireless earbuds, power banks, smartwatches and phone accessories at Buy n Try. Prices in PKR, cash on delivery across Pakistan.";
+  const { title, description } = resolveHomeSeo(settings?.seo);
   return {
     title: { absolute: title },
     description,
